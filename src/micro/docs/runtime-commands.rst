@@ -25,38 +25,50 @@ running code, and one handler runs all of them.
 Adding and removing
 -------------------
 
-``add(name, description, *, guild_id, options, kind, default_member_permissions, nsfw)``
-creates a command or changes its definition.
+``add(name, description, *, guild_id, options, kind, ...)`` creates a command or changes
+its definition. The other settings are a declared command's: ``default_member_permissions``,
+``contexts``, ``integration_types``, ``nsfw``, ``name_localizations`` and
+``description_localizations``.
 
-* Without ``guild_id`` the command is **global**. With one it is registered in that guild
-  only. Adding the same name for another guild adds a *scope*: it is still one command, so
-  use ``interaction.guild_id`` inside the handler to tell the guilds apart.
-* ``options`` is a list of :func:`option` values (``option("who", "Who", kind="user",
-  required=True, choices=[...])``). ``kind`` is 1 (slash, the default), 2 (user menu) or 3
-  (message menu).
-* ``remove(name, *, guild_id=None, kind=1)`` drops one scope, and the command itself goes
-  when its last scope does. It returns whether the command existed.
-* ``await dynamic.commands()`` lists what exists, keyed ``type:name`` with its ``guild_ids``.
+* Without ``guild_id`` the command is **global**. With one it is **that guild's own**:
+  another guild can have a command of the same name with its own description and options,
+  and changing or removing one leaves the others alone. One handler runs them all, so use
+  ``interaction.guild_id`` inside it to tell the guilds apart.
+* ``options`` is a list of :func:`option` values. An option takes what a declared
+  command's ``Option`` takes, under the same rules: ``option("who", "Who", kind="user",
+  required=True)``, ``option("size", kind="integer", min_value=1, max_value=10)``,
+  ``option("color", choices=[Choice("Red", "red"), "blue"])``,
+  ``option("tag", autocomplete=True)``. The command's ``kind`` is ``CommandType.CHAT``
+  (slash, the default), ``USER`` or ``MESSAGE`` (a context menu).
+* ``remove(name, *, guild_id=None, kind=CommandType.CHAT)`` removes that guild's command (or
+  the global one) and returns whether it existed; other guilds' commands of the name stay.
+* ``await dynamic.commands()`` lists what exists: ``type:name`` for a global command and
+  ``type:name#<guild id>`` for a guild's own, each with its definition and ``guild_ids``.
 
 The handler
 -----------
 
 ``@dynamic.handler`` is one ``async def f(ctx: Context, interaction)`` for every runtime command. ``interaction.command_name``
 is the invoked name and ``interaction.submitted.options`` the submitted options (``{"who": "bo"}``).
-``@dynamic.autocomplete`` takes ``async def f(ctx: Context, interaction, value)`` and returns choices for options you
-declared with ``autocomplete=True`` in a raw option dict.
+``@dynamic.autocomplete`` takes ``async def f(ctx: Context, interaction, value)`` and returns choices for options
+made with ``option(..., autocomplete=True)``.
 
 How it works
 ------------
 
-* Definitions are stored in the shared state table (``rtcmd.<type>.<name>``), so they **survive
-  restarts** and are visible to every replica and every service with a ``RuntimeCommands``.
-* :class:`CommandSync` watches that table and registers a change with Discord within moments.
-  Unlike declared commands, runtime commands are applied **immediately**, not held back
-  until every replica of a rollout agrees.
-* Each command gets the same kind of durable consumer as a declared one, started on every
-  service that uses ``RuntimeCommands`` as soon as the command exists and stopped when it is
-  removed.
+* Definitions are stored in the shared state table, one entry per guild (or ``global``):
+  ``rtcmd.<type>.<name>.<scope>``. They **survive restarts** and are visible to every replica
+  and every service with a ``RuntimeCommands``. Commands stored by an earlier version (one
+  definition with a list of guilds) are still served and are split into one entry per guild
+  when a service starts or the command is next added or removed.
+* :class:`CommandSync` watches that table and registers a change with Discord within moments,
+  re-reading and re-registering **only the guild that changed**. Unlike declared commands,
+  runtime commands are applied **immediately**, not held back until every replica of a
+  rollout agrees.
+* Every runtime command arrives on **one** route: the router sends a command that no code
+  declares there, and a ``RuntimeCommands`` replica looks up that guild's command (then the
+  global one) and runs the handler, or answers that it no longer exists. Replicas do not
+  watch or hold the commands, so their cost does not grow with how many exist.
 * A name that is **also declared in code** is skipped (the declared one wins) and a warning
   is logged. Pick names that do not clash.
 * This manages the *commands*. What a custom command *says* belongs in your own storage; the

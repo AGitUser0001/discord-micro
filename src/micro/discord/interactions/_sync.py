@@ -1,3 +1,5 @@
+from collections.abc import Collection
+
 """Command sync: registers converged command definitions with Discord."""
 
 import asyncio
@@ -13,7 +15,7 @@ from micro.coordination import Declarations
 from micro.errors import MicroError
 from micro.runtime import Component, default_backoff
 
-from ._runtime_commands import PREFIX, _Stored, runtime_definitions
+from ._runtime_commands import PREFIX, _Stored, parse_key, runtime_definitions
 
 SYNC_LOCK = "commands.sync"
 SYNCED_PREFIX = "synced.commands."
@@ -62,16 +64,31 @@ class CommandSync(Component):
     self.synced = asyncio.Event()
     """Set after each successful pass."""
     self._verified = False
+    self._dirty: set[str] | None = None
+    """The scopes (`global`, guild ids) whose runtime commands changed since the last
+    pass; None for every scope (at start, and when declared commands change)."""
 
   async def on_start(self) -> None:
     """Begin watching declarations and runtime commands, and run the sync loop."""
     declarations = Declarations(self.runtime, "commands")
     self._unwatch = self.runtime.directory.on_change(
-      self._changed.set, watching=declarations.live
+      self._everything, watching=declarations.live
     )
     self._changed.set()
     self.spawn(self._loop(), name="sync")
     self.spawn(self._watch_runtime_commands(), name="runtime-commands")
+
+  def _everything(self) -> None:
+    self._dirty = None
+    self._changed.set()
+
+  def _touched(self, key: str) -> None:
+    _, _, scope = parse_key(key)
+    if scope is None:  # the old format names no single scope
+      self._dirty = None
+    elif self._dirty is not None:
+      self._dirty.add(scope)
+    self._changed.set()
 
   async def _watch_runtime_commands(self) -> None:
     """Sync again whenever a runtime command is added, changed, or removed."""
@@ -85,14 +102,14 @@ class CommandSync(Component):
           if change is None:
             caught_up = True
           elif caught_up:
-            self._changed.set()
+            self._touched(change.key)  # only that guild is synced again
       except asyncio.CancelledError:
         raise
       except Exception:
         log.warning("The watch on runtime commands failed", exc_info=True)
       failures += 1
       await asyncio.sleep(default_backoff(failures))
-      self._changed.set()  # whatever changed meanwhile is picked up by a pass
+      self._everything()  # whatever changed meanwhile is picked up by a full pass
 
   async def on_close(self) -> None:
     """Stop watching."""
@@ -104,8 +121,9 @@ class CommandSync(Component):
     while self.active:
       await self._changed.wait()
       self._changed.clear()
+      dirty, self._dirty = self._dirty, set()
       try:
-        await self.sync()
+        await self.sync(scopes=dirty)
         if reported is not None:
           log.info("Command sync recovered")
           reported = None
@@ -120,14 +138,23 @@ class CommandSync(Component):
           reported = message
         else:
           log.debug("Command sync is still failing: %s", message)
+        if dirty is None or self._dirty is None:
+          self._dirty = None  # retry what failed, with whatever changed meanwhile
+        else:
+          self._dirty |= dirty
         await asyncio.sleep(delay)
         delay = min(delay * 2, 30.0)
         self._changed.set()
 
-  async def sync(self, *, verify: bool = False) -> bool:
+  async def sync(
+    self, *, verify: Collection[str] = (), scopes: set[str] | None = None
+  ) -> bool:
     """One pass; returns True if Discord's commands changed.
 
-    `verify` also compares scopes that look up to date with what Discord has.
+    `verify` names scopes (`global`, guild ids) to compare with what Discord has even
+    when they look up to date (the first pass after starting compares `global`); a guild
+    is only ever compared when named, since reading guilds one by one does not scale.
+    `scopes` limits the pass to those; None is every scope.
     """
     from micro.discord import DiscordHTTPClient
     from micro.discord.state import DiscordState
@@ -141,7 +168,8 @@ class CommandSync(Component):
           self.runtime,
           http,
           application_id,
-          verify=verify or not self._verified,
+          verify={*verify, *(() if self._verified else ("global",))},
+          scopes=scopes,
         )
       except SyncFailed:
         self._verified = True  # the scopes that worked were compared with Discord
@@ -152,33 +180,46 @@ class CommandSync(Component):
 
 
 async def sync_commands(
-  runtime: Any, http: Any, application_id: str, *, verify: bool = False
+  runtime: Any,
+  http: Any,
+  application_id: str,
+  *,
+  verify: Collection[str] = (),
+  scopes: set[str] | None = None,
 ) -> bool:
   """Bulk-overwrite every scope whose converged commands changed (hold SYNC_LOCK).
 
   Scopes are independent, global first: one that fails is collected into a
   `SyncFailed` raised after the others were done, and a command is marked
   applied only if every scope it belongs to succeeded. With `verify`, a scope
-  that looks up to date is also compared with Discord's own list.
+  that looks up to date is also compared with Discord's own list when it is named in
+  `verify` (`global`, guild ids). With `scopes`,
+  only those are looked at, and only their runtime commands are read.
   """
   declarations = Declarations(runtime, "commands")
   view = await declarations.view()
-  scopes: dict[str, dict[str, JsonValue]] = {}
+  by_scope: dict[str, dict[str, JsonValue]] = {}
   scopes_of: dict[str, list[str]] = {}
   for key, declared in view.items():
     definition = dict(cast(dict[str, Any], declared.document))
     guilds = definition.pop("guild_ids", None) or []
     for scope in [str(guild) for guild in guilds] if guilds else ["global"]:
-      scopes.setdefault(scope, {})[key] = definition
+      by_scope.setdefault(scope, {})[key] = definition
       scopes_of.setdefault(key, []).append(scope)
-  for key, definition in (await runtime_definitions(runtime)).items():
+  runtime_commands: dict[str, dict[str, Any]] = {}
+  if scopes is None:
+    runtime_commands = await runtime_definitions(runtime)
+  else:
+    for scope in scopes:
+      runtime_commands.update(await runtime_definitions(runtime, scope))
+  for key, definition in runtime_commands.items():
     guilds = cast(list[Any], definition.pop("guild_ids", None) or [])
     base = key.partition("#")[0]
     if base in view:
       log.warning("Runtime command %s is also declared in code; using that", base)
       continue
     for scope in [str(guild) for guild in guilds] if guilds else ["global"]:
-      scopes.setdefault(scope, {}).setdefault(base, definition)
+      by_scope.setdefault(scope, {}).setdefault(base, definition)
       scopes_of.setdefault(key, []).append(scope)
   synced = await runtime.table(subjects.STATE_BUCKET, _Synced)
   previous = {
@@ -187,11 +228,10 @@ async def sync_commands(
   }
   changed = False
   failed: dict[str, Exception] = {}
-  for scope in sorted(
-    set(scopes) | set(previous), key=lambda item: (item != "global", item)
-  ):
+  candidates = set(by_scope) | set(previous) if scopes is None else set(scopes)
+  for scope in sorted(candidates, key=lambda item: (item != "global", item)):
     commands: list[JsonValue] = [
-      scopes.get(scope, {})[key] for key in sorted(scopes.get(scope, {}))
+      by_scope.get(scope, {})[key] for key in sorted(by_scope.get(scope, {}))
     ]
     digest = hashlib.sha256(
       json.dumps(commands, sort_keys=True, separators=(",", ":")).encode()
@@ -203,7 +243,9 @@ async def sync_commands(
         known is not None
         and known.hash == digest
         and (known.ids or not commands)  # a record from before ids were kept is redone
-        and not (verify and await _drifted(http, application_id, scope, commands))
+        and not (
+          scope in verify and await _drifted(http, application_id, scope, commands)
+        )
       ):
         continue
       ids = _command_ids(await _overwrite(http, application_id, scope, commands))
@@ -220,8 +262,11 @@ async def sync_commands(
     else:
       await synced.delete(SYNCED_PREFIX + scope)
     log.info("Synced %d commands for %s", len(commands), scope)
-  for key, declared in view.items():
-    if not any(scope in failed for scope in scopes_of.get(key, [])):
+  for (
+    key,
+    declared,
+  ) in view.items():  # a pass over some scopes leaves this to a full one
+    if scopes is None and not any(scope in failed for scope in scopes_of.get(key, [])):
       await declarations.mark_applied(key, declared.hash)
   if failed:
     raise SyncFailed(failed)

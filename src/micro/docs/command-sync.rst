@@ -36,9 +36,15 @@ Drift
 -----
 
 A pass trusts its own record of what it last sent, so it does not poll Discord. The
-**first pass after CommandSync starts**, and ``micro commands sync``, also compare each scope
-with what Discord actually has and repair commands deleted or edited elsewhere (the developer
-portal, another tool).
+**first pass after CommandSync starts**, and ``micro commands sync``, also compare the
+**global** commands with what Discord actually has and repair ones deleted or edited
+elsewhere (the developer portal, another tool).
+
+Guilds are never compared on their own: Discord lists commands one guild at a time, so
+checking every guild would mean one request per guild, and a bot with runtime commands has
+them in most of its guilds. Name the guilds to check when you need it::
+
+   micro commands sync --guild 1234 --guild 5678
 
 Tools
 -----
@@ -46,7 +52,8 @@ Tools
 .. code-block:: console
 
    micro commands list                 # converged state of every command
-   micro commands sync                 # one pass now, verifying against Discord
+   micro commands sync                 # one pass now, verifying global commands
+   micro commands sync --guild 1234    # ...and this guild's
    micro commands forget 1:ticket      # retire a command (type:name)
 
 :func:`sync_commands` is the function behind a pass, if you need one inside your own code

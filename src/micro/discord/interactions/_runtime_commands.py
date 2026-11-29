@@ -1,35 +1,45 @@
 """Commands created while the bot runs (custom commands, per-guild commands)."""
 
 import asyncio
-from collections.abc import Awaitable, Callable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, Any
 
-from nats.errors import Error as NatsError
-from nats.js.errors import NotFoundError
 from pydantic import BaseModel, ConfigDict, Field, JsonValue
 
 from micro import log, subjects
 from micro.coordination import Table
 from micro.discord.enums import CommandType, InteractionType
-from micro.discord.routes import command_route
-from micro.runtime import StreamConsumer, default_backoff
+from micro.discord.ui import Draft
 
-from ._commands import Handler, _validate_name
+from ._commands import (
+  Choice,
+  ChoiceValue,
+  Handler,
+  Option,
+  OptionSpec,
+  _validate_name,
+  command_settings,
+)
 from ._context import Interaction
 from ._inject import call
 from ._templates import (
-  INTERACTIONS_KEY,
   Call,
   InteractionTemplate,
-  ensure_interactions_stream,
-  route_consumer,
 )
 
 if TYPE_CHECKING:
   from micro.service import Service
 
 PREFIX = "rtcmd."
-"""Table keys of runtime commands: `rtcmd.<type>.<name>`."""
+"""Table keys of runtime commands: `rtcmd.<type>.<name>.<scope>`, the scope `global` or a
+guild id, each with its own definition. (`rtcmd.<type>.<name>`, one definition with a list
+of guilds, is the format before guild-local commands; it is still read and converted.)"""
+
+GLOBAL = "global"
+
+RUNTIME_ROUTE = "rtcmd"
+"""The route of every runtime command: a command no service declares in code is routed
+here, and a `RuntimeCommands` replica checks that it exists in that guild."""
 
 
 class _Stored(BaseModel):
@@ -37,7 +47,22 @@ class _Stored(BaseModel):
 
   definition: dict[str, JsonValue]
   guilds: list[str] = Field(default_factory=list)
+  """Only in the old format: the guilds that one definition was in."""
   everywhere: bool = False
+  """Only in the old format: whether it was global too."""
+
+
+_KINDS = {
+  "string": 3,
+  "integer": 4,
+  "boolean": 5,
+  "user": 6,
+  "channel": 7,
+  "role": 8,
+  "mentionable": 9,
+  "number": 10,
+  "attachment": 11,
+}
 
 
 def option(
@@ -46,62 +71,123 @@ def option(
   *,
   kind: str = "string",
   required: bool = False,
-  choices: Sequence[str | int | float] | None = None,
+  choices: Sequence[Choice | ChoiceValue] | None = None,
+  autocomplete: bool = False,
+  min_value: float | None = None,
+  max_value: float | None = None,
+  min_length: int | None = None,
+  max_length: int | None = None,
+  channel_types: Sequence[int] | None = None,
+  name_localizations: Mapping[str, str] | None = None,
+  description_localizations: Mapping[str, str] | None = None,
 ) -> dict[str, JsonValue]:
   """A command option for `RuntimeCommands.add`: `option("word", kind="string")`.
 
   `kind` is one of string, integer, boolean, user, channel, role, mentionable,
-  number, attachment.
+  number, attachment. The rest is what a declared command's `Option` takes, under the
+  same rules: `autocomplete=True` (answered by `@dynamic.autocomplete`) for a string,
+  integer or number with no `choices`; `min_value`/`max_value` for numbers;
+  `min_length`/`max_length` for strings; `channel_types` for channels.
   """
-  kinds = {
-    "string": 3,
-    "integer": 4,
-    "boolean": 5,
-    "user": 6,
-    "channel": 7,
-    "role": 8,
-    "mentionable": 9,
-    "number": 10,
-    "attachment": 11,
-  }
-  if kind not in kinds:
+  if kind not in _KINDS:
     raise ValueError(f"Unknown option kind {kind!r}.")
-  value: dict[str, JsonValue] = {
-    "type": kinds[kind],
-    "name": _validate_name(name),
-    "description": description,
-    "required": required,
-  }
-  if choices:
-    value["choices"] = [{"name": str(item), "value": item} for item in choices]
-  return value
+  if autocomplete and kind not in ("string", "integer", "number"):
+    raise ValueError("Only string, integer, and number options support autocomplete.")
+  if autocomplete and choices:
+    raise ValueError("An option has choices or autocomplete, not both.")
+  if (min_value is not None or max_value is not None) and kind not in (
+    "integer",
+    "number",
+  ):
+    raise ValueError("min_value and max_value are for integer and number options.")
+  if (min_length is not None or max_length is not None) and kind != "string":
+    raise ValueError("min_length and max_length are for string options.")
+  if channel_types and kind != "channel":
+    raise ValueError("channel_types is for channel options.")
+  return OptionSpec(
+    _validate_name(name),
+    name,
+    None,
+    _KINDS[kind],
+    required,
+    Option(
+      description,
+      choices=choices,
+      min_value=min_value,
+      max_value=max_value,
+      min_length=min_length,
+      max_length=max_length,
+      channel_types=channel_types,
+      name_localizations=name_localizations,
+      description_localizations=description_localizations,
+    ),
+    autocomplete=autocomplete,
+  ).to_dict()
 
 
-def table_key(kind: int, name: str) -> str:
-  return f"{PREFIX}{kind}.{name}"
+def table_key(kind: int, name: str, scope: str) -> str:
+  return f"{PREFIX}{kind}.{name}.{scope}"
+
+
+def scope_of(guild_id: int | str | None) -> str:
+  return GLOBAL if guild_id is None else str(guild_id)
+
+
+def parse_key(key: str) -> tuple[int, str, str | None]:
+  """(type, name, scope) of a table key; the scope is None for the old format."""
+  kind, name, *scope = key.removeprefix(PREFIX).split(".")
+  return int(kind), name, scope[0] if scope else None
+
+
+def _scopes(scope: str | None, stored: _Stored) -> list[str]:
+  """The scopes one table entry defines: its own, or (old format) its guild list."""
+  if scope is not None:
+    return [scope]
+  return [GLOBAL] * stored.everywhere + list(stored.guilds)
 
 
 async def runtime_table(runtime: Any) -> Table[_Stored]:
   return await runtime.table(subjects.STATE_BUCKET, _Stored)
 
 
-async def runtime_definitions(runtime: Any) -> dict[str, dict[str, JsonValue]]:
-  """Runtime commands as sync definitions, keyed `type:name` like declared ones."""
+async def runtime_definitions(
+  runtime: Any, scope: str | None = None
+) -> dict[str, dict[str, JsonValue]]:
+  """Runtime commands as sync definitions: `type:name` for a global one and
+  `type:name#<guild id>` for a guild's own, each with its `guild_ids`. With `scope`
+  (`global` or a guild id), only that scope's, read without reading the others."""
   table = await runtime_table(runtime)
+  if scope is None:
+    entries = await table.items(PREFIX + ">")
+  else:  # the scope's own entries, and any still in the old format
+    entries = {
+      **await table.items(f"{PREFIX}*.*.{scope}"),
+      **await table.items(f"{PREFIX}*.*"),
+    }
   definitions: dict[str, dict[str, JsonValue]] = {}
-  for key, entry in (await table.items(PREFIX + ">")).items():
-    kind, _, name = key.removeprefix(PREFIX).partition(".")
-    stored = entry.value
-    guilds: list[JsonValue] = [*stored.guilds]
-    if stored.everywhere:
-      definitions[f"{kind}:{name}"] = {**stored.definition, "guild_ids": []}
-    if guilds:
-      suffix = "" if not stored.everywhere else "#guilds"
-      definitions[f"{kind}:{name}{suffix}"] = {
-        **stored.definition,
-        "guild_ids": guilds,
-      }
+  for key, entry in entries.items():
+    kind, name, stored_scope = parse_key(key)
+    for each in _scopes(stored_scope, entry.value):
+      if scope is not None and each != scope:
+        continue
+      guilds: list[JsonValue] = [] if each == GLOBAL else [each]
+      label = f"{kind}:{name}" if each == GLOBAL else f"{kind}:{name}#{each}"
+      definitions.setdefault(label, {**entry.value.definition, "guild_ids": guilds})
   return definitions
+
+
+async def convert_old(table: Table[_Stored], kind: int, name: str) -> None:
+  """Split a command stored in the old format (one definition, a list of guilds) into one
+  entry per scope; nothing to do if it is not there."""
+  old = f"{PREFIX}{kind}.{name}"
+  current = await table.get(old)
+  if current is None:
+    return
+  for scope in _scopes(None, current.value):
+    await table.create(  # an entry already written in the new format wins
+      table_key(kind, name, scope), _Stored(definition=current.value.definition)
+    )
+  await table.delete(old, revision=current.revision)
 
 
 class RuntimeCommands(InteractionTemplate):
@@ -120,19 +206,18 @@ class RuntimeCommands(InteractionTemplate):
 
   Commands are stored (they survive restarts and are shared by every replica
   and service using the same names), registered with Discord by `CommandSync`
-  within moments, and every one runs the single `handler`. A command that exists
-  in several guilds is one name: tell them apart with `ctx.guild_id`. Names
-  must differ from commands declared in code (the declared one wins).
+  within moments, and every one runs the single `handler`. A command added to a
+  guild is that guild's own: another guild can have the same name with another
+  description and options, and changing or removing one leaves the others alone.
+  Tell them apart in the handler with `interaction.guild_id`. Names must differ
+  from commands declared in code (the declared one wins).
   """
 
   def __init__(self, service: Service) -> None:
     super().__init__(service)
     self._handler: Handler | None = None
     self._autocomplete: Handler | None = None
-    self._names: set[tuple[int, str]] = set()
-    self._running: dict[str, StreamConsumer] = {}
     self._table: Table[_Stored] | None = None
-    self._watching: asyncio.Task[None] | None = None
 
   def handler[**P](self, function: Handler[P]) -> Handler[P]:
     """The function that runs any runtime command: `async def f(ctx, interaction)`."""
@@ -142,7 +227,7 @@ class RuntimeCommands(InteractionTemplate):
     return function
 
   def autocomplete[**P](self, function: Handler[P]) -> Handler[P]:
-    """Suggestions for options declared `autocomplete=True`: `async def f(ctx, interaction, value)`."""
+    """Suggestions for options made with `autocomplete=True`: `async def f(ctx, interaction, value)`."""
     self._autocomplete = function
     return function
 
@@ -157,11 +242,17 @@ class RuntimeCommands(InteractionTemplate):
     options: Sequence[Mapping[str, JsonValue]] = (),
     kind: CommandType = CommandType.CHAT,
     default_member_permissions: int | None = None,
+    contexts: Sequence[int] | None = None,
+    integration_types: Sequence[int] | None = None,
     nsfw: bool = False,
+    name_localizations: Mapping[str, str] | None = None,
+    description_localizations: Mapping[str, str] | None = None,
   ) -> None:
-    """Create a command, or change its definition, in a guild (or everywhere).
+    """Create a command, or change its definition, in one guild (or globally); other
+    guilds' commands of the same name are not touched.
 
-    Registered with Discord by `CommandSync`; use `option()` to describe options.
+    Registered with Discord by `CommandSync`; use `option()` to describe options. The
+    settings are those of a declared command (`Commands.slash`).
     """
     definition: dict[str, JsonValue] = {
       "type": kind,
@@ -171,24 +262,19 @@ class RuntimeCommands(InteractionTemplate):
     if kind == CommandType.CHAT:
       definition["description"] = description
       definition["options"] = [dict(item) for item in options]
-    if default_member_permissions is not None:
-      definition["default_member_permissions"] = str(default_member_permissions)
+    command_settings(
+      definition,
+      default_member_permissions=default_member_permissions,
+      contexts=contexts,
+      integration_types=integration_types,
+      name_localizations=name_localizations,
+      description_localizations=description_localizations,
+    )
     table = await self._storage()
-    key = table_key(kind, name)
-    while True:
-      current = await table.get(key)
-      stored = current.value if current else _Stored(definition=definition)
-      stored = stored.model_copy(update={"definition": definition})
-      if guild_id is None:
-        stored.everywhere = True
-      elif str(guild_id) not in stored.guilds:
-        stored.guilds = [*stored.guilds, str(guild_id)]
-      if current is None:
-        written = await table.create(key, stored)
-      else:
-        written = await table.update(key, stored, revision=current.revision)
-      if written is not None:
-        return
+    await convert_old(table, kind, name)
+    await table.put(
+      table_key(kind, name, scope_of(guild_id)), _Stored(definition=definition)
+    )
 
   async def remove(
     self,
@@ -197,161 +283,84 @@ class RuntimeCommands(InteractionTemplate):
     guild_id: int | str | None = None,
     kind: CommandType = CommandType.CHAT,
   ) -> bool:
-    """Remove a command from a guild (or from everywhere); True if it existed."""
+    """Remove a guild's command (or the global one) of this name; True if it existed.
+    Other guilds' commands of the same name stay."""
     table = await self._storage()
-    key = table_key(kind, name)
-    while True:
-      current = await table.get(key)
-      if current is None:
-        return False
-      stored = current.value
-      if guild_id is None:
-        if not stored.everywhere:
-          return False  # it was never everywhere: nothing to remove
-        stored = stored.model_copy(update={"everywhere": False})
-      else:
-        if str(guild_id) not in stored.guilds:
-          return False  # it was never in that guild: nothing to remove
-        stored = stored.model_copy(
-          update={"guilds": [g for g in stored.guilds if g != str(guild_id)]}
-        )
-      if stored.everywhere or stored.guilds:
-        if await table.update(key, stored, revision=current.revision) is not None:
-          return True
-      elif await table.delete(key, revision=current.revision):
-        await self._drop_consumer(kind, name)
-        return True
+    await convert_old(table, kind, name)
+    key = table_key(kind, name, scope_of(guild_id))
+    current = await table.get(key)
+    return current is not None and await table.delete(key, revision=current.revision)
 
-  async def commands(self) -> dict[str, dict[str, JsonValue]]:
-    """Every runtime command by `type:name`, with its `guild_ids`."""
-    return await runtime_definitions(self.service.runtime)
+  async def commands(
+    self, *, guild_id: int | str | None = None
+  ) -> dict[str, dict[str, JsonValue]]:
+    """Runtime commands: `type:name` for a global one, `type:name#<guild id>` for a
+    guild's own, each with its definition and `guild_ids`. With `guild_id`, only that
+    guild's (read without reading the others); without, every one."""
+    scope = None if guild_id is None else scope_of(guild_id)
+    return await runtime_definitions(self.service.runtime, scope)
 
   async def _storage(self) -> Table[_Stored]:
     if self._table is None:
       self._table = await runtime_table(self.service.runtime)
     return self._table
 
-  async def _drop_consumer(self, kind: int, name: str) -> None:
-    route = command_route(kind, name)
-    for entry in self.service.runtime.directory.entries("service"):
-      routes = entry.metadata.get(INTERACTIONS_KEY)
-      if isinstance(routes, list) and route in routes:
-        return  # a command declared in code shares this consumer
-    try:
-      await self.service.runtime.jetstream.delete_consumer(
-        subjects.INTERACTIONS_STREAM, route_consumer(route)
-      )
-    except NotFoundError, NatsError:
-      pass
+  async def _find(self, kind: int, name: str, guild_id: str | None) -> bool:
+    """Whether this command exists where it was used: the guild's own, else global."""
+    table = await self._storage()
+    for scope in ([guild_id] if guild_id else []) + [GLOBAL]:
+      if await table.get(table_key(kind, name, scope)) is not None:
+        return True
+    old = await table.get(f"{PREFIX}{kind}.{name}")  # still in the old format
+    return old is not None and (
+      old.value.everywhere or (guild_id is not None and guild_id in old.value.guilds)
+    )
 
-  # Serving them ----------------------------------------------------------------
+  # Serving them: one route for every runtime command ---------------------------
 
   def routes(self) -> list[str]:
-    """The routes of the runtime commands that exist now."""
-    return sorted(command_route(kind, name) for kind, name in self._names)
+    """The one route every runtime command arrives on (see `RUNTIME_ROUTE`)."""
+    return [RUNTIME_ROUTE]
 
   async def start(self, service: Service) -> None:
-    """Serve the existing runtime commands and watch for changes."""
-    from micro.discord import DiscordHTTPClient
-
-    self._http = DiscordHTTPClient(service.runtime)
-    await ensure_interactions_stream(service)
+    """Convert commands stored in the old format, then take the runtime route."""
     table = await self._storage()
-    for key in await table.items(PREFIX + ">"):
-      await self._serve(key)
-    self._watching = service.spawn(self._watch(table), name="runtime-commands")
-
-  async def stop(self) -> None:
-    """Stop watching and stop every command's consumer."""
-    if self._watching is not None:
-      self._watching.cancel()
-      await asyncio.gather(self._watching, return_exceptions=True)
-      self._watching = None
-    running, self._running = self._running, {}
-    await asyncio.gather(*(consumer.stop() for consumer in running.values()))
-
-  async def _watch(self, table: Table[_Stored]) -> None:
-    failures = 0
-    while True:
-      # Each watch replays the table; what it no longer holds was removed meanwhile.
-      replayed: set[str] | None = set()
-      try:
-        async for change in table.watch(PREFIX + ">", lenient=True):
-          failures = 0
-          try:
-            if change is None:
-              if replayed is not None:
-                for kind, name in self._names - {self._parse(k) for k in replayed}:
-                  await self._unserve(f"{PREFIX}{kind}.{name}")
-                replayed = None
-            elif change.error is not None:
-              if replayed is not None:
-                replayed.add(change.key)  # unreadable, not removed: leave it be
-            elif change.value is None:
-              await self._unserve(change.key)
-            else:
-              if replayed is not None:
-                replayed.add(change.key)
-              await self._serve(change.key)
-          except Exception:
-            log.exception("Could not update runtime commands")
-      except asyncio.CancelledError:
-        raise
-      except Exception:
-        log.warning("The watch on runtime commands failed", exc_info=True)
-      failures += 1
-      await asyncio.sleep(default_backoff(failures))
-
-  def _parse(self, key: str) -> tuple[int, str]:
-    kind, _, name = key.removeprefix(PREFIX).partition(".")
-    return int(kind), name
-
-  async def _serve(self, key: str) -> None:
-    kind, name = self._parse(key)
-    self._names.add((kind, name))
-    route = command_route(kind, name)
-    if route in self._running:
-      return
-    consumer = StreamConsumer(
-      self.service,
-      stream=subjects.INTERACTIONS_STREAM,
-      durable=route_consumer(route),
-      filters=[subjects.interaction(route)],
-      handler=self._deliver,
-      concurrency=self.service.concurrency,
-      ack_first=True,
-      deliver_new=False,
-    )
-    await consumer.start()
-    self._running[route] = consumer
-
-  async def _unserve(self, key: str) -> None:
-    kind, name = self._parse(key)
-    self._names.discard((kind, name))
-    consumer = self._running.pop(command_route(kind, name), None)
-    if consumer is not None:
-      await consumer.stop()
+    for key in await table.items(f"{PREFIX}*.*"):  # old-format keys only
+      kind, name, _ = parse_key(key)
+      await convert_old(table, kind, name)
+    await super().start(service)
 
   def resolve(self, ctx: Interaction) -> Call | None:
-    kind = ctx.data.get("type", CommandType.CHAT)
-    if (kind, ctx.data.get("name")) not in self._names:
+    if ctx.type not in (
+      InteractionType.APPLICATION_COMMAND,
+      InteractionType.APPLICATION_COMMAND_AUTOCOMPLETE,
+    ):
       return None
-    if ctx.type == InteractionType.APPLICATION_COMMAND_AUTOCOMPLETE:
+    return lambda: self._run(ctx)
+
+  async def _run(self, ctx: Interaction) -> None:
+    kind = int(ctx.data.get("type", CommandType.CHAT))
+    name = str(ctx.data.get("name"))
+    guild = None if ctx.guild_id is None else str(ctx.guild_id)
+    autocomplete = ctx.type == InteractionType.APPLICATION_COMMAND_AUTOCOMPLETE
+    if not await self._find(kind, name, guild):
+      if autocomplete:
+        await ctx.autocomplete([])
+      else:
+        await ctx.respond(Draft("That command no longer exists here.", ephemeral=True))
+      return
+    if autocomplete:
       if self._autocomplete is None:
-        return None
-      function = self._autocomplete
+        await ctx.autocomplete([])
+        return
       focused = next(
         (item for item in ctx.data.get("options") or [] if item.get("focused")), {}
       )
-      return lambda: self._suggest(ctx, function, focused.get("value"))
+      choices = await call(self._autocomplete, ctx, focused.get("value"))
+      if not ctx.responded:
+        await ctx.autocomplete(list(choices or [])[:25])
+      return
     if self._handler is None:
-      return None
-    function = self._handler
-    return lambda: call(function, ctx)
-
-  async def _suggest(
-    self, ctx: Interaction, function: Callable[..., Awaitable[Any]], value: Any
-  ) -> None:
-    choices = await call(function, ctx, value)
-    if not ctx.responded:
-      await ctx.autocomplete(list(choices or [])[:25])
+      log.warning("Runtime command %s was used, but no @handler is registered", name)
+      return
+    await call(self._handler, ctx)

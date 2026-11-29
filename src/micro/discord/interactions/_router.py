@@ -15,6 +15,7 @@ from micro.service import DispatchSchema, Service
 from ._context import respond_initially
 from ._flow import Flow, Middleware, Middlewares, flow_key
 from ._pattern import RouteTable
+from ._runtime_commands import RUNTIME_ROUTE
 from ._templates import (
   INTERACTIONS_KEY,
   RESPONSE_DEADLINE,
@@ -247,6 +248,16 @@ class InteractionRouter(Service):
     route = self.route(payload)
     if route is None:
       return
+    if (
+      not await self.owned(route)
+      and payload.get("type")
+      in (
+        InteractionType.APPLICATION_COMMAND,
+        InteractionType.APPLICATION_COMMAND_AUTOCOMPLETE,
+      )
+      and await self.owned(RUNTIME_ROUTE)
+    ):
+      route = RUNTIME_ROUTE  # no code declares it: a runtime command, if it exists
     if not await self.owned(route):
       log.warning("No worker handles interaction route %s", route)
       try:

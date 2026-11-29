@@ -404,9 +404,19 @@ def _parser() -> argparse.ArgumentParser:
   )
   slash_list.add_argument("--json", action="store_true", help="machine-readable output")
   slash_list.set_defaults(handler=_commands, action="list")
-  slash_actions.add_parser(
-    "sync", help="sync now, repairing commands changed outside Micro", parents=[config]
-  ).set_defaults(handler=_commands, action="sync")
+  slash_sync = slash_actions.add_parser(
+    "sync",
+    help="sync now, repairing global commands (and --guild ones) changed outside Micro",
+    parents=[config],
+  )
+  slash_sync.add_argument(
+    "--guild",
+    action="append",
+    default=[],
+    metavar="ID",
+    help="also compare this guild's commands with Discord and repair them (repeatable)",
+  )
+  slash_sync.set_defaults(handler=_commands, action="sync")
   forget = slash_actions.add_parser(
     "forget", help="drop a retired service's commands, then sync", parents=[config]
   )
@@ -1112,7 +1122,10 @@ async def _commands(args: argparse.Namespace) -> int:
     async with locks.hold(SYNC_LOCK, ttl=30):
       try:
         changed = await sync_commands(
-          runtime, http, str(application["id"]), verify=True
+          runtime,
+          http,
+          str(application["id"]),
+          verify={"global", *(str(guild) for guild in args.guild)},
         )
       except SyncFailed as failure:
         for scope, error in sorted(failure.failures.items()):

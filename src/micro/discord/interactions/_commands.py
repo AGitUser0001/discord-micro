@@ -245,7 +245,14 @@ class Command:
     if self.type == CommandType.CHAT:
       value["description"] = self.description
       value["options"] = [option.to_dict() for option in self.options]
-    _common(value, self)
+    command_settings(
+      value,
+      default_member_permissions=self.default_member_permissions,
+      contexts=self.contexts,
+      integration_types=self.integration_types,
+      name_localizations=self.name_localizations,
+      description_localizations=self.description_localizations,
+    )
     return value
 
   def option_dict(self) -> dict[str, JsonValue]:
@@ -325,7 +332,14 @@ class CommandGroup:
       "nsfw": self.nsfw,
       "options": [child.option_dict() for child in self.children.values()],
     }
-    _common(value, self)
+    command_settings(
+      value,
+      default_member_permissions=self.default_member_permissions,
+      contexts=self.contexts,
+      integration_types=self.integration_types,
+      name_localizations=self.name_localizations,
+      description_localizations=self.description_localizations,
+    )
     return value
 
   def resolve(
@@ -343,17 +357,26 @@ class CommandGroup:
     raise LookupError(f"Unknown subcommand of {self.name!r}.")
 
 
-def _common(value: dict[str, JsonValue], source: Command | CommandGroup) -> None:
-  if source.default_member_permissions is not None:
-    value["default_member_permissions"] = str(source.default_member_permissions)
-  if source.contexts is not None:
-    value["contexts"] = list(source.contexts)
-  if source.integration_types is not None:
-    value["integration_types"] = list(source.integration_types)
-  if source.name_localizations:
-    value["name_localizations"] = dict(source.name_localizations)
-  if source.description_localizations:
-    value["description_localizations"] = dict(source.description_localizations)
+def command_settings(
+  value: dict[str, JsonValue],
+  *,
+  default_member_permissions: int | None,
+  contexts: Sequence[int] | None,
+  integration_types: Sequence[int] | None,
+  name_localizations: Mapping[str, str] | None,
+  description_localizations: Mapping[str, str] | None,
+) -> None:
+  """Add a command's settings to its JSON (declared and runtime commands alike)."""
+  if default_member_permissions is not None:
+    value["default_member_permissions"] = str(default_member_permissions)
+  if contexts is not None:
+    value["contexts"] = list(contexts)
+  if integration_types is not None:
+    value["integration_types"] = list(integration_types)
+  if name_localizations:
+    value["name_localizations"] = dict(name_localizations)
+  if description_localizations:
+    value["description_localizations"] = dict(description_localizations)
 
 
 def _require_async(handler: Handler) -> None:

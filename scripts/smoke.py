@@ -37,6 +37,7 @@ from micro.discord import Context, DiscordHTTPClient, DiscordHTTPWorker, Message
 from micro.discord.enums import ButtonStyle, ChannelType, TextInputStyle
 from micro.discord.filters import all_of, content_startswith, ignore_bots
 from micro.discord.interactions import (
+  Choice,
   Commands,
   CommandSync,
   Components,
@@ -402,22 +403,147 @@ async def runtime_command_scenarios() -> None:
       data,
     )
     await app.dynamic.add("greet", "Changed", guild_id=600)
+
+    def description(scope: str, name: str) -> str | None:
+      return next(
+        (c.get("description") for c in f.commands.get(scope, []) if c["name"] == name),
+        None,
+      )
+
     check(
-      "the same name in another guild is one command in two scopes",
+      "a guild's command is its own: the same name elsewhere has its own definition",
       await f.until(lambda: s.names("600") == ["greet"], 10)
-      and s.names("500") == ["greet"],
-      (s.names("500"), s.names("600")),
+      and s.names("500") == ["greet"]
+      and description("500", "greet") == "Custom"
+      and description("600", "greet") == "Changed",
+      (description("500", "greet"), description("600", "greet")),
+    )
+
+    f.commands["500"] = [c for c in f.commands["500"] if c["name"] != "greet"]
+    await s.sync.sync()  # someone deleted it in guild 500: a pass does not look
+    left_alone = "greet" not in s.names("500")
+    await s.sync.sync(verify={"500"})  # micro commands sync --guild 500
+    check(
+      "a guild is compared with Discord only when named, and then repaired",
+      left_alone and "greet" in s.names("500"),
+      (left_alone, s.names("500")),
+    )
+    stale = await s.interact(f.slash("greet", guild="700"))
+    kind, data = reply_of(stale)
+    check(
+      "a runtime command used where it does not exist is answered, not run",
+      kind == 4 and "no longer exists" in data.get("content", ""),
+      data,
+    )
+    before = {
+      scope: len(f.where("PUT", rf"/guilds/{scope}/commands$"))
+      for scope in ("500", "600")
+    }
+    await app.dynamic.add("solo", "Only in 600", guild_id=600)
+    await f.until(lambda: "solo" in s.names("600"), 10)
+    await asyncio.sleep(0.3)
+    after = {
+      scope: len(f.where("PUT", rf"/guilds/{scope}/commands$"))
+      for scope in ("500", "600")
+    }
+    check(
+      "adding a guild's command registers that guild only",
+      after["600"] == before["600"] + 1 and after["500"] == before["500"],
+      (before, after),
+    )
+    await app.dynamic.remove("solo", guild_id=600)
+
+    # A command stored before guild-local commands (one definition, a list of guilds)
+    # is still registered, and becomes one entry per guild when next touched.
+    from micro.discord.interactions._runtime_commands import (
+      _Stored,
+      runtime_table,
+    )
+
+    old = await runtime_table(s.runtime)
+    await old.put(
+      "rtcmd.1.legacy",
+      _Stored(
+        definition={"type": 1, "name": "legacy", "description": "Old", "options": []},
+        guilds=["500", "600"],
+      ),
+    )
+    registered_old = await f.until(lambda: "legacy" in s.names("600"), 10)
+    removed_one = await app.dynamic.remove("legacy", guild_id=600)
+    converted = sorted(await old.items("rtcmd.1.legacy.>"))
+    check(
+      "a command stored in the old format is served and converted to one entry per guild",
+      registered_old
+      and removed_one
+      and converted == ["rtcmd.1.legacy.500"]
+      and await old.get("rtcmd.1.legacy") is None
+      and await f.until(lambda: "legacy" not in s.names("600"), 10)
+      and "legacy" in s.names("500"),
+      (registered_old, removed_one, converted, s.names("500"), s.names("600")),
+    )
+    await app.dynamic.remove("legacy", guild_id=500)
+    await app.dynamic.add(
+      "pick",
+      "Every option feature",
+      guild_id=500,
+      options=[
+        option("color", choices=[Choice("Red", "red"), "blue"]),
+        option("size", kind="integer", min_value=1, max_value=10),
+        option("tag", autocomplete=True, max_length=20),
+        option("where", kind="channel", channel_types=[0]),
+      ],
+      contexts=[0],
+      integration_types=[0],
+      name_localizations={"fr": "choisir"},
+    )
+
+    def registered() -> dict[str, Any]:
+      return next((c for c in f.commands.get("500", []) if c["name"] == "pick"), {})
+
+    await f.until(lambda: bool(registered()), 10)
+    pick = registered()
+    by_name = {item["name"]: item for item in pick.get("options", [])}
+    refused = []
+    for bad in (
+      {"kind": "boolean", "autocomplete": True},
+      {"choices": ["a"], "autocomplete": True},
+      {"min_value": 1},
+      {"kind": "integer", "max_length": 3},
+      {"channel_types": [0]},
+    ):
+      try:
+        option("x", **bad)  # type: ignore[arg-type]
+      except ValueError:
+        refused.append(True)
+    check(
+      "a runtime command takes what a declared one does (choice names, autocomplete,"
+      " limits, channel types, contexts, localizations) and the same rules",
+      by_name.get("color", {}).get("choices")
+      == [{"name": "Red", "value": "red"}, {"name": "blue", "value": "blue"}]
+      and by_name.get("size", {}).get("min_value") == 1
+      and by_name.get("size", {}).get("max_value") == 10
+      and by_name.get("tag", {}).get("autocomplete") is True
+      and by_name.get("tag", {}).get("max_length") == 20
+      and by_name.get("where", {}).get("channel_types") == [0]
+      and pick.get("contexts") == [0]
+      and pick.get("integration_types") == [0]
+      and pick.get("name_localizations") == {"fr": "choisir"}
+      and len(refused) == 5,
+      (pick, len(refused)),
     )
     await app.dynamic.add("wide", "Everywhere")
     await app.dynamic.add("hello", "Clash", guild_id=500)
     await asyncio.sleep(1)
     await app.dynamic.remove("hello", guild_id=500)
     check(
-      "removing the last scope forgets the command",
+      "removing a guild's command leaves the other guild's, and the last one forgets it",
       await app.dynamic.remove("greet", guild_id=600)
       and not await app.dynamic.remove("greet", guild_id=600)
-      and await f.until(lambda: s.names("600") == [], 10),
-      s.names("600"),
+      and await f.until(lambda: s.names("600") == [], 10)
+      and "greet" in s.names("500")
+      and await app.dynamic.remove("greet", guild_id=500)
+      and await f.until(lambda: "greet" not in s.names("500"), 10),
+      (s.names("500"), s.names("600")),
     )
 
 
@@ -2501,7 +2627,7 @@ async def sync_scenarios() -> None:
     want = ["feedback", "hello", "slow"]
     f.commands["global"] = []  # someone cleared them in the developer portal
     await s.sync.sync()
-    await s.sync.sync(verify=True)
+    await s.sync.sync(verify={"global"})
     check(
       "a verifying pass (micro commands sync) repairs the drift",
       s.names() == want,
@@ -2544,7 +2670,7 @@ async def sync_scenarios() -> None:
     locks = await s.runtime.locks()
     for _ in range(20):
       async with locks.hold(SYNC_LOCK, ttl=30):
-        await sync_commands(s.runtime, http, application, verify=True)
+        await sync_commands(s.runtime, http, application, verify={"global"})
     await asyncio.sleep(
       2.5
     )  # presence refreshes (every second here); an idle CommandSync must not poll
