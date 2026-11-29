@@ -2612,6 +2612,13 @@ async def sync_scenarios() -> None:
     )
     from micro.discord.interactions._sync import command_id
 
+    registered = {c["name"]: c for c in f.commands.get("global", [])}
+    check(
+      "a global command that sets neither gets every install type and every context",
+      registered.get("hello", {}).get("integration_types") == [0, 1]
+      and registered.get("hello", {}).get("contexts") == [0, 1, 2],
+      registered.get("hello"),
+    )
     hello = await command_id(s.runtime, "hello")
     check(
       "the ids Discord gave the commands are stored and can be looked up",

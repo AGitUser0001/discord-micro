@@ -87,6 +87,12 @@ lowercase and 1 to 32 characters of letters, digits, ``-`` and ``_``. ``guild_id
 to the ``Commands(...)`` value; empty means a global command. ``user`` and ``message`` take
 the same settings (see :class:`MenuSettings`) and a name with spaces and capitals.
 
+A global command that does not set them gets ``integration_types=[0, 1]`` (installed to a
+server or to a user) and ``contexts=[0, 1, 2]`` (servers, the bot's DM, and group DMs and
+other DMs). Discord's own default leaves group DMs out, so a user-installed command would
+not work there. Turn on user installs for the app in the developer portal for the user
+part to apply. Guild commands only ever work in their guild.
+
 Groups
 ~~~~~~
 

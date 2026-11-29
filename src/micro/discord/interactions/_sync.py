@@ -231,7 +231,8 @@ async def sync_commands(
   candidates = set(by_scope) | set(previous) if scopes is None else set(scopes)
   for scope in sorted(candidates, key=lambda item: (item != "global", item)):
     commands: list[JsonValue] = [
-      by_scope.get(scope, {})[key] for key in sorted(by_scope.get(scope, {}))
+      _with_contexts(by_scope.get(scope, {})[key], scope)
+      for key in sorted(by_scope.get(scope, {}))
     ]
     digest = hashlib.sha256(
       json.dumps(commands, sort_keys=True, separators=(",", ":")).encode()
@@ -271,6 +272,27 @@ async def sync_commands(
   if failed:
     raise SyncFailed(failed)
   return changed
+
+
+ALL_CONTEXTS: list[JsonValue] = [0, 1, 2]
+"""Servers, the bot's DM, and private channels (group DMs, other people's DMs)."""
+
+ALL_INSTALLS: list[JsonValue] = [0, 1]
+"""Installed to a server, and installed to a user."""
+
+
+def _with_contexts(definition: JsonValue, scope: str) -> JsonValue:
+  """A global command that does not say where it can be used gets every install type and
+  every context. Left out, Discord leaves group DMs out (contexts `[0, 1]`), so even a
+  user-installed command would not work there. Guild commands are never in DMs, so they
+  are left as they are."""
+  if scope != "global" or not isinstance(definition, dict):
+    return definition
+  return {
+    "integration_types": ALL_INSTALLS,
+    "contexts": ALL_CONTEXTS,
+    **definition,
+  }
 
 
 def _command_ids(response: Any) -> dict[str, str]:
