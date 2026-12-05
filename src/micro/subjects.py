@@ -142,6 +142,26 @@ def work_stream(queue: str) -> str:
 
 
 def schedule(key: str) -> str:
+  """A timer's subject: one token per dotted part of its key (`guild.1.remind` is
+  `micro.schedule.guild.1.remind`), so timers can be listed by prefix on the server. A key
+  with an empty part (`a..b`) keeps the older one-token form, `legacy_schedule`."""
+  parts = key.split(".")
+  if not all(parts):
+    return legacy_schedule(key)
+  return "micro.schedule." + ".".join(safe_name(part) for part in parts)
+
+
+def schedule_filter(prefix: str) -> str:
+  """The narrowest subject filter holding every timer whose key starts with `prefix`
+  (the parts it names in full, then `>`); callers still check the prefix itself."""
+  *whole, _ = prefix.split(".")
+  if not whole or not all(whole):
+    return "micro.schedule.>"
+  return "micro.schedule." + ".".join(safe_name(part) for part in whole) + ".>"
+
+
+def legacy_schedule(key: str) -> str:
+  """A timer's subject before keys were split into parts: the whole key as one token."""
   return f"micro.schedule.{safe_name(key)}"
 
 

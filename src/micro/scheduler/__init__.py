@@ -24,7 +24,13 @@ from typing import TYPE_CHECKING
 
 from nats.aio.msg import Msg
 from nats.errors import NoRespondersError
-from nats.js.api import RawStreamMsg, RetentionPolicy
+from nats.js.api import (
+  AckPolicy,
+  ConsumerConfig,
+  DeliverPolicy,
+  RawStreamMsg,
+  RetentionPolicy,
+)
 from nats.js.errors import NotFoundError
 from pydantic import JsonValue
 from pydantic_core import from_json, to_json
@@ -103,6 +109,10 @@ class Timers:
     after: timedelta | float | None,
   ) -> datetime:
     await self._ensure()
+    if not all(key.split(".")):
+      raise ValueError(
+        f"Timer key {key!r} has an empty part; use dots only between parts."
+      )
     when = _when(at, after)
     body = to_json(
       {"key": key, "kind": kind, "target": target, "payload": from_json(payload)}
@@ -146,44 +156,116 @@ class Timers:
   async def cancel(self, key: str) -> bool:
     """Remove a timer that has not fired; False if there was none."""
     await self._ensure()
-    subject = subjects.schedule(key)
-    try:
-      await self.runtime.jetstream.get_last_msg(subjects.SCHEDULE_STREAM, subject)
-    except NotFoundError:
-      return False
-    await self.runtime.jetstream.purge_stream(subjects.SCHEDULE_STREAM, subject=subject)
-    return True
+    found = False
+    for subject in _subjects_of(key):  # and where an older version kept it
+      try:
+        await self.runtime.jetstream.get_last_msg(subjects.SCHEDULE_STREAM, subject)
+      except NotFoundError:
+        continue
+      await self.runtime.jetstream.purge_stream(
+        subjects.SCHEDULE_STREAM, subject=subject
+      )
+      found = True
+    return found
 
   async def get(self, key: str) -> Timer | None:
     """The pending timer with this key, or None."""
     await self._ensure()
-    try:
-      message = await self.runtime.jetstream.get_last_msg(
-        subjects.SCHEDULE_STREAM, subjects.schedule(key)
-      )
-    except NotFoundError:
-      return None
-    return _timer(message)
+    for subject in _subjects_of(key):
+      try:
+        message = await self.runtime.jetstream.get_last_msg(
+          subjects.SCHEDULE_STREAM, subject
+        )
+      except NotFoundError:
+        continue
+      return _timer(message)
+    return None
 
   async def pending(self, prefix: str = "") -> list[Timer]:
-    """Timers not yet fired, soonest first (optionally only keys starting `prefix`)."""
+    """Timers not yet fired, soonest first (optionally only keys starting `prefix`).
+
+    Keys are split into subject tokens at their dots, so a prefix of whole parts
+    (`"guild.123."`) is listed by the server and costs what it returns, not what every
+    timer would: give timers dotted keys you will want to list by.
+    """
     await self._ensure()
-    js = self.runtime.jetstream
-    info = await js.stream_info(
-      subjects.SCHEDULE_STREAM, subjects_filter="micro.schedule.>"
+    found = await _read_timers(self.runtime, subjects.schedule_filter(prefix))
+    return sorted(
+      (timer for timer in found if timer.key.startswith(prefix)),
+      key=lambda timer: timer.at,
     )
-    found: list[Timer] = []
-    for subject in sorted(info.state.subjects or {}):
-      try:
-        timer = _timer(await js.get_last_msg(subjects.SCHEDULE_STREAM, subject))
-      except NotFoundError:
-        continue  # it fired between the listing and the read
-      if timer.key.startswith(prefix):
-        found.append(timer)
-    return sorted(found, key=lambda timer: timer.at)
 
 
-def _timer(message: RawStreamMsg) -> Timer:
+def _subjects_of(key: str) -> list[str]:
+  """Where a timer with this key is kept: its subject, then the one-token subject an older
+  version used (until the Scheduler moves it)."""
+  return list(dict.fromkeys((subjects.schedule(key), subjects.legacy_schedule(key))))
+
+
+_READ_BATCH = 256
+"""Messages asked for per fetch while reading timers (every one is read)."""
+
+_READ_WAIT = 5.0
+"""How long a fetch waits for messages the consumer already counts as pending (nats-py
+needs a timeout; they are there, so it only matters if NATS stops answering)."""
+
+
+async def _read_timers(runtime: Runtime, subject_filter: str) -> list[Timer]:
+  """Every timer under `subject_filter`, read in one pass instead of one request per
+  timer."""
+  return [_timer(message) for message in await _latest(runtime, subject_filter)]
+
+
+async def _latest(runtime: Runtime, subject_filter: str) -> list[Msg]:
+  """The latest message of every schedule subject under `subject_filter` (the only one
+  the stream keeps), through one short-lived consumer."""
+  subscription = await runtime.jetstream.pull_subscribe(
+    subject_filter,
+    stream=subjects.SCHEDULE_STREAM,
+    config=ConsumerConfig(
+      deliver_policy=DeliverPolicy.LAST_PER_SUBJECT, ack_policy=AckPolicy.NONE
+    ),
+  )
+  try:
+    remaining = (await subscription.consumer_info()).num_pending or 0
+    found: list[Msg] = []
+    while remaining:
+      messages = await subscription.fetch(
+        min(remaining, _READ_BATCH), timeout=_READ_WAIT
+      )
+      found.extend(messages)
+      remaining = messages[-1].metadata.num_pending if messages else 0
+    return found
+  finally:
+    await subscription.unsubscribe()
+
+
+async def _move_legacy_timers(runtime: Runtime) -> int:
+  """Move timers an older version kept under one-token subjects (`micro.schedule.a_b_…`
+  for key `a.b`) to their subjects now, so prefix listing finds them. Returns how many."""
+  js = runtime.jetstream
+  moved = 0
+  for message in await _latest(runtime, "micro.schedule.*"):
+    key = from_json(message.data)["key"]
+    if subjects.schedule(key) == message.subject:
+      continue
+    headers = {
+      name: value
+      for name, value in (message.headers or {}).items()
+      if name in (SCHEDULE_HEADER, TARGET_HEADER)
+    }
+    await js.publish(
+      subjects.schedule(key),
+      message.data,
+      stream=subjects.SCHEDULE_STREAM,
+      headers=headers,
+    )
+    await js.purge_stream(subjects.SCHEDULE_STREAM, subject=message.subject)
+    moved += 1
+  return moved
+
+
+def _timer(message: Msg | RawStreamMsg) -> Timer:
   body = from_json(message.data or b"{}")
   stamp = (message.headers or {})[SCHEDULE_HEADER].removeprefix("@at ").strip()
   return Timer(
@@ -208,8 +290,11 @@ class Scheduler(Component):
     self._consumer: StreamConsumer | None = None
 
   async def on_start(self) -> None:
-    """Create the consumer for due timers."""
+    """Move timers stored the old way, then create the consumer for due timers."""
     await ensure_stream(self.runtime)
+    moved = await _move_legacy_timers(self.runtime)
+    if moved:
+      log.info("Moved %d timers to their per-part subjects", moved)
     self._consumer = StreamConsumer(
       self,
       stream=subjects.SCHEDULE_STREAM,

@@ -4789,9 +4789,64 @@ async def scheduler_scenarios() -> None:
     later = when.now(UTC) + timedelta(hours=2)
     await timers.job("list.b", CHORE, Note(text="b"), at=later)
     await timers.event("list.a", REMIND, Note(text="a"), at=soon)
-    await timers.pending("list.")
-    await timers.get("list.b")
-    for key in ("list.a", "list.b"):
+    await timers.event("list.x.1", REMIND, Note(text="x1"), at=later)
+    await timers.event("other", REMIND, Note(text="o"), at=soon)
+    listed = [t.key for t in await timers.pending("list.")]
+    narrowed = [t.key for t in await timers.pending("list.x.")]
+    partial = [t.key for t in await timers.pending("list.x")]
+    fetched = await timers.get("list.b")
+    stored_at = await runtime.jetstream.get_last_msg(
+      "MICRO_SCHEDULE", "micro.schedule.list.x.1"
+    )
+    try:
+      await timers.event("bad..key", REMIND, Note(text="?"), at=soon)
+      empty_refused = False
+    except ValueError:
+      empty_refused = True
+    check(
+      "timers are listed by prefix, soonest first, each kept under one token per key part",
+      listed == ["list.a", "list.b", "list.x.1"]
+      and narrowed == ["list.x.1"]
+      and partial == ["list.x.1"]
+      and fetched is not None
+      and fetched.key == "list.b"
+      and stored_at is not None
+      and empty_refused,
+      (listed, narrowed, partial, fetched),
+    )
+
+    # A timer an older version kept under one token is found, then moved by a Scheduler.
+    from micro.scheduler import _move_legacy_timers
+
+    await runtime.jetstream.publish(
+      subjects.legacy_schedule("old.style"),
+      json.dumps(
+        {
+          "key": "old.style",
+          "kind": "event",
+          "target": REMIND.id,
+          "payload": {"text": "o"},
+        }
+      ).encode(),
+      stream="MICRO_SCHEDULE",
+      headers={
+        "Nats-Schedule": f"@at {later.strftime('%Y-%m-%dT%H:%M:%S.%fZ')}",
+        "Nats-Schedule-Target": subjects.due("old.style"),
+      },
+    )
+    found_before = await timers.get("old.style")
+    moved = await _move_legacy_timers(runtime)
+    listed_after = [t.key for t in await timers.pending("old.")]
+    check(
+      "a timer stored the old way is found by key and moved to its per-part subject",
+      found_before is not None
+      and moved == 1
+      and listed_after == ["old.style"]
+      and await timers.cancel("old.style")
+      and await timers.get("old.style") is None,
+      (found_before, moved, listed_after),
+    )
+    for key in ("list.a", "list.b", "list.x.1", "other"):
       await timers.cancel(key)
 
 

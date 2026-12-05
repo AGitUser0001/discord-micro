@@ -26,6 +26,11 @@ A **key** names a timer: scheduling the same key again *replaces* it (move a
 countdown, extend a ban), and ``cancel(key)`` removes it. Keys are yours to choose, so
 use them as ids (``"unban.<user>"``).
 
+Put what you will list by first, in dotted parts: ``pending("guild.123.")`` asks NATS for
+that guild's timers only (each part of a key is its own subject token), so it costs what it
+returns, however many timers exist. A prefix that stops inside a part (``"guild.12"``) is
+narrowed to the whole parts before it. Parts cannot be empty (``"a..b"`` is refused).
+
 Delivery
 --------
 
