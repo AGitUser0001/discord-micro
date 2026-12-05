@@ -78,12 +78,30 @@ class ShardState:
     self._guilds: dict[str, _Guild] = {}
     self._users: dict[str, tuple[int, dict[str, JsonValue]]] = {}
     self._me: dict[str, JsonValue] | None = None
+    self._guilds_of_user: dict[str, set[str]] = {}
+    """The guilds each user is held as a member of, so `guilds_of` reads only theirs."""
 
   def clear(self) -> None:
     """Forget everything (a connection that starts over is handed it all again)."""
     self._guilds.clear()
     self._users.clear()
     self._me = None
+    self._guilds_of_user.clear()
+
+  def _joined(self, guild_id: str, member_id: str) -> None:
+    self._guilds_of_user.setdefault(member_id.rpartition(":")[2], set()).add(guild_id)
+
+  def _left(self, guild_id: str, member_id: str) -> None:
+    user_id = member_id.rpartition(":")[2]
+    guilds = self._guilds_of_user.get(user_id)
+    if guilds is not None:
+      guilds.discard(guild_id)
+      if not guilds:
+        del self._guilds_of_user[user_id]
+
+  def _forget_members(self, guild_id: str, guild: _Guild | None) -> None:
+    for member_id in guild.objects.get("member", {}) if guild is not None else ():
+      self._left(guild_id, member_id)
 
   # Folding dispatches in ----------------------------------------------------------
 
@@ -111,7 +129,7 @@ class ShardState:
         if guild_id in self._guilds:
           self._guilds[guild_id].available = False  # an outage, not a removal
       else:
-        self._guilds.pop(guild_id, None)
+        self._forget_members(guild_id, self._guilds.pop(guild_id, None))
       return None
     if name == "GUILD_CREATE":
       guild_id = _string_id(payload.get("id"))
@@ -123,6 +141,8 @@ class ShardState:
           if old is not None:  # the list is coming and removes whoever is gone
             for kind in _MEMBER_KINDS:
               fresh.objects[kind] = dict(old.objects.get(kind, {}))
+        else:
+          self._forget_members(guild_id, old)  # this payload's members come next
         self._guilds[guild_id] = fresh
     before: dict[str, JsonValue] | None = None
     root = _dispatch_kind(name)
@@ -133,10 +153,13 @@ class ShardState:
     if name == "GUILD_MEMBERS_CHUNK" and _finishes_member_list(payload):
       guild = self._guilds.get(_string_id(payload.get("guild_id")) or "")
       if guild is not None and guild.expecting is not None:
+        guild_id = _string_id(payload.get("guild_id")) or ""
         for kind in _MEMBER_KINDS:
           held = guild.objects.get(kind, {})
           for object_id in [i for i in held if i not in guild.expecting]:
             del held[object_id]
+            if kind == "member":
+              self._left(guild_id, object_id)
         guild.expecting = None
     return before
 
@@ -165,12 +188,16 @@ class ShardState:
     held = guild.objects.setdefault(item.kind, {})
     if item.deleted:
       held.pop(item.id, None)
-      if item.kind == "member" and guild.expecting is not None:
-        guild.expecting.discard(item.id)
+      if item.kind == "member":
+        self._left(item.guild_id, item.id)
+        if guild.expecting is not None:
+          guild.expecting.discard(item.id)
       return
     held[item.id] = _merge_json(held.get(item.id, {}), item.payload)
-    if item.kind == "member" and guild.expecting is not None:
-      guild.expecting.add(item.id)
+    if item.kind == "member":
+      self._joined(item.guild_id, item.id)
+      if guild.expecting is not None:
+        guild.expecting.add(item.id)
 
   def _merged(self, user_id: str, update: dict[str, JsonValue]) -> dict[str, JsonValue]:
     known = self._users.get(user_id)
@@ -271,17 +298,18 @@ class ShardState:
     )
 
   def _guilds_of(self, user_id: str) -> JsonValue:
-    """The guilds (themselves, not just ids) this shard knows the user to be in."""
-    return cast(
-      JsonValue,
-      [
-        guild.objects["guild"][guild_id]
-        for guild_id, guild in self._guilds.items()
-        if guild.available
-        and guild_id in guild.objects.get("guild", {})
-        and f"{guild_id}:{user_id}" in guild.objects.get("member", {})
-      ],
-    )
+    """The guilds this shard knows the user to be in, each with the user as its member
+    (`{"guild": ..., "member": ...}`), read from the user's own entry of the index."""
+    found: list[JsonValue] = []
+    for guild_id in sorted(self._guilds_of_user.get(user_id, ())):
+      guild = self._guilds.get(guild_id)
+      if guild is None or not guild.available:
+        continue
+      payload = guild.objects.get("guild", {}).get(guild_id)
+      member = self._member(guild_id, user_id)
+      if payload is not None:
+        found.append({"guild": payload, "member": member})
+    return cast(JsonValue, found)
 
 
 def _finishes_member_list(payload: dict[str, JsonValue]) -> bool:

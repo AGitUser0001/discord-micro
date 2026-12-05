@@ -23,7 +23,7 @@ import time
 import traceback
 from collections.abc import Awaitable, Callable, Sequence
 from pathlib import Path
-from typing import Any, Self
+from typing import Any, Self, cast
 
 sys.path.insert(0, str(Path(__file__).parent))
 
@@ -837,7 +837,63 @@ async def state_scenarios() -> None:
     )
 
     known = await state.mutual_guilds(1)
-    [await g.member() for g in known]
+    check(
+      "mutual guilds come with the user's member there, so member() asks nothing more",
+      bool(known)
+      and all(
+        g.known_member is not None and g.known_member.user.id == "1" for g in known
+      ),
+      [(g.guild.id, g.known_member) for g in known],
+    )
+
+    from micro.gateway._state import ShardState
+
+    def joined(uid: str) -> dict[str, Any]:
+      return {
+        "user": {"id": uid, "username": uid},
+        "roles": [],
+        "joined_at": "2024-01-01",
+      }
+
+    shard = ShardState()
+    agrees: list[bool] = []
+
+    def matches_a_full_scan() -> None:
+      scanned: dict[str, set[str]] = {}
+      for gid, kept in shard._guilds.items():  # pyright: ignore[reportPrivateUsage]
+        for member_id in kept.objects.get("member", {}):
+          scanned.setdefault(member_id.rpartition(":")[2], set()).add(gid)
+      agrees.append(shard._guilds_of_user == scanned)  # pyright: ignore[reportPrivateUsage]
+
+    for name, payload, chunks in (
+      ("GUILD_CREATE", {"id": "1", "members": [joined("10"), joined("11")]}, False),
+      ("GUILD_CREATE", {"id": "2", "members": [joined("10")]}, False),
+      ("GUILD_MEMBER_REMOVE", {"guild_id": "1", "user": {"id": "10"}}, False),
+      ("GUILD_MEMBER_ADD", {"guild_id": "1", **joined("12")}, False),
+      ("GUILD_CREATE", {"id": "1", "members": [joined("11")]}, False),
+      ("GUILD_CREATE", {"id": "2", "members": []}, True),
+      (
+        "GUILD_MEMBERS_CHUNK",
+        {"guild_id": "2", "members": [joined("13")], "chunk_index": 0,
+         "chunk_count": 1, "nonce": "micro:x"},
+        True,
+      ),
+      ("GUILD_DELETE", {"id": "2"}, False),
+    ):  # fmt: skip
+      shard.apply(name, cast(dict[str, Any], payload), chunks=chunks)
+      matches_a_full_scan()
+    check(
+      "a shard's user-to-guilds index follows joins, leaves, re-creations, member lists"
+      " and removals",
+      all(agrees)
+      and shard.answer("guilds_of", {"user_id": "13"}) == []
+      and [
+        item["guild"]["id"]  # type: ignore[index]
+        for item in cast(list[Any], shard.answer("guilds_of", {"user_id": "11"}))
+      ]
+      == ["1"],
+      agrees,
+    )
     check(
       "a user nothing has seen is unknown, not an error",
       await state.user(424242) is None

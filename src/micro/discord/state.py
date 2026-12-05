@@ -76,9 +76,13 @@ class KnownGuild:
   guild: Guild
   user_id: str
   state: DiscordState
+  known_member: Member | None = None
+  """The member, as the shard answered it along with the guild."""
 
   async def member(self) -> Member | None:
-    """The user as a member of this guild."""
+    """The user as a member of this guild (answered with the guild: no second ask)."""
+    if self.known_member is not None:
+      return self.known_member
     return await self.state.member(self.guild.id, self.user_id)
 
 
@@ -323,9 +327,21 @@ class DiscordState:
     `guild_members` intent), and a guild whose shard is down is missing."""
     guilds: list[KnownGuild] = []
     for answer in await self._ask_all("guilds_of", user_id=str(user_id)):
-      for payload in answer if isinstance(answer, list) else []:
-        if isinstance(payload, dict):
-          guilds.append(KnownGuild(self._make(Guild, payload), str(user_id), self))
+      for item in answer if isinstance(answer, list) else []:
+        if not isinstance(item, dict):
+          continue
+        if not isinstance(guild_payload := item.get("guild"), dict):
+          # A shard of an older version answers the guild alone.
+          guilds.append(KnownGuild(self._make(Guild, item), str(user_id), self))
+          continue
+        guild = self._make(Guild, guild_payload)
+        member_payload = item.get("member")
+        member = (
+          self._make(Member, {**member_payload, "guild_id": guild.id})
+          if isinstance(member_payload, dict)
+          else None
+        )
+        guilds.append(KnownGuild(guild, str(user_id), self, member))
     return guilds
 
   async def member(self, guild_id: int | str, user_id: int | str) -> Member | None:
