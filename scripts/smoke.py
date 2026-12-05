@@ -402,6 +402,21 @@ async def runtime_command_scenarios() -> None:
       and "'who': 'bo'" in data["content"],
       data,
     )
+    manager = Service("command-manager")
+    managing = RuntimeCommands(manager)  # adds and removes, runs nothing
+    await s.runtime.add(manager)
+    await asyncio.sleep(0.3)
+    answered = []
+    for _ in range(4):
+      kind, data = reply_of(
+        await s.interact(f.slash("greet", [{"name": "who", "type": 3, "value": "bo"}]))
+      )
+      answered.append(kind == 4 and "greet@" in data.get("content", ""))
+    check(
+      "a service that only manages runtime commands does not take their interactions",
+      all(answered) and not managing.routes(),
+      answered,
+    )
     await app.dynamic.add("greet", "Changed", guild_id=600)
 
     def description(scope: str, name: str) -> str | None:

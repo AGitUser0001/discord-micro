@@ -319,8 +319,11 @@ class RuntimeCommands(InteractionTemplate):
   # Serving them: one route for every runtime command ---------------------------
 
   def routes(self) -> list[str]:
-    """The one route every runtime command arrives on (see `RUNTIME_ROUTE`)."""
-    return [RUNTIME_ROUTE]
+    """The one route every runtime command arrives on (see `RUNTIME_ROUTE`), if this has a
+    `@handler` to run them. A service that only adds and removes commands does not take
+    them: every `RuntimeCommands` shares the route's consumer, and one without a handler
+    would take its share of the interactions and leave them unanswered."""
+    return [RUNTIME_ROUTE] if self._handler is not None else []
 
   async def start(self, service: Service) -> None:
     """Convert commands stored in the old format, then take the runtime route."""
