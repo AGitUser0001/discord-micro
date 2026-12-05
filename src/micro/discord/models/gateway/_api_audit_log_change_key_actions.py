@@ -8,7 +8,7 @@ from ._api_auto_moderation_action import APIAutoModerationAction
 
 
 class APIAuditLogChangeKeyActions(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     key: Literal['actions']

@@ -8,7 +8,7 @@ from ._type21 import Type21
 
 
 class GatewayActivityUpdateData(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     name: Annotated[str, Field(description="The activity's name")]

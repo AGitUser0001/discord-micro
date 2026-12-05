@@ -10,7 +10,7 @@ from ._incoming_webhook_update_request_partial import IncomingWebhookUpdateReque
 
 
 class UpdateWebhookMessageRequest(IncomingWebhookUpdateRequestPartial):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     files_0_: Annotated[bytes | None, Field(alias='files[0]')] = None

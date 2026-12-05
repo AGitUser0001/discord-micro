@@ -14,7 +14,7 @@ from ._api_guild_member_no_user import APIGuildMemberNoUser
 
 
 class APIUserWithMember(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     id: Annotated[str, Field(description="The user's id")]

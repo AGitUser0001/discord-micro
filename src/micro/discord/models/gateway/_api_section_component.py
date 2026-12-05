@@ -9,7 +9,7 @@ from ._api_section_accessory_component import APISectionAccessoryComponent
 
 
 class APISectionComponent(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: Annotated[Literal[9], Field(description='The type of the component')]

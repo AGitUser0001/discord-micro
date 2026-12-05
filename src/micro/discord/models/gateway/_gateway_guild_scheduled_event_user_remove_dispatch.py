@@ -8,7 +8,7 @@ from ._gateway_guild_scheduled_event_user_remove_dispatch_data import GatewayGui
 
 
 class GatewayGuildScheduledEventUserRemoveDispatch(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     s: Annotated[

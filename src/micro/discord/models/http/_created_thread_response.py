@@ -14,7 +14,7 @@ from ._thread_member_response import ThreadMemberResponse
 
 
 class CreatedThreadResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     id: SnowflakeType

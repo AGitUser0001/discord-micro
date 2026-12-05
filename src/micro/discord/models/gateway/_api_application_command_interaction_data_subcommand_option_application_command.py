@@ -8,7 +8,7 @@ from ._api_application_command_interaction_data_basic_option_interaction_type_ap
 
 
 class APIApplicationCommandInteractionDataSubcommandOptionApplicationCommand(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     name: str

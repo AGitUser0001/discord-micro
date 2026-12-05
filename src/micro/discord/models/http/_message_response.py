@@ -45,7 +45,7 @@ from ._basic_message_response import BasicMessageResponse
 
 
 class MessageResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: MessageType

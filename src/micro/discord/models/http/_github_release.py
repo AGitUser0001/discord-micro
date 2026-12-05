@@ -10,7 +10,7 @@ from ._github_user import GithubUser
 
 
 class GithubRelease(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     id: int

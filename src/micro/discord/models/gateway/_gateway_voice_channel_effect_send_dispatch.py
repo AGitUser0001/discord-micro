@@ -8,7 +8,7 @@ from ._gateway_voice_channel_effect_send_dispatch_data import GatewayVoiceChanne
 
 
 class GatewayVoiceChannelEffectSendDispatch(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     s: Annotated[

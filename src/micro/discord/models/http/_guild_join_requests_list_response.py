@@ -10,7 +10,7 @@ from ._guild_join_request_response import GuildJoinRequestResponse
 
 
 class GuildJoinRequestsListResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     total: int | None = None

@@ -16,7 +16,7 @@ from ._action_row_component_response import ActionRowComponentResponse
 
 
 class ContainerComponentResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: MessageComponentTypes

@@ -8,7 +8,7 @@ from ._gateway_request_guild_member_rate_limit_metadata import GatewayRequestGui
 
 
 class GatewayRateLimitedDispatchDataRequestGuildMembers(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     opcode: Annotated[

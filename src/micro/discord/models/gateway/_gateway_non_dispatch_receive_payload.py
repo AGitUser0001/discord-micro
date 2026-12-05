@@ -17,14 +17,11 @@ class GatewayNonDispatchReceivePayload(
         | GatewayHeartbeatRequest
         | GatewayHello
         | GatewayInvalidSession
-        | GatewayReconnect
+        | GatewayReconnect | dict[str, Any]
     ]
 ):
-    root: Annotated[
-        GatewayHeartbeatAck
+    root: Annotated[Annotated[GatewayHeartbeatAck
         | GatewayHeartbeatRequest
         | GatewayHello
         | GatewayInvalidSession
-        | GatewayReconnect,
-        Field(discriminator='op'),
-    ]
+        | GatewayReconnect, Field(discriminator='op')] | dict[str, Any], Field(union_mode='left_to_right')]

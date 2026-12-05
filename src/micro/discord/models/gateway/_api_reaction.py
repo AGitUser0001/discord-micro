@@ -9,7 +9,7 @@ from ._api_partial_emoji import APIPartialEmoji
 
 
 class APIReaction(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     count: Annotated[

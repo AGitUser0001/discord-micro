@@ -11,7 +11,7 @@ from ._guild_member_response import GuildMemberResponse
 
 
 class VoiceStateResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     channel_id: SnowflakeType | None

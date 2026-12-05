@@ -15,7 +15,7 @@ from ._recurrence_rule import RecurrenceRule
 
 
 class StageScheduledEventPatchRequestPartial(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     status: GuildScheduledEventStatuses | None = None

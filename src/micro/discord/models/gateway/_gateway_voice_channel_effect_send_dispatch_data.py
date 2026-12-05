@@ -9,7 +9,7 @@ from ._api_emoji import APIEmoji
 
 
 class GatewayVoiceChannelEffectSendDispatchData(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     channel_id: Annotated[

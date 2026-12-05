@@ -9,7 +9,7 @@ from ._old_value7 import OldValue7
 
 
 class APIAuditLogChangeKeyPrivacyLevel(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     key: Literal['privacy_level']

@@ -18,7 +18,7 @@ from ._scheduled_event_user_response import ScheduledEventUserResponse
 
 
 class StageScheduledEventResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     id: Annotated[SnowflakeType, Field(description='ID of the scheduled event')]

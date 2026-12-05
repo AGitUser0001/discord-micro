@@ -8,7 +8,7 @@ from ._gateway_heartbeat_data import GatewayHeartbeatData
 
 
 class GatewayHeartbeat(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     op: Annotated[

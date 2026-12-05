@@ -9,7 +9,7 @@ from typing_extensions import TypeAliasType
 
 
 class BotPartnerSdkUnmergeProvisionalAccountRequest(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     external_user_id: Annotated[str, Field(max_length=1024, min_length=1)]

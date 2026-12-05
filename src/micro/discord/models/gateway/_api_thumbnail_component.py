@@ -8,7 +8,7 @@ from ._api_unfurled_media_item import APIUnfurledMediaItem
 
 
 class APIThumbnailComponent(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: Annotated[Literal[11], Field(description='The type of the component')]

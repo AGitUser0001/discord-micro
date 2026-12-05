@@ -8,7 +8,7 @@ from ._gateway_identify_data import GatewayIdentifyData
 
 
 class GatewayIdentify(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     op: Annotated[

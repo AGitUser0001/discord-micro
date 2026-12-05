@@ -10,7 +10,7 @@ from ._message_reaction_emoji_response import MessageReactionEmojiResponse
 
 
 class PollMediaResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     text: Annotated[str | None, Field(description='The text of the field')] = None

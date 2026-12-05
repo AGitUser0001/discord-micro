@@ -10,7 +10,7 @@ from ._poll_media_create_request import PollMediaCreateRequest
 
 
 class PollAnswerCreateRequest(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     poll_media: Annotated[

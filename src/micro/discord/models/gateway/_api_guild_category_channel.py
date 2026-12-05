@@ -9,7 +9,7 @@ from ._flags43 import Flags43
 
 
 class APIGuildCategoryChannel(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     id: Annotated[str, Field(description='The id of the channel')]

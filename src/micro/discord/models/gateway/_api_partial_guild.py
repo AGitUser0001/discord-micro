@@ -10,7 +10,7 @@ from ._api_guild_welcome_screen import APIGuildWelcomeScreen
 
 
 class APIPartialGuild(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     id: Annotated[str, Field(description='Guild id')]

@@ -9,7 +9,7 @@ from typing_extensions import TypeAliasType
 
 
 class UpdateInviteTargetUsersParametersPath(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     code: Annotated[str, Field(max_length=152133)]

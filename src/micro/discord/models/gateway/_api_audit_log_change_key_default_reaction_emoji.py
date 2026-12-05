@@ -8,7 +8,7 @@ from ._api_guild_forum_default_reaction_emoji import APIGuildForumDefaultReactio
 
 
 class APIAuditLogChangeKeyDefaultReactionEmoji(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     key: Literal['default_reaction_emoji']

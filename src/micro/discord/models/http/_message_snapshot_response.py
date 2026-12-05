@@ -10,7 +10,7 @@ from ._minimal_content_message_response import MinimalContentMessageResponse
 
 
 class MessageSnapshotResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     message: MinimalContentMessageResponse

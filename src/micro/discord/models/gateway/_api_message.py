@@ -42,7 +42,7 @@ from ._api_message_snapshot import APIMessageSnapshot
 
 
 class APIMessage(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     mentions: Annotated[
@@ -134,16 +134,10 @@ class APIMessage(BaseModel):
             description='The message associated with the `message_reference`\n\nThis field is only returned for messages with a `type` of `19` (REPLY).\n\nIf the message is a reply but the `referenced_message` field is not present,\nthe backend did not attempt to fetch the message that was being replied to,\nso its state is unknown.\n\nIf the field exists but is `null`, the referenced message was deleted'
         ),
     ] = None
-    interaction_metadata: Annotated[
-        APIApplicationCommandInteractionMetadata
+    interaction_metadata: Annotated[Annotated[APIApplicationCommandInteractionMetadata
         | APIMessageComponentInteractionMetadata
         | APIModalSubmitInteractionMetadata
-        | None,
-        Field(
-            description='Sent if the message is sent as a result of an interaction',
-            discriminator='type',
-        ),
-    ] = None
+        | None, Field(discriminator='type')] | dict[str, Any], Field(union_mode='left_to_right', description='Sent if the message is sent as a result of an interaction')] = None
     interaction: Annotated[
         APIMessageInteraction | None,
         Field(
@@ -151,8 +145,7 @@ class APIMessage(BaseModel):
             description='Sent if the message is a response to an Interaction',
         ),
     ] = None
-    thread: Annotated[
-        APIDMChannel
+    thread: Annotated[Annotated[APIDMChannel
         | APIGroupDMChannel
         | APIGuildCategoryChannel
         | APIGuildForumChannel
@@ -164,12 +157,7 @@ class APIMessage(BaseModel):
         | APIPrivateThreadChannel
         | APIPublicThreadChannel
         | APITextChannel
-        | None,
-        Field(
-            description='Sent if a thread was started from this message',
-            discriminator='type',
-        ),
-    ] = None
+        | None, Field(discriminator='type')] | dict[str, Any], Field(union_mode='left_to_right', description='Sent if a thread was started from this message')] = None
     components: Annotated[
         list[APIMessageTopLevelComponent] | None,
         Field(

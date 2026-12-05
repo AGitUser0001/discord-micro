@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 
 class APIGuildWelcomeScreenChannel(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     channel_id: Annotated[str, Field(description='The channel id that is suggested')]

@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 
 class GatewayGuildSoundboardSoundDeleteDispatchData(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     sound_id: Annotated[str, Field(description='The id of the sound that was deleted')]

@@ -10,7 +10,7 @@ from ._int53_type import Int53Type
 
 
 class ApplicationCommandOptionIntegerChoiceResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     name: str

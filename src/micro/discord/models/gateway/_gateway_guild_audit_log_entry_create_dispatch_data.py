@@ -10,7 +10,7 @@ from ._api_audit_log_change import APIAuditLogChange
 
 
 class GatewayGuildAuditLogEntryCreateDispatchData(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     target_id: Annotated[

@@ -11,7 +11,7 @@ from ._api_message_component_interaction_metadata import APIMessageComponentInte
 
 
 class APIModalSubmitInteractionMetadata(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     id: Annotated[str, Field(description='ID of the interaction')]
@@ -27,11 +27,5 @@ class APIModalSubmitInteractionMetadata(BaseModel):
             description='ID of the original response message, present only on follow-up messages'
         ),
     ] = None
-    triggering_interaction_metadata: Annotated[
-        APIApplicationCommandInteractionMetadata
-        | APIMessageComponentInteractionMetadata,
-        Field(
-            description='Metadata for the interaction that was used to open the modal',
-            discriminator='type',
-        ),
-    ]
+    triggering_interaction_metadata: Annotated[Annotated[APIApplicationCommandInteractionMetadata
+        | APIMessageComponentInteractionMetadata, Field(discriminator='type')] | dict[str, Any], Field(union_mode='left_to_right', description='Metadata for the interaction that was used to open the modal')]

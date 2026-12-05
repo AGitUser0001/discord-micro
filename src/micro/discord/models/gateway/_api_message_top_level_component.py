@@ -21,16 +21,13 @@ class APIMessageTopLevelComponent(
         | APIMediaGalleryComponent
         | APISectionComponent
         | APISeparatorComponent
-        | APITextDisplayComponent
+        | APITextDisplayComponent | dict[str, Any]
     ]
 ):
-    root: Annotated[
-        APIActionRowComponentAPIComponentInMessageActionRow
+    root: Annotated[Annotated[APIActionRowComponentAPIComponentInMessageActionRow
         | APIContainerComponent
         | APIFileComponent
         | APIMediaGalleryComponent
         | APISectionComponent
         | APISeparatorComponent
-        | APITextDisplayComponent,
-        Field(discriminator='type'),
-    ]
+        | APITextDisplayComponent, Field(discriminator='type')] | dict[str, Any], Field(union_mode='left_to_right')]

@@ -8,7 +8,7 @@ from ._api_component_embed_button import APIComponentEmbedButton
 
 
 class APIActionRowComponentAPIComponentEmbedButton(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: Annotated[Literal[1], Field(description='The type of the component')]

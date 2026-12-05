@@ -10,7 +10,7 @@ from ._snowflake_type import SnowflakeType
 
 
 class BulkBanUsersRequest(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     user_ids: Annotated[list[SnowflakeType], Field(max_length=200)]

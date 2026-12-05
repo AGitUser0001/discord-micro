@@ -8,7 +8,7 @@ from ._api_component_in_container import APIComponentInContainer
 
 
 class APIContainerComponent(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: Annotated[Literal[17], Field(description='The type of the component')]

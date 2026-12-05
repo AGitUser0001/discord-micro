@@ -8,7 +8,7 @@ from ._api_user_interaction_data_resolved import APIUserInteractionDataResolved
 
 
 class APIUserApplicationCommandInteractionData(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     id: str

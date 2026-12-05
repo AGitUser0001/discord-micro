@@ -10,7 +10,7 @@ from ._poll_media_response import PollMediaResponse
 
 
 class PollAnswerResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     answer_id: Annotated[int, Field(description='The ID of the answer')]

@@ -11,7 +11,7 @@ from ._unfurled_media_request_with_attachment_reference_required import Unfurled
 
 
 class FileComponentForMessageRequest(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: MessageComponentTypes

@@ -9,7 +9,7 @@ from ._api_guild_member import APIGuildMember
 
 
 class APIThreadMember(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     id: Annotated[

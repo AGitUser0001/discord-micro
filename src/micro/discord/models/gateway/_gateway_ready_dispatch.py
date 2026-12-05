@@ -8,7 +8,7 @@ from ._gateway_ready_dispatch_data import GatewayReadyDispatchData
 
 
 class GatewayReadyDispatch(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     s: Annotated[

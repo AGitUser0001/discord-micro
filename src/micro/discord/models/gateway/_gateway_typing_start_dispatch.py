@@ -8,7 +8,7 @@ from ._gateway_typing_start_dispatch_data import GatewayTypingStartDispatchData
 
 
 class GatewayTypingStartDispatch(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     s: Annotated[

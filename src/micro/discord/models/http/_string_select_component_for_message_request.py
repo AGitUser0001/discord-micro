@@ -11,7 +11,7 @@ from ._string_select_option_for_request import StringSelectOptionForRequest
 
 
 class StringSelectComponentForMessageRequest(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: MessageComponentTypes

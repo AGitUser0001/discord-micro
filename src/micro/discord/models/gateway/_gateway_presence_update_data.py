@@ -9,7 +9,7 @@ from ._gateway_activity_update_data import GatewayActivityUpdateData
 
 
 class GatewayPresenceUpdateData(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     since: Annotated[

@@ -9,7 +9,7 @@ from ._role import Role
 
 
 class APIApplicationCommandPermission(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     id: Annotated[

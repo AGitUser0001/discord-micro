@@ -9,7 +9,7 @@ from ._gateway_presence_update_data import GatewayPresenceUpdateData
 
 
 class GatewayIdentifyData(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     token: Annotated[str, Field(description='Authentication token')]

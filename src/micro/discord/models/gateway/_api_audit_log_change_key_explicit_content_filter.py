@@ -9,7 +9,7 @@ from ._old_value4 import OldValue4
 
 
 class APIAuditLogChangeKeyExplicitContentFilter(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     key: Literal['explicit_content_filter']

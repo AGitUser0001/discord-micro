@@ -8,7 +8,7 @@ from ._spacing import Spacing
 
 
 class APISeparatorComponent(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: Annotated[Literal[14], Field(description='The type of the component')]

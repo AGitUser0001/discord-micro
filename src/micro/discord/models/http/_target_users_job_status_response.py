@@ -11,7 +11,7 @@ from ._u_int32_type import UInt32Type
 
 
 class TargetUsersJobStatusResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     status: Annotated[

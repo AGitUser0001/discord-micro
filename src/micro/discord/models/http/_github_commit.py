@@ -10,7 +10,7 @@ from ._github_author import GithubAuthor
 
 
 class GithubCommit(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     id: Annotated[str, Field(max_length=152133)]

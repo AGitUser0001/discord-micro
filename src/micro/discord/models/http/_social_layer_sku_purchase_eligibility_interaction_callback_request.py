@@ -11,7 +11,7 @@ from ._social_layer_sku_purchase_eligibility_callback_data import SocialLayerSKU
 
 
 class SocialLayerSKUPurchaseEligibilityInteractionCallbackRequest(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: InteractionCallbackTypes

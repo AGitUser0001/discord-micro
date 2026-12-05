@@ -161,7 +161,7 @@ from ._api_message_application_command_interaction_data import APIMessageApplica
 
 
 class APIMessageApplicationCommandInteraction(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     id: Annotated[str, Field(description='ID of the interaction')]

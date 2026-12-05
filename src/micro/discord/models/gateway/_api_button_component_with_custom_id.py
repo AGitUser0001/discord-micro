@@ -9,7 +9,7 @@ from ._style import Style
 
 
 class APIButtonComponentWithCustomId(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: Annotated[Literal[2], Field(description='The type of the component')]

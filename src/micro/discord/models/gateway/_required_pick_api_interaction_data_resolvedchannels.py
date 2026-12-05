@@ -8,7 +8,7 @@ from ._recordstring_api_interaction_data_resolved_channel import RecordstringAPI
 
 
 class RequiredPickAPIInteractionDataResolvedchannels(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     channels: RecordstringAPIInteractionDataResolvedChannel

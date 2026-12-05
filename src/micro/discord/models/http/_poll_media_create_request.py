@@ -10,7 +10,7 @@ from ._poll_emoji_create_request import PollEmojiCreateRequest
 
 
 class PollMediaCreateRequest(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     text: Annotated[

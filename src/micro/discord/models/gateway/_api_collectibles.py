@@ -8,7 +8,7 @@ from ._api_nameplate_data import APINameplateData
 
 
 class APICollectibles(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     nameplate: Annotated[

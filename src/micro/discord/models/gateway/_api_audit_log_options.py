@@ -10,7 +10,7 @@ from ._integration_type import IntegrationType
 
 
 class APIAuditLogOptions(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     auto_moderation_rule_name: Annotated[

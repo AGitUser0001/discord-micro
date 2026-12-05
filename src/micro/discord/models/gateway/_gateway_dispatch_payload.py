@@ -165,11 +165,10 @@ class GatewayDispatchPayload(
         | GatewayVoiceChannelStatusUpdateDispatch
         | GatewayVoiceServerUpdateDispatch
         | GatewayVoiceStateUpdateDispatch
-        | GatewayWebhooksUpdateDispatch
+        | GatewayWebhooksUpdateDispatch | dict[str, Any]
     ]
 ):
-    root: Annotated[
-        GatewayApplicationCommandPermissionsUpdateDispatch
+    root: Annotated[Annotated[GatewayApplicationCommandPermissionsUpdateDispatch
         | GatewayAutoModerationActionExecutionDispatch
         | GatewayAutoModerationRuleCreateDispatch
         | GatewayAutoModerationRuleDeleteDispatch
@@ -247,6 +246,4 @@ class GatewayDispatchPayload(
         | GatewayVoiceChannelStatusUpdateDispatch
         | GatewayVoiceServerUpdateDispatch
         | GatewayVoiceStateUpdateDispatch
-        | GatewayWebhooksUpdateDispatch,
-        Field(discriminator='t'),
-    ]
+        | GatewayWebhooksUpdateDispatch, Field(discriminator='t')] | dict[str, Any], Field(union_mode='left_to_right')]

@@ -13,7 +13,7 @@ from ._component_emoji_for_request import ComponentEmojiForRequest
 
 
 class ButtonComponentForMessageRequest(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: MessageComponentTypes

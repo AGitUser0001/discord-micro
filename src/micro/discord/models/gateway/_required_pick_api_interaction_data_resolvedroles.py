@@ -8,7 +8,7 @@ from ._recordstring_api_role import RecordstringAPIRole
 
 
 class RequiredPickAPIInteractionDataResolvedroles(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     roles: RecordstringAPIRole

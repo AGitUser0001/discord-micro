@@ -10,7 +10,7 @@ from ._application_o_auth2_install_params_response import ApplicationOAuth2Insta
 
 
 class ApplicationIntegrationTypeConfigurationResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     oauth2_install_params: ApplicationOAuth2InstallParamsResponse | None = None

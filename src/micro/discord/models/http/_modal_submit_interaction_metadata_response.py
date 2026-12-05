@@ -14,7 +14,7 @@ from ._message_component_interaction_metadata_response import MessageComponentIn
 
 
 class ModalSubmitInteractionMetadataResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     id: SnowflakeType

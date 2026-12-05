@@ -8,7 +8,7 @@ from ._gateway_guild_delete_dispatch_data import GatewayGuildDeleteDispatchData
 
 
 class GatewayGuildDeleteDispatch(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     s: Annotated[

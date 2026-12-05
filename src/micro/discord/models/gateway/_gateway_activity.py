@@ -16,7 +16,7 @@ from ._gateway_activity_button import GatewayActivityButton
 
 
 class GatewayActivity(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     id: Annotated[str, Field(description="The activity's id")]

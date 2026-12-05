@@ -12,7 +12,7 @@ from ._poll_answer_create_request import PollAnswerCreateRequest
 
 
 class PollCreateRequest(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     question: Annotated[

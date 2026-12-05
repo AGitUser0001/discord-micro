@@ -14,7 +14,7 @@ from ._application_integration_type_configuration_response import ApplicationInt
 
 
 class InviteApplicationResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     id: SnowflakeType

@@ -8,7 +8,7 @@ from ._api_guild import APIGuild
 
 
 class GatewayGuildModifyDispatch(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     s: Annotated[

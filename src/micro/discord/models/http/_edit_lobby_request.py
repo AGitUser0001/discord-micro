@@ -11,7 +11,7 @@ from ._lobby_member_request import LobbyMemberRequest
 
 
 class EditLobbyRequest(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     idle_timeout_seconds: Annotated[int | None, Field(ge=5, le=604800)] = None

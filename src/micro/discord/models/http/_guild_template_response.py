@@ -12,7 +12,7 @@ from ._guild_template_snapshot_response import GuildTemplateSnapshotResponse
 
 
 class GuildTemplateResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     code: str

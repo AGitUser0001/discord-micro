@@ -8,7 +8,7 @@ from ._auto_archive_duration import AutoArchiveDuration
 
 
 class APIThreadMetadata(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     archived: Annotated[bool, Field(description='Whether the thread is archived')]

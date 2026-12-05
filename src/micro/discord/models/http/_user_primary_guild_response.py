@@ -10,7 +10,7 @@ from ._snowflake_type import SnowflakeType
 
 
 class UserPrimaryGuildResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     identity_guild_id: Annotated[

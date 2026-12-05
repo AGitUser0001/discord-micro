@@ -13,12 +13,9 @@ class APIModalSubmissionComponent(
     RootModel[
         ModalSubmitActionRowComponent
         | ModalSubmitLabelComponent
-        | ModalSubmitTextDisplayComponent
+        | ModalSubmitTextDisplayComponent | dict[str, Any]
     ]
 ):
-    root: Annotated[
-        ModalSubmitActionRowComponent
+    root: Annotated[Annotated[ModalSubmitActionRowComponent
         | ModalSubmitLabelComponent
-        | ModalSubmitTextDisplayComponent,
-        Field(discriminator='type'),
-    ]
+        | ModalSubmitTextDisplayComponent, Field(discriminator='type')] | dict[str, Any], Field(union_mode='left_to_right')]

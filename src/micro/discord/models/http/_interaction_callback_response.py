@@ -13,7 +13,7 @@ from ._create_message_interaction_callback_response import CreateMessageInteract
 
 
 class InteractionCallbackResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     interaction: InteractionResponse

@@ -189,11 +189,10 @@ class APIAuditLogChange(
         | APIAuditLogChangeKeyVideoQualityMode
         | APIAuditLogChangeKeyVolume
         | APIAuditLogChangeKeyWidgetChannelId
-        | APIAuditLogChangeKeyWidgetEnabled
+        | APIAuditLogChangeKeyWidgetEnabled | dict[str, Any]
     ]
 ):
-    root: Annotated[
-        APIAuditLogChangeKeyX24AddX82E963BA7969E0E4
+    root: Annotated[Annotated[APIAuditLogChangeKeyX24AddX82E963BA7969E0E4
         | APIAuditLogChangeKeyX24RemoveXB0993EC89D47316D
         | APIAuditLogChangeKeyAFKChannelId
         | APIAuditLogChangeKeyAFKTimeout
@@ -283,6 +282,4 @@ class APIAuditLogChange(
         | APIAuditLogChangeKeyVideoQualityMode
         | APIAuditLogChangeKeyVolume
         | APIAuditLogChangeKeyWidgetChannelId
-        | APIAuditLogChangeKeyWidgetEnabled,
-        Field(discriminator='key'),
-    ]
+        | APIAuditLogChangeKeyWidgetEnabled, Field(discriminator='key')] | dict[str, Any], Field(union_mode='left_to_right')]

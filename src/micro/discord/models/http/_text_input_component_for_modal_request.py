@@ -11,7 +11,7 @@ from ._text_input_style_types import TextInputStyleTypes
 
 
 class TextInputComponentForModalRequest(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: MessageComponentTypes

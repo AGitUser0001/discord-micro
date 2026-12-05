@@ -12,7 +12,7 @@ from ._regex_pattern import RegexPattern
 
 
 class UserProfileMetadata(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     keyword_filter: Annotated[

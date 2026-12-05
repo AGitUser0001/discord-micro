@@ -10,7 +10,7 @@ from ._recurrence_rule_weekdays import RecurrenceRuleWeekdays
 
 
 class ByNWeekday(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     n: Annotated[

@@ -8,7 +8,7 @@ from ._type10 import Type10
 
 
 class APIMessageActivity(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: Annotated[Type10, Field(description='Type of message activity')]

@@ -8,7 +8,7 @@ from ._scope import Scope
 
 
 class APIApplicationInstallParams(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     scopes: list[Scope]

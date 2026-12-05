@@ -8,7 +8,7 @@ from ._gateway_channel_info_channel import GatewayChannelInfoChannel
 
 
 class GatewayChannelInfoDispatchData(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     guild_id: Annotated[str, Field(description='The guild id')]

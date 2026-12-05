@@ -17,7 +17,7 @@ from ._container_component_response import ContainerComponentResponse
 
 
 class MessageEmbedResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: str

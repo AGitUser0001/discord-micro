@@ -8,7 +8,7 @@ from ._gateway_guild_soundboard_sounds_update_dispatch_data import GatewayGuildS
 
 
 class GatewayGuildSoundboardSoundsUpdateDispatch(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     s: Annotated[

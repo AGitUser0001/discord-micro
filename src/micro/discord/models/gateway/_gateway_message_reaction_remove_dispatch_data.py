@@ -9,7 +9,7 @@ from ._api_emoji import APIEmoji
 
 
 class GatewayMessageReactionRemoveDispatchData(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     user_id: Annotated[str, Field(description='The id of the user')]

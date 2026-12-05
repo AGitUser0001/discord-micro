@@ -10,7 +10,7 @@ from ._component_emoji_response import ComponentEmojiResponse
 
 
 class StringSelectOptionResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     label: str

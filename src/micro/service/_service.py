@@ -1,4 +1,5 @@
 import asyncio
+import functools
 import inspect
 from collections.abc import Awaitable, Callable
 from contextlib import suppress
@@ -65,6 +66,17 @@ class ServiceExtension(Protocol):
   def metadata(self) -> dict[str, JsonValue]: ...
 
 
+def handler_label(handler: object) -> str:
+  """`module:qualified name` of a handler for logs, also for a `functools.partial` (named
+  after the function it wraps) or a callable object (named after its class)."""
+  target = handler
+  while isinstance(target, functools.partial):
+    target = target.func
+  module = getattr(target, "__module__", None) or type(target).__module__
+  name = getattr(target, "__qualname__", None) or type(target).__qualname__
+  return f"{module}:{name}"
+
+
 @dataclass(frozen=True, slots=True)
 class _Listener:
   event: EventSchema[Any]
@@ -74,7 +86,7 @@ class _Listener:
 
   @property
   def label(self) -> str:
-    return f"{self.handler.__module__}:{self.handler.__qualname__}"
+    return handler_label(self.handler)
 
 
 class Service(Component):
@@ -380,7 +392,7 @@ class Service(Component):
       await consumer.start()
       self._consumers.append(consumer)
     for handler, interval in self._periodic:
-      label = f"{handler.__module__}:{handler.__qualname__}"
+      label = handler_label(handler)
       self.spawn(self._run_every(handler, interval, label), name=f"every {label}")
     for queue, handler in self._work.values():
       await queue.ensure(runtime)
@@ -414,7 +426,7 @@ class Service(Component):
       try:
         await call_handler(self, handler, NO_PAYLOAD)
       except Exception:
-        log.exception("A shutdown handler failed", handler=handler.__qualname__)
+        log.exception("A shutdown handler failed", handler=handler_label(handler))
 
   async def _stop_sources(self) -> None:
     if self._presence is not None:

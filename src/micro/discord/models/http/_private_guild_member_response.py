@@ -13,7 +13,7 @@ from ._user_response import UserResponse
 
 
 class PrivateGuildMemberResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     avatar: Annotated[str | None, Field(description="the member's guild avatar hash")]

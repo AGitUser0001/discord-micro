@@ -8,7 +8,7 @@ from ._gateway_message_reaction_remove_emoji_dispatch_data import GatewayMessage
 
 
 class GatewayMessageReactionRemoveEmojiDispatch(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     s: Annotated[

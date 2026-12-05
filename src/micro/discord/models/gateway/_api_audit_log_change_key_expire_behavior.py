@@ -9,7 +9,7 @@ from ._old_value3 import OldValue3
 
 
 class APIAuditLogChangeKeyExpireBehavior(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     key: Literal['expire_behavior']

@@ -10,7 +10,7 @@ from ._widget_image_styles import WidgetImageStyles
 
 
 class GetGuildWidgetPngParametersQuery(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     style: WidgetImageStyles | None = None

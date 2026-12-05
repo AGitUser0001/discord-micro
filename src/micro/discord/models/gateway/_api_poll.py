@@ -10,7 +10,7 @@ from ._api_poll_results import APIPollResults
 
 
 class APIPoll(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     question: Annotated[APIPollMedia, Field(description='The question of the poll')]

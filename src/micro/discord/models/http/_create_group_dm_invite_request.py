@@ -9,7 +9,7 @@ from typing_extensions import TypeAliasType
 
 
 class CreateGroupDMInviteRequest(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     max_age: Annotated[int | None, Field(ge=1, le=2592000)] = None

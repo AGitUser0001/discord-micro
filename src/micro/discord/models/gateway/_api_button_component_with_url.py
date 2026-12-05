@@ -8,7 +8,7 @@ from ._api_message_component_emoji import APIMessageComponentEmoji
 
 
 class APIButtonComponentWithURL(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: Annotated[Literal[2], Field(description='The type of the component')]

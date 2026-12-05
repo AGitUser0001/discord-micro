@@ -22,7 +22,7 @@ from ._container_component_for_message_request import ContainerComponentForMessa
 
 
 class BaseCreateMessageCreateRequest(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     content: Annotated[str | None, Field(max_length=4000)] = None

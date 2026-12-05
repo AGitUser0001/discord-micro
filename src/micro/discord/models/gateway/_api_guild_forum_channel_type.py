@@ -14,7 +14,7 @@ from ._api_guild_forum_default_reaction_emoji import APIGuildForumDefaultReactio
 
 
 class APIGuildForumChannelType(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     id: Annotated[str, Field(description='The id of the channel')]

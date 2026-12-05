@@ -10,7 +10,7 @@ from ._guild_join_request_application_status import GuildJoinRequestApplicationS
 
 
 class ActionGuildJoinRequestRequest(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     action: Annotated[

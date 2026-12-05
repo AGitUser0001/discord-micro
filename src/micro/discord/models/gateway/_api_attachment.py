@@ -10,7 +10,7 @@ from ._api_application import APIApplication
 
 
 class APIAttachment(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     id: Annotated[str, Field(description='Attachment id')]
@@ -66,10 +66,4 @@ class APIAttachment(BaseModel):
     clip_created_at: Annotated[
         str | None, Field(description='For Clips, when the clip was created')
     ] = None
-    application: Annotated[
-        APIApplication | None,
-        Field(
-            description='For Clips, the application in the stream, if recognized',
-            discriminator='summary',
-        ),
-    ] = None
+    application: Annotated[Annotated[APIApplication | None, Field(discriminator='summary')] | dict[str, Any], Field(union_mode='left_to_right', description='For Clips, the application in the stream, if recognized')] = None

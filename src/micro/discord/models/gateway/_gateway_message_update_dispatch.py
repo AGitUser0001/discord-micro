@@ -8,7 +8,7 @@ from ._gateway_message_update_dispatch_data import GatewayMessageUpdateDispatchD
 
 
 class GatewayMessageUpdateDispatch(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     s: Annotated[

@@ -8,7 +8,7 @@ from ._gateway_guild_create_dispatch_data import GatewayGuildCreateDispatchData
 
 
 class GatewayGuildCreateDispatch(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     s: Annotated[

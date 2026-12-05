@@ -12,7 +12,7 @@ from ._application_response import ApplicationResponse
 
 
 class OAuth2GetAuthorizationResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     application: ApplicationResponse

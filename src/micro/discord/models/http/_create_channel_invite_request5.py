@@ -13,6 +13,6 @@ from ._create_guild_invite_request import CreateGuildInviteRequest
 class CreateChannelInviteRequest5(
     CreateGuildInviteRequest, CreateChannelInviteRequest3
 ):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )

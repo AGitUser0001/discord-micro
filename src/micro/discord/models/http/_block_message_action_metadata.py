@@ -9,7 +9,7 @@ from typing_extensions import TypeAliasType
 
 
 class BlockMessageActionMetadata(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     custom_message: Annotated[str | None, Field(max_length=300)] = None

@@ -17,7 +17,7 @@ from ._string_select_component_response import StringSelectComponentResponse
 
 
 class ActionRowComponentResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: MessageComponentTypes

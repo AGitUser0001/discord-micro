@@ -8,7 +8,7 @@ from ._gateway_thread_member_update_dispatch_data import GatewayThreadMemberUpda
 
 
 class GatewayThreadMemberUpdateDispatch(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     s: Annotated[

@@ -12,7 +12,7 @@ from ._recordstring_api_attachment import RecordstringAPIAttachment
 
 
 class APIInteractionDataResolved(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     users: RecordstringAPIUser | None = None

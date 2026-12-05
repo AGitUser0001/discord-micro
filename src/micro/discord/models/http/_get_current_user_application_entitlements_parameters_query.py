@@ -10,7 +10,7 @@ from ._sku_ids import SkuIds
 
 
 class GetCurrentUserApplicationEntitlementsParametersQuery(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     sku_ids: str | SkuIds | None = None

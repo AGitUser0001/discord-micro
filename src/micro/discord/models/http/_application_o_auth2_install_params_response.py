@@ -10,7 +10,7 @@ from ._o_auth2_scopes import OAuth2Scopes
 
 
 class ApplicationOAuth2InstallParamsResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     scopes: list[OAuth2Scopes]

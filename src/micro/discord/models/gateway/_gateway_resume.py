@@ -8,7 +8,7 @@ from ._gateway_resume_data import GatewayResumeData
 
 
 class GatewayResume(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     op: Annotated[

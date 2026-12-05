@@ -11,7 +11,7 @@ from ._gateway_activity import GatewayActivity
 
 
 class GatewayPresenceUpdate(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     user: Annotated[

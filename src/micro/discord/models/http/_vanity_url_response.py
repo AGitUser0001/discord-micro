@@ -10,7 +10,7 @@ from ._vanity_url_error_response import VanityURLErrorResponse
 
 
 class VanityURLResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     code: str | None

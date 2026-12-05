@@ -23,17 +23,14 @@ class GatewaySendPayload(
         | GatewayRequestSoundboardSounds
         | GatewayResume
         | GatewayUpdatePresence
-        | GatewayVoiceStateUpdate
+        | GatewayVoiceStateUpdate | dict[str, Any]
     ]
 ):
-    root: Annotated[
-        GatewayHeartbeat
+    root: Annotated[Annotated[GatewayHeartbeat
         | GatewayIdentify
         | GatewayRequestChannelInfo
         | GatewayRequestGuildMembers
         | GatewayRequestSoundboardSounds
         | GatewayResume
         | GatewayUpdatePresence
-        | GatewayVoiceStateUpdate,
-        Field(discriminator='op'),
-    ]
+        | GatewayVoiceStateUpdate, Field(discriminator='op')] | dict[str, Any], Field(union_mode='left_to_right')]

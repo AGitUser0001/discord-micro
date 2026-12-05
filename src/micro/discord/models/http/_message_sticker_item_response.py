@@ -11,7 +11,7 @@ from ._sticker_format_types import StickerFormatTypes
 
 
 class MessageStickerItemResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     id: SnowflakeType

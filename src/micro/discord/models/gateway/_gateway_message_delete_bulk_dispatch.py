@@ -8,7 +8,7 @@ from ._gateway_message_delete_bulk_dispatch_data import GatewayMessageDeleteBulk
 
 
 class GatewayMessageDeleteBulkDispatch(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     s: Annotated[

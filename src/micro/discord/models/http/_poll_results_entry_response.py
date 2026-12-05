@@ -9,7 +9,7 @@ from typing_extensions import TypeAliasType
 
 
 class PollResultsEntryResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     id: Annotated[int, Field(description='The answer_id')]

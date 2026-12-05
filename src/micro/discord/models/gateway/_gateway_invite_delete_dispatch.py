@@ -8,7 +8,7 @@ from ._gateway_invite_delete_dispatch_data import GatewayInviteDeleteDispatchDat
 
 
 class GatewayInviteDeleteDispatch(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     s: Annotated[

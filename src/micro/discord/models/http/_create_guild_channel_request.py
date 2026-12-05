@@ -19,7 +19,7 @@ from ._create_or_update_thread_tag_request import CreateOrUpdateThreadTagRequest
 
 
 class CreateGuildChannelRequest(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: ChannelTypes | None = None

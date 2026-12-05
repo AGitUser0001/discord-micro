@@ -8,7 +8,7 @@ from ._api_media_gallery_item import APIMediaGalleryItem
 
 
 class APIMediaGalleryComponent(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: Annotated[Literal[12], Field(description='The type of the component')]

@@ -11,7 +11,7 @@ from ._user_select_default_value import UserSelectDefaultValue
 
 
 class UserSelectComponentForModalRequest(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: MessageComponentTypes

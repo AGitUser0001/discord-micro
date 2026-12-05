@@ -14,7 +14,7 @@ from ._tag1 import Tag1
 
 
 class ThreadSearchParametersQuery(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     name: Annotated[str | None, Field(max_length=100)] = None

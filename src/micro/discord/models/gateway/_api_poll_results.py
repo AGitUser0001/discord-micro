@@ -8,7 +8,7 @@ from ._api_poll_answer_count import APIPollAnswerCount
 
 
 class APIPollResults(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     is_finalized: Annotated[

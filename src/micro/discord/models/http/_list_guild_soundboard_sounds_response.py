@@ -10,7 +10,7 @@ from ._soundboard_sound_response import SoundboardSoundResponse
 
 
 class ListGuildSoundboardSoundsResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     items: list[SoundboardSoundResponse]

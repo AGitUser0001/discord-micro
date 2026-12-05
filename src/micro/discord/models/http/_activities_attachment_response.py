@@ -10,7 +10,7 @@ from ._attachment_response import AttachmentResponse
 
 
 class ActivitiesAttachmentResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     attachment: AttachmentResponse

@@ -13,12 +13,9 @@ class Threads(
     RootModel[
         APIPublicThreadChannelType
         | APIPrivateThreadChannelType
-        | APIAnnouncementThreadChannelType
+        | APIAnnouncementThreadChannelType | dict[str, Any]
     ]
 ):
-    root: Annotated[
-        APIPublicThreadChannelType
+    root: Annotated[Annotated[APIPublicThreadChannelType
         | APIPrivateThreadChannelType
-        | APIAnnouncementThreadChannelType,
-        Field(discriminator='type'),
-    ]
+        | APIAnnouncementThreadChannelType, Field(discriminator='type')] | dict[str, Any], Field(union_mode='left_to_right')]

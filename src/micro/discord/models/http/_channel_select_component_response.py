@@ -12,7 +12,7 @@ from ._channel_select_default_value_response import ChannelSelectDefaultValueRes
 
 
 class ChannelSelectComponentResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: MessageComponentTypes

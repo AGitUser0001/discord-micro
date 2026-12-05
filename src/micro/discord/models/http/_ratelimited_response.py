@@ -10,7 +10,7 @@ from ._error import Error
 
 
 class RatelimitedResponse(Error):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     retry_after: Annotated[

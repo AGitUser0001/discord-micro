@@ -8,7 +8,7 @@ from ._gateway_guild_ban_modify_dispatch_data import GatewayGuildBanModifyDispat
 
 
 class GatewayGuildBanAddDispatch(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     s: Annotated[

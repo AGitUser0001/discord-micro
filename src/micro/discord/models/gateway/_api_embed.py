@@ -16,7 +16,7 @@ from ._api_component_embed_container import APIComponentEmbedContainer
 
 
 class APIEmbed(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     title: Annotated[

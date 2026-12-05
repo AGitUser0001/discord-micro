@@ -9,7 +9,7 @@ from ._old_value8 import OldValue8
 
 
 class APIAuditLogChangeKeyStatus(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     key: Literal['status']

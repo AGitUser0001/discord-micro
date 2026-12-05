@@ -21,16 +21,13 @@ class Channels(
         | APIGuildVoiceChannelTypeO1
         | APIGuildStageVoiceChannelTypeO1
         | APITextChannelTypeO1
-        | APINewsChannelTypeO1
+        | APINewsChannelTypeO1 | dict[str, Any]
     ]
 ):
-    root: Annotated[
-        APIGuildCategoryChannelTypeO1
+    root: Annotated[Annotated[APIGuildCategoryChannelTypeO1
         | APIGuildForumChannelTypeO1
         | APIGuildMediaChannelTypeO1
         | APIGuildVoiceChannelTypeO1
         | APIGuildStageVoiceChannelTypeO1
         | APITextChannelTypeO1
-        | APINewsChannelTypeO1,
-        Field(discriminator='type'),
-    ]
+        | APINewsChannelTypeO1, Field(discriminator='type')] | dict[str, Any], Field(union_mode='left_to_right')]

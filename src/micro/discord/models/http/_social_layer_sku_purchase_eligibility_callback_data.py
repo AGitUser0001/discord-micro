@@ -10,7 +10,7 @@ from ._sku_ineligibility_reason import SKUIneligibilityReason
 
 
 class SocialLayerSKUPurchaseEligibilityCallbackData(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     eligible: bool

@@ -12,7 +12,7 @@ from ._search_message_response import SearchMessageResponse
 
 
 class GuildSearchResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     messages: list[list[SearchMessageResponse]]

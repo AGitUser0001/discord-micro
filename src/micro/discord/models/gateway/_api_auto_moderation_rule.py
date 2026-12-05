@@ -11,7 +11,7 @@ from ._api_auto_moderation_action import APIAutoModerationAction
 
 
 class APIAutoModerationRule(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     id: Annotated[str, Field(description='The id of this rule')]

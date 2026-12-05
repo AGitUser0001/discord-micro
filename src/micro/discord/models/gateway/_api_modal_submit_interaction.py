@@ -29,7 +29,7 @@ from ._api_message import APIMessage
 
 
 class APIModalSubmitInteraction(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     id: Annotated[str, Field(description='ID of the interaction')]
@@ -45,8 +45,7 @@ class APIModalSubmitInteraction(BaseModel):
     guild_id: Annotated[
         str | None, Field(description='Guild that the interaction was sent from')
     ] = None
-    channel: Annotated[
-        PartialAPIAnnouncementThreadChannelPickAPIChannelidtype
+    channel: Annotated[Annotated[PartialAPIAnnouncementThreadChannelPickAPIChannelidtype
         | PartialAPIDMChannelPickAPIChannelidtype
         | PartialAPIGroupDMChannelPickAPIChannelidtype
         | PartialAPIGuildCategoryChannelPickAPIChannelidtype
@@ -58,9 +57,7 @@ class APIModalSubmitInteraction(BaseModel):
         | PartialAPIPublicThreadChannelPickAPIChannelidtype
         | PartialAPIPrivateThreadChannelPickAPIChannelidtype
         | PartialAPITextChannelPickAPIChannelidtype
-        | None,
-        Field(description='The channel it was sent from', discriminator='type'),
-    ] = None
+        | None, Field(discriminator='type')] | dict[str, Any], Field(union_mode='left_to_right', description='The channel it was sent from')] = None
     channel_id: Annotated[
         str | None,
         Field(deprecated=True, description='The id of the channel it was sent from'),

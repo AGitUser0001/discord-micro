@@ -8,7 +8,7 @@ from ._api_component_in_embed_container import APIComponentInEmbedContainer
 
 
 class APIComponentEmbedContainer(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     components: list[APIComponentInEmbedContainer]

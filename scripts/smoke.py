@@ -1152,6 +1152,50 @@ async def helper_scenarios() -> None:
         view.model_json_schema(mode=mode)
       except Exception as problem:
         unhashable.append(f"{view.__name__} ({mode}): {problem}")
+  import functools
+
+  from pydantic_core import to_json
+
+  from micro.service._service import handler_label
+
+  audit = events.GUILD_AUDIT_LOG_ENTRY_CREATE.decode_json(
+    to_json(
+      {
+        "id": "1",
+        "guild_id": "9",
+        "user_id": "2",
+        "target_id": "3",
+        "action_type": 30,
+        "changes": [
+          {"key": "permissions", "new_value": 0, "old_value": 8},
+          {"key": "colors", "new_value": {"primary_color": 0}},
+        ],
+      }
+    )
+  )
+  changes = [getattr(change, "root", change) for change in audit.changes or []]
+
+  async def on_role(ctx: object, payload: object, extra: int) -> None: ...
+
+  class Callable:
+    async def __call__(self, ctx: object, payload: object) -> None: ...
+
+  check(
+    "Discord's real payloads validate: a number where the spec says string, and a"
+    " variant the spec does not know (kept as a dict)",
+    getattr(changes[0], "new_value", None) == "0"
+    and isinstance(changes[1], dict)
+    and changes[1]["key"] == "colors",
+    changes,
+  )
+  check(
+    "a handler that is a functools.partial or a callable object is named in logs",
+    handler_label(functools.partial(on_role, extra=1)).endswith(
+      "helper_scenarios.<locals>.on_role"
+    )
+    and handler_label(Callable()).endswith("helper_scenarios.<locals>.Callable"),
+    (handler_label(functools.partial(on_role, extra=1)), handler_label(Callable())),
+  )
   check(
     "every event's schema hashes (a service listening to it can start), and Discord's"
     " objects have JSON schemas",

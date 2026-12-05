@@ -19,7 +19,7 @@ from ._github_review import GithubReview
 
 
 class GithubWebhook(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     action: Annotated[str | None, Field(max_length=152133)] = None

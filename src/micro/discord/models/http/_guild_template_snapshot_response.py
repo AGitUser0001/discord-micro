@@ -17,7 +17,7 @@ from ._guild_template_channel_response import GuildTemplateChannelResponse
 
 
 class GuildTemplateSnapshotResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     name: str

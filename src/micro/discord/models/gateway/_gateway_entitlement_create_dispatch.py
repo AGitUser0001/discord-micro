@@ -8,7 +8,7 @@ from ._api_entitlement import APIEntitlement
 
 
 class GatewayEntitlementCreateDispatch(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     s: Annotated[

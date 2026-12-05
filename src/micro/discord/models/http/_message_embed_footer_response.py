@@ -9,7 +9,7 @@ from typing_extensions import TypeAliasType
 
 
 class MessageEmbedFooterResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     text: str

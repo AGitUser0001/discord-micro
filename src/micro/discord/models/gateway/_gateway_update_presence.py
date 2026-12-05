@@ -8,7 +8,7 @@ from ._gateway_presence_update_data import GatewayPresenceUpdateData
 
 
 class GatewayUpdatePresence(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     op: Annotated[Literal[3], Field(description="Update the client's presence")]

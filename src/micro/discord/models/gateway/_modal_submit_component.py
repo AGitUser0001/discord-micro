@@ -27,11 +27,10 @@ class ModalSubmitComponent(
         | APIModalSubmitRoleSelectComponent
         | APIModalSubmitStringSelectComponent
         | APIModalSubmitTextInputComponent
-        | APIModalSubmitUserSelectComponent
+        | APIModalSubmitUserSelectComponent | dict[str, Any]
     ]
 ):
-    root: Annotated[
-        APIModalSubmitChannelSelectComponent
+    root: Annotated[Annotated[APIModalSubmitChannelSelectComponent
         | APIModalSubmitCheckboxComponent
         | APIModalSubmitCheckboxGroupComponent
         | APIModalSubmitFileUploadComponent
@@ -40,6 +39,4 @@ class ModalSubmitComponent(
         | APIModalSubmitRoleSelectComponent
         | APIModalSubmitStringSelectComponent
         | APIModalSubmitTextInputComponent
-        | APIModalSubmitUserSelectComponent,
-        Field(discriminator='type'),
-    ]
+        | APIModalSubmitUserSelectComponent, Field(discriminator='type')] | dict[str, Any], Field(union_mode='left_to_right')]

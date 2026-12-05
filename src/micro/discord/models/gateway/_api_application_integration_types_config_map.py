@@ -8,7 +8,7 @@ from ._api_application_integration_type_configuration import APIApplicationInteg
 
 
 class APIApplicationIntegrationTypesConfigMap(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     field_0: Annotated[

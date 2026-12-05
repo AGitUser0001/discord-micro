@@ -11,7 +11,7 @@ from ._api_thumbnail_component import APIThumbnailComponent
 
 
 class APIComponentEmbedSection(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     accessory: (

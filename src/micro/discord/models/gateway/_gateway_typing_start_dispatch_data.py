@@ -8,7 +8,7 @@ from ._api_guild_member import APIGuildMember
 
 
 class GatewayTypingStartDispatchData(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     channel_id: Annotated[str, Field(description='The id of the channel')]

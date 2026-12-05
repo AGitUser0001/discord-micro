@@ -8,7 +8,7 @@ from ._api_emoji import APIEmoji
 
 
 class GatewayMessageReactionRemoveEmojiDispatchData(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     emoji: Annotated[APIEmoji, Field(description='The emoji that was removed')]

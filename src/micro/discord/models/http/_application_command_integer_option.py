@@ -12,7 +12,7 @@ from ._application_command_option_integer_choice import ApplicationCommandOption
 
 
 class ApplicationCommandIntegerOption(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: ApplicationCommandOptionType

@@ -166,7 +166,7 @@ from ._api_message import APIMessage
 
 
 class APIMessageComponentInteraction(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     id: Annotated[str, Field(description='ID of the interaction')]
@@ -174,15 +174,12 @@ class APIMessageComponentInteraction(BaseModel):
         str, Field(description='ID of the application this interaction is for')
     ]
     type: Annotated[Literal[3], Field(description='The type of interaction')]
-    data: Annotated[
-        APIMessageRoleSelectInteractionData
+    data: Annotated[Annotated[APIMessageRoleSelectInteractionData
         | APIMessageMentionableSelectInteractionData
         | APIMessageChannelSelectInteractionData
         | APIMessageStringSelectInteractionData
         | APIMessageUserSelectInteractionData
-        | APIMessageButtonInteractionData,
-        Field(description='The command data payload', discriminator='component_type'),
-    ]
+        | APIMessageButtonInteractionData, Field(discriminator='component_type')] | dict[str, Any], Field(union_mode='left_to_right', description='The command data payload')]
     guild: Annotated[
         APIPartialInteractionGuild | None,
         Field(description='Guild that the interaction was sent from'),

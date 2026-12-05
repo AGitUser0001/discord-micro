@@ -10,7 +10,7 @@ from ._component_emoji_for_request import ComponentEmojiForRequest
 
 
 class StringSelectOptionForRequest(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     label: Annotated[str, Field(max_length=100, min_length=1)]

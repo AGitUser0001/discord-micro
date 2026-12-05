@@ -13,7 +13,7 @@ from ._target_user_ids import TargetUserIds
 
 
 class CreateGuildInviteRequest(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     max_age: Annotated[int | None, Field(ge=0, le=5184000)] = None

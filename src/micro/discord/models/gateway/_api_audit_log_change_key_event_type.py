@@ -9,7 +9,7 @@ from ._old_value2 import OldValue2
 
 
 class APIAuditLogChangeKeyEventType(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     key: Literal['event_type']

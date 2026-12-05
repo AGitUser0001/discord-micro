@@ -10,7 +10,7 @@ from ._guild_welcome_screen_channel_response import GuildWelcomeScreenChannelRes
 
 
 class GuildWelcomeScreenResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     description: str | None

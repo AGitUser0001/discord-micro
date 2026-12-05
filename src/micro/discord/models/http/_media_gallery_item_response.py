@@ -10,7 +10,7 @@ from ._unfurled_media_response import UnfurledMediaResponse
 
 
 class MediaGalleryItemResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     media: UnfurledMediaResponse

@@ -8,7 +8,7 @@ from ._gateway_request_guild_members_data import GatewayRequestGuildMembersData
 
 
 class GatewayRequestGuildMembers(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     op: Annotated[

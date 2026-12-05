@@ -8,7 +8,7 @@ from ._type13 import Type13
 
 
 class APISelectMenuDefaultValueRoleUser(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: Type13

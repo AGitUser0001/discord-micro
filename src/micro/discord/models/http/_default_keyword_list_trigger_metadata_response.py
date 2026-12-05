@@ -10,7 +10,7 @@ from ._automod_keyword_preset_type import AutomodKeywordPresetType
 
 
 class DefaultKeywordListTriggerMetadataResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     allow_list: list[str]

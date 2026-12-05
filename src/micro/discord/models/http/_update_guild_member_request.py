@@ -10,7 +10,7 @@ from ._snowflake_type import SnowflakeType
 
 
 class UpdateGuildMemberRequest(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     nick: Annotated[str | None, Field(max_length=32)] = None

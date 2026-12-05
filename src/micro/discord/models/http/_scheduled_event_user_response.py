@@ -13,7 +13,7 @@ from ._guild_member_response import GuildMemberResponse
 
 
 class ScheduledEventUserResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     guild_scheduled_event_id: Annotated[

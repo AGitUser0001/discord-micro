@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 
 class GatewayRequestGuildMembersDataWithQuery(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     guild_id: Annotated[str, Field(description='ID of the guild to get members for')]

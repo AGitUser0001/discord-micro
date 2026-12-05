@@ -8,7 +8,7 @@ from ._gateway_guild_scheduled_event_user_add_dispatch_data import GatewayGuildS
 
 
 class GatewayGuildScheduledEventUserAddDispatch(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     s: Annotated[

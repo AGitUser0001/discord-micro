@@ -9,7 +9,7 @@ from ._old_value import OldValue
 
 
 class APIAuditLogChangeKeyDefaultMessageNotifications(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     key: Literal['default_message_notifications']

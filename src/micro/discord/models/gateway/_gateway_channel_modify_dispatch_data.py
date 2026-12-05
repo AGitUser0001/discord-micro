@@ -21,16 +21,13 @@ class GatewayChannelModifyDispatchData(
         | APIGuildStageVoiceChannelType
         | APIGuildVoiceChannelType
         | APINewsChannelType
-        | APITextChannelType
+        | APITextChannelType | dict[str, Any]
     ]
 ):
-    root: Annotated[
-        APIGuildCategoryChannelType
+    root: Annotated[Annotated[APIGuildCategoryChannelType
         | APIGuildForumChannelType
         | APIGuildMediaChannelType
         | APIGuildStageVoiceChannelType
         | APIGuildVoiceChannelType
         | APINewsChannelType
-        | APITextChannelType,
-        Field(discriminator='type'),
-    ]
+        | APITextChannelType, Field(discriminator='type')] | dict[str, Any], Field(union_mode='left_to_right')]

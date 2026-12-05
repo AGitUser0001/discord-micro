@@ -11,7 +11,7 @@ from ._subscription_response_status_type import SubscriptionResponseStatusType
 
 
 class SubscriptionResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     id: Annotated[SnowflakeType, Field(description='ID of the subscription')]

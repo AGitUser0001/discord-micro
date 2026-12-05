@@ -18,7 +18,7 @@ from ._scheduled_event_response import ScheduledEventResponse
 
 
 class GuildInviteResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: InviteTypes

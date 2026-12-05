@@ -8,7 +8,7 @@ from ._api_emoji import APIEmoji
 
 
 class GatewayGuildEmojisUpdateDispatchData(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     guild_id: Annotated[str, Field(description='ID of the guild')]

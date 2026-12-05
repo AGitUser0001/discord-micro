@@ -11,7 +11,7 @@ from ._block_message_action_metadata import BlockMessageActionMetadata
 
 
 class BlockMessageAction(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: AutomodActionType

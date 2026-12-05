@@ -9,7 +9,7 @@ from ._unfurled_media_item_content_scan_metadata import UnfurledMediaItemContent
 
 
 class APIUnfurledMediaItem(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     url: Annotated[

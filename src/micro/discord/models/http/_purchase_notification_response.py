@@ -11,7 +11,7 @@ from ._guild_product_purchase_response import GuildProductPurchaseResponse
 
 
 class PurchaseNotificationResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: PurchaseType

@@ -8,7 +8,7 @@ from ._gateway_guild_members_chunk_dispatch_data import GatewayGuildMembersChunk
 
 
 class GatewayGuildMembersChunkDispatch(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     s: Annotated[

@@ -10,7 +10,7 @@ from ._snowflake_type import SnowflakeType
 
 
 class AddInviteTargetUserParametersPath(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     code: Annotated[str, Field(max_length=152133)]

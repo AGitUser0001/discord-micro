@@ -10,7 +10,7 @@ from ._partial_api_application import PartialAPIApplication
 
 
 class GatewayInviteCreateDispatchData(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     channel_id: Annotated[str, Field(description='The channel the invite is for')]

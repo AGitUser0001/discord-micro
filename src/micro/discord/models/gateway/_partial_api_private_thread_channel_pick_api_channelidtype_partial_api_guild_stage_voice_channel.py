@@ -9,6 +9,6 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 class PartialAPIPrivateThreadChannelPickAPIChannelidtypePartialAPIGuildStageVoiceChannel(
     BaseModel
 ):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )

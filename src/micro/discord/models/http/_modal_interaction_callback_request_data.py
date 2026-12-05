@@ -12,7 +12,7 @@ from ._label_component_for_modal_request import LabelComponentForModalRequest
 
 
 class ModalInteractionCallbackRequestData(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     custom_id: Annotated[str, Field(max_length=100, min_length=1)]

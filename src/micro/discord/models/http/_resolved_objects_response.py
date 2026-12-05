@@ -9,7 +9,7 @@ from typing_extensions import TypeAliasType
 
 
 class ResolvedObjectsResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     users: dict[str, Any] | None = None

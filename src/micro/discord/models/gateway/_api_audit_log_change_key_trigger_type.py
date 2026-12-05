@@ -9,7 +9,7 @@ from ._old_value10 import OldValue10
 
 
 class APIAuditLogChangeKeyTriggerType(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     key: Literal['trigger_type']

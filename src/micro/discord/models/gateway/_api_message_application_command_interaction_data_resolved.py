@@ -8,7 +8,7 @@ from ._recordstring_api_message import RecordstringAPIMessage
 
 
 class APIMessageApplicationCommandInteractionDataResolved(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     messages: RecordstringAPIMessage

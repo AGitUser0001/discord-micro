@@ -8,7 +8,7 @@ from ._api_auto_moderation_rule import APIAutoModerationRule
 
 
 class GatewayAutoModerationRuleCreateDispatch(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     s: Annotated[

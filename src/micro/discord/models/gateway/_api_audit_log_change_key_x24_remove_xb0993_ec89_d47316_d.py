@@ -8,7 +8,7 @@ from ._pick_api_roleidname import PickAPIRoleidname
 
 
 class APIAuditLogChangeKeyX24RemoveXB0993EC89D47316D(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     key: Literal['$remove']

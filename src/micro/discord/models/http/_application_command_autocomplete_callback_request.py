@@ -13,7 +13,7 @@ from ._interaction_application_command_autocomplete_callback_integer_data import
 
 
 class ApplicationCommandAutocompleteCallbackRequest(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: InteractionCallbackTypes

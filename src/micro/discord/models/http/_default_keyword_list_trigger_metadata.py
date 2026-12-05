@@ -11,7 +11,7 @@ from ._allow_list_item import AllowListItem
 
 
 class DefaultKeywordListTriggerMetadata(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     allow_list: Annotated[list[AllowListItem] | None, Field(max_length=1000)] = None

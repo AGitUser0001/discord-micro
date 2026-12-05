@@ -8,7 +8,7 @@ from ._gateway_voice_channel_status_update_dispatch_data import GatewayVoiceChan
 
 
 class GatewayVoiceChannelStatusUpdateDispatch(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     s: Annotated[

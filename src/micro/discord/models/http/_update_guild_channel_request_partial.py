@@ -19,7 +19,7 @@ from ._channel_permission_overwrite_request import ChannelPermissionOverwriteReq
 
 
 class UpdateGuildChannelRequestPartial(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: ChannelTypes | None = None

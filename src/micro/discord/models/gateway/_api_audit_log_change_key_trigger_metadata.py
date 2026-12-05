@@ -8,7 +8,7 @@ from ._api_auto_moderation_rule_trigger_metadata import APIAutoModerationRuleTri
 
 
 class APIAuditLogChangeKeyTriggerMetadata(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     key: Literal['trigger_metadata']

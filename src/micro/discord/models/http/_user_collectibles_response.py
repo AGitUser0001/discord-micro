@@ -10,7 +10,7 @@ from ._user_nameplate_response import UserNameplateResponse
 
 
 class UserCollectiblesResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     nameplate: Annotated[

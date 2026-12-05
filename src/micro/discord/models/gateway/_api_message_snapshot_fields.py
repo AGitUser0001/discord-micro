@@ -15,7 +15,7 @@ from ._api_message_top_level_component import APIMessageTopLevelComponent
 
 
 class APIMessageSnapshotFields(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     mentions: Annotated[

@@ -9,7 +9,7 @@ from typing_extensions import TypeAliasType
 
 
 class UserCommunicationDisabledActionMetadata(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     duration_seconds: Annotated[int | None, Field(ge=0, le=2419200)] = None

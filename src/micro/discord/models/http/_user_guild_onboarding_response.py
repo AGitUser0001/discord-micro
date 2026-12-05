@@ -12,7 +12,7 @@ from ._onboarding_prompt_response import OnboardingPromptResponse
 
 
 class UserGuildOnboardingResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     guild_id: SnowflakeType

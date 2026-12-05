@@ -8,7 +8,7 @@ from ._api_poll_media import APIPollMedia
 
 
 class APIPollAnswer(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     poll_media: Annotated[APIPollMedia, Field(description='The data of the answer')]

@@ -8,7 +8,7 @@ from ._api_unfurled_media_item import APIUnfurledMediaItem
 
 
 class APIMediaGalleryItem(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     media: Annotated[APIUnfurledMediaItem, Field(description='A url or attachment')]

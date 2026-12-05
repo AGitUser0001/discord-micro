@@ -9,7 +9,7 @@ from ._api_auto_moderation_action_metadata import APIAutoModerationActionMetadat
 
 
 class APIAutoModerationAction(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: Annotated[Type1, Field(description='The action type')]

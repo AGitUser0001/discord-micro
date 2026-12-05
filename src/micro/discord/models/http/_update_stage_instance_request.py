@@ -10,7 +10,7 @@ from ._stage_instances_privacy_levels import StageInstancesPrivacyLevels
 
 
 class UpdateStageInstanceRequest(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     topic: Annotated[str | None, Field(max_length=120, min_length=1)] = None

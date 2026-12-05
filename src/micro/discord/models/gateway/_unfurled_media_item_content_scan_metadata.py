@@ -8,7 +8,7 @@ from ._flags41 import Flags41
 
 
 class UnfurledMediaItemContentScanMetadata(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     flags: Annotated[

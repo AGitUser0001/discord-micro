@@ -10,7 +10,7 @@ from ._error import Error
 
 
 class InnerErrors(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     field_errors: Annotated[

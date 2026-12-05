@@ -10,7 +10,7 @@ from ._snowflake_type import SnowflakeType
 
 
 class CountGuildScheduledEventUsersParametersQuery(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     guild_scheduled_event_exception_ids: Annotated[

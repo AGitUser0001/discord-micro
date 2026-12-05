@@ -8,7 +8,7 @@ from ._api_message_snapshot_fields import APIMessageSnapshotFields
 
 
 class APIMessageSnapshot(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     message: Annotated[

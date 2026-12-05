@@ -8,7 +8,7 @@ from ._api_application_command_permission import APIApplicationCommandPermission
 
 
 class GatewayApplicationCommandPermissionsUpdateDispatchData(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     id: Annotated[str, Field(description='ID of the command or the application ID')]

@@ -12,7 +12,7 @@ from ._invite_channel_recipient_response import InviteChannelRecipientResponse
 
 
 class InviteChannelResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     id: SnowflakeType

@@ -9,7 +9,7 @@ from ._api_interaction_data_resolved import APIInteractionDataResolved
 
 
 class APIModalSubmission(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     resolved: Annotated[

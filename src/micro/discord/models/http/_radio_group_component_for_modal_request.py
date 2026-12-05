@@ -11,7 +11,7 @@ from ._radio_group_option_for_request import RadioGroupOptionForRequest
 
 
 class RadioGroupComponentForModalRequest(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: MessageComponentTypes

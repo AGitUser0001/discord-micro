@@ -10,7 +10,7 @@ from ._o_auth2_key import OAuth2Key
 
 
 class OAuth2GetKeys(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     keys: list[OAuth2Key]

@@ -8,7 +8,7 @@ from ._gateway_message_reaction_remove_data import GatewayMessageReactionRemoveD
 
 
 class GatewayMessageReactionRemoveAllDispatch(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     s: Annotated[

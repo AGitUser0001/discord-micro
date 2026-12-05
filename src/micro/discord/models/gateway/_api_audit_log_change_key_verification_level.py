@@ -9,7 +9,7 @@ from ._old_value11 import OldValue11
 
 
 class APIAuditLogChangeKeyVerificationLevel(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     key: Literal['verification_level']

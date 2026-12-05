@@ -10,7 +10,7 @@ from ._api_application_command_interaction_data_subcommand_option_application_co
 class APIApplicationCommandInteractionDataSubcommandGroupOptionApplicationCommandAutocomplete(
     BaseModel
 ):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     name: str

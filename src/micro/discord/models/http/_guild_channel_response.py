@@ -19,7 +19,7 @@ from ._forum_tag_response import ForumTagResponse
 
 
 class GuildChannelResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     id: SnowflakeType

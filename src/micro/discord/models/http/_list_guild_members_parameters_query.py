@@ -10,7 +10,7 @@ from ._snowflake_type import SnowflakeType
 
 
 class ListGuildMembersParametersQuery(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     limit: Annotated[int | None, Field(ge=1, le=1000)] = None

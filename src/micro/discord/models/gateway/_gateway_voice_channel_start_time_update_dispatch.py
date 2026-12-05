@@ -8,7 +8,7 @@ from ._gateway_voice_channel_start_time_update_dispatch_data import GatewayVoice
 
 
 class GatewayVoiceChannelStartTimeUpdateDispatch(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     s: Annotated[

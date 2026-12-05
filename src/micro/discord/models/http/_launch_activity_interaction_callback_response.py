@@ -11,7 +11,7 @@ from ._interaction_callback_types import InteractionCallbackTypes
 
 
 class LaunchActivityInteractionCallbackResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: InteractionCallbackTypes

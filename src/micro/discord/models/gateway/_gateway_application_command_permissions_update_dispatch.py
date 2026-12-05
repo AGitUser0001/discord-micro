@@ -8,7 +8,7 @@ from ._gateway_application_command_permissions_update_dispatch_data import Gatew
 
 
 class GatewayApplicationCommandPermissionsUpdateDispatch(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     s: Annotated[

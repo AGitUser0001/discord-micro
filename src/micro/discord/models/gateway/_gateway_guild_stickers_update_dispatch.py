@@ -8,7 +8,7 @@ from ._gateway_guild_stickers_update_dispatch_data import GatewayGuildStickersUp
 
 
 class GatewayGuildStickersUpdateDispatch(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     s: Annotated[

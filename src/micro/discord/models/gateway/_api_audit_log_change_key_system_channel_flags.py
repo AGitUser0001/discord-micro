@@ -9,7 +9,7 @@ from ._old_value9 import OldValue9
 
 
 class APIAuditLogChangeKeySystemChannelFlags(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     key: Literal['system_channel_flags']

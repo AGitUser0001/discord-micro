@@ -12,7 +12,7 @@ from ._github_check_suite import GithubCheckSuite
 
 
 class GithubCheckRun(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     conclusion: Annotated[str | None, Field(max_length=152133)] = None

@@ -8,7 +8,7 @@ from ._pick_api_interaction_data_resolvedmembersrolesusers import PickAPIInterac
 
 
 class APIMessageMentionableSelectInteractionData(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     custom_id: Annotated[str, Field(description='The `custom_id` of the component')]

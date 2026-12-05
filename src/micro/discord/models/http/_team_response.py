@@ -11,7 +11,7 @@ from ._team_member_response import TeamMemberResponse
 
 
 class TeamResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     id: SnowflakeType

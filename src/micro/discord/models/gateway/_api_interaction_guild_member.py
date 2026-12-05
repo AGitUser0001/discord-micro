@@ -11,7 +11,7 @@ from ._api_user import APIUser
 
 
 class APIInteractionGuildMember(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     nick: Annotated[str | None, Field(description='This users guild nickname')] = None

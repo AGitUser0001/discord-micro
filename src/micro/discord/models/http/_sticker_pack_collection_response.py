@@ -10,7 +10,7 @@ from ._sticker_pack_response import StickerPackResponse
 
 
 class StickerPackCollectionResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     sticker_packs: list[StickerPackResponse]

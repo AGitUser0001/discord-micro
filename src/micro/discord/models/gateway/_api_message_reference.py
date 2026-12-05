@@ -8,7 +8,7 @@ from ._type11 import Type11
 
 
 class APIMessageReference(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: Annotated[Type11 | None, Field(description='Type of reference')] = None

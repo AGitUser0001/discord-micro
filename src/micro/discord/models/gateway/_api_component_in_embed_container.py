@@ -17,14 +17,11 @@ class APIComponentInEmbedContainer(
         | APIComponentEmbedSection
         | APIMediaGalleryComponent
         | APISeparatorComponent
-        | APITextDisplayComponent
+        | APITextDisplayComponent | dict[str, Any]
     ]
 ):
-    root: Annotated[
-        APIActionRowComponentAPIComponentEmbedButton
+    root: Annotated[Annotated[APIActionRowComponentAPIComponentEmbedButton
         | APIComponentEmbedSection
         | APIMediaGalleryComponent
         | APISeparatorComponent
-        | APITextDisplayComponent,
-        Field(discriminator='type'),
-    ]
+        | APITextDisplayComponent, Field(discriminator='type')] | dict[str, Any], Field(union_mode='left_to_right')]

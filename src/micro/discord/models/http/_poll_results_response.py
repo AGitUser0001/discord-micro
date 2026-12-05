@@ -10,7 +10,7 @@ from ._poll_results_entry_response import PollResultsEntryResponse
 
 
 class PollResultsResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     answer_counts: Annotated[

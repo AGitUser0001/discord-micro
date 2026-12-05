@@ -8,7 +8,7 @@ from ._api_select_menu_default_value_role_user import APISelectMenuDefaultValueR
 
 
 class APIMentionableSelectComponent(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: Annotated[Literal[7], Field(description='The type of the component')]

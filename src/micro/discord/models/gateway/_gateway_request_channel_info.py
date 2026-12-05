@@ -8,7 +8,7 @@ from ._gateway_request_channel_info_data import GatewayRequestChannelInfoData
 
 
 class GatewayRequestChannelInfo(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     op: Annotated[

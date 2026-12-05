@@ -10,7 +10,7 @@ from ._snowflake_type import SnowflakeType
 
 
 class CreateInteractionResponseParametersPath(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     interaction_id: SnowflakeType

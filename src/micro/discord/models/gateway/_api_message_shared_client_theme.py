@@ -8,7 +8,7 @@ from ._base_theme import BaseTheme
 
 
 class APIMessageSharedClientTheme(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     colors: Annotated[

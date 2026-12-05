@@ -12,7 +12,7 @@ from ._private_channel_location import PrivateChannelLocation
 
 
 class EmbeddedActivityInstance(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     application_id: SnowflakeType

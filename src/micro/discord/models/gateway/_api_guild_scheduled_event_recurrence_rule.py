@@ -11,7 +11,7 @@ from ._api_guild_scheduled_event_recurrence_rule_n_weekday import APIGuildSchedu
 
 
 class APIGuildScheduledEventRecurrenceRule(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     start: Annotated[str, Field(description='Starting time of the recurrence interval')]

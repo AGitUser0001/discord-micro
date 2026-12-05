@@ -9,7 +9,7 @@ from ._day import Day
 
 
 class APIGuildScheduledEventRecurrenceRuleNWeekday(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     n: Annotated[N, Field(description='The week to reoccur on.')]

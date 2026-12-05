@@ -25,11 +25,10 @@ class APIApplicationCommandInteractionDataBasicOptionInteractionTypeApplicationC
         | APIApplicationCommandInteractionDataChannelOption
         | APIApplicationCommandInteractionDataMentionableOption
         | APIApplicationCommandInteractionDataRoleOption
-        | APIApplicationCommandInteractionDataUserOption
+        | APIApplicationCommandInteractionDataUserOption | dict[str, Any]
     ]
 ):
-    root: Annotated[
-        APIApplicationCommandInteractionDataIntegerOptionApplicationCommandAutocomplete
+    root: Annotated[Annotated[APIApplicationCommandInteractionDataIntegerOptionApplicationCommandAutocomplete
         | APIApplicationCommandInteractionDataNumberOptionApplicationCommandAutocomplete
         | APIApplicationCommandInteractionDataStringOption
         | APIApplicationCommandInteractionDataAttachmentOption
@@ -37,6 +36,4 @@ class APIApplicationCommandInteractionDataBasicOptionInteractionTypeApplicationC
         | APIApplicationCommandInteractionDataChannelOption
         | APIApplicationCommandInteractionDataMentionableOption
         | APIApplicationCommandInteractionDataRoleOption
-        | APIApplicationCommandInteractionDataUserOption,
-        Field(discriminator='type'),
-    ]
+        | APIApplicationCommandInteractionDataUserOption, Field(discriminator='type')] | dict[str, Any], Field(union_mode='left_to_right')]

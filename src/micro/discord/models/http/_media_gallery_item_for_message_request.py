@@ -10,7 +10,7 @@ from ._unfurled_media_request import UnfurledMediaRequest
 
 
 class MediaGalleryItemForMessageRequest(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     description: Annotated[str | None, Field(max_length=1024, min_length=1)] = None

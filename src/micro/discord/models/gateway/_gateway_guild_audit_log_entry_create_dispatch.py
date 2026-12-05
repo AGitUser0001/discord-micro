@@ -8,7 +8,7 @@ from ._gateway_guild_audit_log_entry_create_dispatch_data import GatewayGuildAud
 
 
 class GatewayGuildAuditLogEntryCreateDispatch(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     s: Annotated[

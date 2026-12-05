@@ -13,12 +13,9 @@ class APIGuildScheduledEvent(
     RootModel[
         APIExternalGuildScheduledEvent
         | APIStageInstanceGuildScheduledEvent
-        | APIVoiceGuildScheduledEvent
+        | APIVoiceGuildScheduledEvent | dict[str, Any]
     ]
 ):
-    root: Annotated[
-        APIExternalGuildScheduledEvent
+    root: Annotated[Annotated[APIExternalGuildScheduledEvent
         | APIStageInstanceGuildScheduledEvent
-        | APIVoiceGuildScheduledEvent,
-        Field(discriminator='entity_type'),
-    ]
+        | APIVoiceGuildScheduledEvent, Field(discriminator='entity_type')] | dict[str, Any], Field(union_mode='left_to_right')]

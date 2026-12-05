@@ -11,7 +11,7 @@ from ._standard_sticker_response import StandardStickerResponse
 
 
 class StickerPackResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     id: SnowflakeType

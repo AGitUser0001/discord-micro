@@ -139,8 +139,118 @@ def _module_name(name: str, used: set[str]) -> str:
   return candidate
 
 
+_STRICT_CONFIG = "ConfigDict("
+_LENIENT_CONFIG = "ConfigDict(coerce_numbers_to_str=True, "
+
+
+def lenient(text: str) -> str:
+  """Accept what Discord really sends, not only what its spec describes.
+
+  * A number where the spec says string (Discord sends a permissions change as `0`):
+    every model coerces numbers to strings.
+  * A variant the spec does not know (a new audit log change key such as `colors`):
+    every tagged union also accepts a plain dict, so an unknown variant arrives as one
+    instead of failing the whole payload. Known variants are tried first and still
+    become their models.
+
+  Running it twice changes nothing."""
+  if _LENIENT_CONFIG not in text:
+    text = text.replace(_STRICT_CONFIG, _LENIENT_CONFIG)
+  tree = ast.parse(text)
+  lines = text.splitlines(keepends=True)
+  offsets = [0]
+  for line in lines:
+    offsets.append(offsets[-1] + len(line))
+  edits: list[tuple[int, int, str]] = []
+  for node in ast.walk(tree):
+    if not (
+      isinstance(node, ast.Subscript)
+      and isinstance(node.value, ast.Name)
+      and node.value.id == "Annotated"
+      and isinstance(node.slice, ast.Tuple)
+    ):
+      continue
+    *_, metadata = node.slice.elts
+    if not (
+      isinstance(metadata, ast.Call)
+      and isinstance(metadata.func, ast.Name)
+      and metadata.func.id == "Field"
+      and any(keyword.arg == "discriminator" for keyword in metadata.keywords)
+    ):
+      continue
+    union = ast.get_source_segment(text, node.slice.elts[0]) or ""
+    discriminator = next(k for k in metadata.keywords if k.arg == "discriminator")
+    others = [
+      ast.get_source_segment(text, k) or ast.unparse(k)
+      for k in metadata.keywords
+      if k.arg != "discriminator"
+    ]
+    tagged = (
+      f"Annotated[{union}, Field(discriminator={ast.unparse(discriminator.value)})]"
+    )
+    # Left to right: a known variant validates into its model (with the coercions above)
+    # before the plain dict is tried; the default "smart" mode would pick the dict, which
+    # matches strictly while the model only matches after coercion.
+    settings = ", ".join(["union_mode='left_to_right'", *others])
+    replacement = f"Annotated[{tagged} | dict[str, Any], Field({settings})]"
+    start = offsets[node.lineno - 1] + node.col_offset
+    end = offsets[(node.end_lineno or node.lineno) - 1] + (node.end_col_offset or 0)
+    edits.append((start, end, replacement))
+  for start, end, replacement in sorted(edits, reverse=True):
+    if text[end : end + len(" | dict[str, Any]")] == " | dict[str, Any]":
+      continue  # already lenient
+    text = text[:start] + replacement + text[end:]
+  return _widen_root_models(text)
+
+
+def _widen_root_models(text: str) -> str:
+  """A `RootModel[X]` whose `root` became `X | dict[str, Any]` says so in its base too."""
+  tree = ast.parse(text)
+  offsets = [0]
+  for line in text.splitlines(keepends=True):
+    offsets.append(offsets[-1] + len(line))
+  edits: list[tuple[int, int, str]] = []
+  for node in ast.walk(tree):
+    if not isinstance(node, ast.ClassDef):
+      continue
+    root = next(
+      (
+        item
+        for item in node.body
+        if isinstance(item, ast.AnnAssign)
+        and isinstance(item.target, ast.Name)
+        and item.target.id == "root"
+      ),
+      None,
+    )
+    widened = (
+      root is not None
+      and "| dict[str, Any], Field(union_mode='left_to_right'"
+      in (ast.get_source_segment(text, root.annotation) or "")
+    )
+    for base in node.bases:
+      if not (
+        widened
+        and isinstance(base, ast.Subscript)
+        and isinstance(base.value, ast.Name)
+        and base.value.id == "RootModel"
+      ):
+        continue
+      parameter = ast.get_source_segment(text, base.slice) or ""
+      if parameter.rstrip().endswith("dict[str, Any]"):
+        continue  # already widened
+      start = offsets[base.slice.lineno - 1] + base.slice.col_offset
+      end = offsets[(base.slice.end_lineno or base.slice.lineno) - 1] + (
+        base.slice.end_col_offset or 0
+      )
+      edits.append((start, end, f"{parameter} | dict[str, Any]"))
+  for start, end, replacement in sorted(edits, reverse=True):
+    text = text[:start] + replacement + text[end:]
+  return text
+
+
 def split(source: Path, target: Path, package: str, rewrites: dict[str, str]) -> int:
-  text = source.read_text()
+  text = lenient(source.read_text())
   tree = ast.parse(text)
   flags = flag_enums(tree)
   if flags:

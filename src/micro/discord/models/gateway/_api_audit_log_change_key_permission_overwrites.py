@@ -8,7 +8,7 @@ from ._api_overwrite import APIOverwrite
 
 
 class APIAuditLogChangeKeyPermissionOverwrites(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     key: Literal['permission_overwrites']

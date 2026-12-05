@@ -8,7 +8,7 @@ from ._api_modal_submit_text_input_component import APIModalSubmitTextInputCompo
 
 
 class ModalSubmitActionRowComponent(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: Annotated[Literal[1], Field(description='The type of the component')]

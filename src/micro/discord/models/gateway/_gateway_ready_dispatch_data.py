@@ -10,7 +10,7 @@ from ._api_user import APIUser
 
 
 class GatewayReadyDispatchData(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     v: Annotated[float, Field(description='Gateway version')]

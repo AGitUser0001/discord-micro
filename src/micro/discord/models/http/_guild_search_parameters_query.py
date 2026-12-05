@@ -19,7 +19,7 @@ from ._attachment_filename_item import AttachmentFilenameItem
 
 
 class GuildSearchParametersQuery(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     sort_by: SortingMode | None = None

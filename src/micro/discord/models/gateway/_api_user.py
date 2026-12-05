@@ -13,7 +13,7 @@ from ._api_collectibles import APICollectibles
 
 
 class APIUser(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     id: Annotated[str, Field(description="The user's id")]

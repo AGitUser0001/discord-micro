@@ -8,7 +8,7 @@ from ._status5 import Status5
 
 
 class APISubscription(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     id: Annotated[str, Field(description='ID of the subscription')]

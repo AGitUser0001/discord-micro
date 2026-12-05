@@ -11,7 +11,7 @@ from ._thread_auto_archive_duration import ThreadAutoArchiveDuration
 
 
 class CreateTextThreadWithoutMessageRequest(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     name: Annotated[str, Field(max_length=100, min_length=1)]

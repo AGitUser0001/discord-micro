@@ -9,7 +9,7 @@ from typing_extensions import TypeAliasType
 
 
 class RichEmbedFooter(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     text: Annotated[str | None, Field(max_length=2048)] = None

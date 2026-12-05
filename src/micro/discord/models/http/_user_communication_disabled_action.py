@@ -11,7 +11,7 @@ from ._user_communication_disabled_action_metadata import UserCommunicationDisab
 
 
 class UserCommunicationDisabledAction(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: AutomodActionType

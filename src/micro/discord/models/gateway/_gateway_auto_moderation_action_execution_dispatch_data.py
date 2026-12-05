@@ -9,7 +9,7 @@ from ._api_auto_moderation_action import APIAutoModerationAction
 
 
 class GatewayAutoModerationActionExecutionDispatchData(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     guild_id: Annotated[

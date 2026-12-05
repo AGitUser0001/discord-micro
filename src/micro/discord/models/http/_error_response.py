@@ -11,7 +11,7 @@ from ._error_details import ErrorDetails
 
 
 class ErrorResponse(Error):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     errors: ErrorDetails | None = None

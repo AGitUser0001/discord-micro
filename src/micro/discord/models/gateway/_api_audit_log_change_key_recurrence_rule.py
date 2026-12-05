@@ -8,7 +8,7 @@ from ._api_guild_scheduled_event_recurrence_rule import APIGuildScheduledEventRe
 
 
 class APIAuditLogChangeKeyRecurrenceRule(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     key: Literal['recurrence_rule']

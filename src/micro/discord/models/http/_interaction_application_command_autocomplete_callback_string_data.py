@@ -10,7 +10,7 @@ from ._application_command_option_string_choice import ApplicationCommandOptionS
 
 
 class InteractionApplicationCommandAutocompleteCallbackStringData(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     choices: Annotated[

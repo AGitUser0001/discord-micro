@@ -9,7 +9,7 @@ from ._api_thread_channel_thread_channel_type import APIThreadChannelThreadChann
 
 
 class GatewayThreadListSync(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     guild_id: Annotated[str, Field(description='ID of the guild')]

@@ -8,7 +8,7 @@ from ._gateway_presence_update import GatewayPresenceUpdate
 
 
 class GatewayPresenceUpdateDispatch(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     s: Annotated[

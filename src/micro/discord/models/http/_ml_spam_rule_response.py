@@ -17,7 +17,7 @@ from ._flag_to_channel_action_response import FlagToChannelActionResponse
 
 
 class MLSpamRuleResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     id: SnowflakeType

@@ -8,7 +8,7 @@ from ._api_application_install_params import APIApplicationInstallParams
 
 
 class APIApplicationIntegrationTypeConfiguration(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     oauth2_install_params: APIApplicationInstallParams | None = None

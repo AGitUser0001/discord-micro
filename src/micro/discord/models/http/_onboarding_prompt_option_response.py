@@ -11,7 +11,7 @@ from ._settings_emoji_response import SettingsEmojiResponse
 
 
 class OnboardingPromptOptionResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     id: SnowflakeType

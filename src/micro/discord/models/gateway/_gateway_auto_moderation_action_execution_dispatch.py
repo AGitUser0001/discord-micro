@@ -8,7 +8,7 @@ from ._gateway_auto_moderation_action_execution_dispatch_data import GatewayAuto
 
 
 class GatewayAutoModerationActionExecutionDispatch(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     s: Annotated[

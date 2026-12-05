@@ -8,7 +8,7 @@ from ._flags61 import Flags61
 
 
 class PickAPIApplicationflagsflagsNewid(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     id: Annotated[str, Field(description='The id of the app')]

@@ -9,7 +9,7 @@ from typing_extensions import TypeAliasType
 
 
 class BotAccountPatchRequest(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     username: Annotated[str, Field(max_length=32, min_length=2)]

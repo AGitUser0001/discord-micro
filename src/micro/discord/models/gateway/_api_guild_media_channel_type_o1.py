@@ -13,7 +13,7 @@ from ._default_sort_order3 import DefaultSortOrder3
 
 
 class APIGuildMediaChannelTypeO1(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     id: Annotated[str, Field(description='The id of the channel')]

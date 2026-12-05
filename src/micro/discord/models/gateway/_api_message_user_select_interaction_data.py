@@ -8,7 +8,7 @@ from ._api_user_interaction_data_resolved import APIUserInteractionDataResolved
 
 
 class APIMessageUserSelectInteractionData(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     custom_id: Annotated[str, Field(description='The `custom_id` of the component')]

@@ -10,7 +10,7 @@ from ._guild_member_verification_form_field_type import GuildMemberVerificationF
 
 
 class ParagraphFormFieldResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     field_type: Annotated[

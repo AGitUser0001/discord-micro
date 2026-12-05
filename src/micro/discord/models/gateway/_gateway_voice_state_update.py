@@ -8,7 +8,7 @@ from ._gateway_voice_state_update_data import GatewayVoiceStateUpdateData
 
 
 class GatewayVoiceStateUpdate(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     op: Annotated[

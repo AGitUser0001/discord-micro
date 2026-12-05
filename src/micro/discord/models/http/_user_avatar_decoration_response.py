@@ -10,7 +10,7 @@ from ._snowflake_type import SnowflakeType
 
 
 class UserAvatarDecorationResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     asset: Annotated[str, Field(description='the avatar decoration hash')]

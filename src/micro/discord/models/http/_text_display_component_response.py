@@ -10,7 +10,7 @@ from ._message_component_types import MessageComponentTypes
 
 
 class TextDisplayComponentResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: MessageComponentTypes

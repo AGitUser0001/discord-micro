@@ -11,7 +11,7 @@ from ._incoming_webhook_update_for_interaction_callback_request_partial import I
 
 
 class UpdateMessageInteractionCallbackRequest(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: InteractionCallbackTypes

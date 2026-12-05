@@ -19,15 +19,12 @@ class APIComponentInContainer(
         | APIMediaGalleryComponent
         | APISectionComponent
         | APISeparatorComponent
-        | APITextDisplayComponent
+        | APITextDisplayComponent | dict[str, Any]
     ]
 ):
-    root: Annotated[
-        APIActionRowComponentAPIComponentInMessageActionRowO1
+    root: Annotated[Annotated[APIActionRowComponentAPIComponentInMessageActionRowO1
         | APIFileComponent
         | APIMediaGalleryComponent
         | APISectionComponent
         | APISeparatorComponent
-        | APITextDisplayComponent,
-        Field(discriminator='type'),
-    ]
+        | APITextDisplayComponent, Field(discriminator='type')] | dict[str, Any], Field(union_mode='left_to_right')]

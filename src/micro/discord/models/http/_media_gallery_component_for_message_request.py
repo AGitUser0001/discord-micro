@@ -11,7 +11,7 @@ from ._media_gallery_item_for_message_request import MediaGalleryItemForMessageR
 
 
 class MediaGalleryComponentForMessageRequest(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: MessageComponentTypes

@@ -9,7 +9,7 @@ from ._old_value12 import OldValue12
 
 
 class APIAuditLogChangeKeyVideoQualityMode(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     key: Literal['video_quality_mode']

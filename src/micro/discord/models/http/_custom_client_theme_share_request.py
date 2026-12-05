@@ -11,7 +11,7 @@ from ._message_share_custom_user_theme_base_theme import MessageShareCustomUserT
 
 
 class CustomClientThemeShareRequest(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     colors: Annotated[list[Color], Field(max_length=5, min_length=1)]

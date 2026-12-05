@@ -11,7 +11,7 @@ from ._quarantine_user_action_metadata import QuarantineUserActionMetadata
 
 
 class QuarantineUserAction(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: AutomodActionType

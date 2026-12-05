@@ -8,7 +8,7 @@ from ._api_message_application_command_interaction_data_resolved import APIMessa
 
 
 class APIMessageApplicationCommandInteractionData(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     id: str

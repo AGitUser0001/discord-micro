@@ -11,7 +11,7 @@ from ._flag_to_channel_action_metadata import FlagToChannelActionMetadata
 
 
 class FlagToChannelAction(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: AutomodActionType

@@ -10,7 +10,7 @@ from ._recordstring_api_interaction_data_resolved_guild_member import Recordstri
 
 
 class PickAPIInteractionDataResolvedmembersrolesusers(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     users: RecordstringAPIUser | None = None

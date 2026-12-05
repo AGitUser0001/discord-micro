@@ -10,7 +10,7 @@ from ._include_roles1 import IncludeRoles1
 
 
 class PreviewPruneGuildParametersQuery(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     days: Annotated[int | None, Field(ge=1, le=30)] = None

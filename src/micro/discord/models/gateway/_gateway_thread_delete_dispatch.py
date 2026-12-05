@@ -8,7 +8,7 @@ from ._gateway_thread_delete_dispatch_data import GatewayThreadDeleteDispatchDat
 
 
 class GatewayThreadDeleteDispatch(BaseModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     s: Annotated[

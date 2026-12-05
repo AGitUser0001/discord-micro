@@ -43,7 +43,7 @@ from ._message_snapshot_response import MessageSnapshotResponse
 
 
 class BasicMessageResponse(DiscordModel):
-    model_config = ConfigDict(
+    model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
     type: MessageType
