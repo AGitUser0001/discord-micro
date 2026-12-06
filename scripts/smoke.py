@@ -809,12 +809,11 @@ async def state_scenarios() -> None:
 
     # A user is global; its guilds are what the shards know, and each leads to the member.
     me = await state.me()
+    held_guilds = [g.id async for g in state.guilds()]
     check(
       "the bot's own user comes from READY, and guilds lists every guild held",
-      me is not None
-      and me.id == "100"
-      and sorted(g.id for g in await state.guilds()) == ["500", "600"],
-      (me, await state.guilds()),
+      me is not None and me.id == "100" and sorted(held_guilds) == ["500", "600"],
+      (me, held_guilds),
     )
     from micro.discord import Context, DiscordHTTPClient
 
@@ -824,7 +823,23 @@ async def state_scenarios() -> None:
     except RuntimeError:
       pass
     bound = await context.state.member(600, 1)
-    roster = await context.state.members(600)
+    roster = [m async for m in context.state.members(600)]
+    import micro.discord.state as state_module
+
+    page_size = state_module.MEMBER_PAGE
+    state_module.MEMBER_PAGE = 1  # every member its own page, prefetched while reading
+    try:
+      paged = [m.id async for m in context.state.members(600)]
+      async for _ in context.state.members(600):
+        break  # a reader that stops early: the page asked for next is dropped
+    finally:
+      state_module.MEMBER_PAGE = page_size
+    check(
+      "members read a page at a time, the next one asked for while reading, match a"
+      " single read",
+      len(paged) > 1 and paged == [m.id for m in roster],
+      (paged, [m.id for m in roster]),
+    )
     owning = await bound.get_guild() if bound is not None else None
     check(
       "objects read from state are bound: they navigate and carry every action",
@@ -833,7 +848,7 @@ async def state_scenarios() -> None:
       and callable(getattr(bound, "ban", None))
       and owning is not None
       and owning.id == "600"
-      and "1" in {m.id for m in roster or []},
+      and "1" in {m.id for m in roster},
     )
 
     known = await state.mutual_guilds(1)
@@ -893,6 +908,60 @@ async def state_scenarios() -> None:
       ]
       == ["1"],
       agrees,
+    )
+
+    big = ShardState()
+    big.apply(
+      "GUILD_CREATE",
+      cast(
+        dict[str, Any],
+        {"id": "7", "members": [joined(str(1000 + n)) for n in range(1234)]},
+      ),
+      chunks=False,
+    )
+
+    def read_all(after_first_page: Any = None) -> list[str]:
+      seen: list[str] = []
+      after: str | None = None
+      while True:
+        page = cast(
+          dict[str, Any],
+          big.answer("members_page", {"guild_id": "7", "after": after, "limit": 500}),
+        )
+        seen += [item["user"]["id"] for item in page["items"]]
+        if after is None and after_first_page is not None:
+          after_first_page()
+        if page["next"] is None:
+          return seen
+        after = page["next"]
+
+    first = read_all()
+
+    def churn() -> None:  # one leaves behind the cursor, one joins ahead of it
+      big.apply(
+        "GUILD_MEMBER_REMOVE", {"guild_id": "7", "user": {"id": "1001"}}, chunks=False
+      )
+      big.apply(
+        "GUILD_MEMBER_ADD",
+        cast(dict[str, Any], {"guild_id": "7", **joined("9999")}),
+        chunks=False,
+      )
+
+    during = read_all(churn)
+    guild_page = cast(dict[str, Any], big.answer("guilds_page", {"limit": 10}))
+    check(
+      "a long list is read a page at a time: every item once, in id order, with joins and"
+      " leaves kept in order while it is read",
+      first == [str(1000 + n) for n in range(1234)]
+      and during[0] == "1000"
+      and during[-1] == "9999"
+      and len(during) == len(set(during)) == 1235
+      and "1001" in during  # it had been read before it left
+      and read_all() == sorted(read_all(), key=int)
+      and "1001" not in read_all()
+      and [g["id"] for g in guild_page["items"]] == ["7"]
+      and guild_page["next"] is None,
+      (len(first), len(during), during[:3], during[-3:]),
     )
     check(
       "a user nothing has seen is unknown, not an error",

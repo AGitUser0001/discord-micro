@@ -13,8 +13,9 @@ wins. A member is separate from its user: it is kept by guild (`<guild>:<user>`)
 linked to its user by id when it is read.
 """
 
+import bisect
 import time
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import cast
 
@@ -69,6 +70,9 @@ class _Guild:
   """False during a Discord outage of the guild: what is held is kept, but not served."""
   expecting: set[str] | None = None
   """The members delivered so far while the member list is on its way (else None)."""
+  member_order: list[int] | None = None
+  """Member user ids in order, for reading the members a page at a time: built when first
+  paged, then kept up to date by joins and leaves (None until then)."""
 
 
 class ShardState:
@@ -89,10 +93,23 @@ class ShardState:
     self._guilds_of_user.clear()
 
   def _joined(self, guild_id: str, member_id: str) -> None:
-    self._guilds_of_user.setdefault(member_id.rpartition(":")[2], set()).add(guild_id)
+    user_id = member_id.rpartition(":")[2]
+    self._guilds_of_user.setdefault(user_id, set()).add(guild_id)
+    guild = self._guilds.get(guild_id)
+    if guild is not None and guild.member_order is not None and user_id.isdigit():
+      order, number = guild.member_order, int(user_id)
+      at = bisect.bisect_left(order, number)
+      if at == len(order) or order[at] != number:
+        order.insert(at, number)
 
   def _left(self, guild_id: str, member_id: str) -> None:
     user_id = member_id.rpartition(":")[2]
+    guild = self._guilds.get(guild_id)
+    if guild is not None and guild.member_order is not None and user_id.isdigit():
+      order, number = guild.member_order, int(user_id)
+      at = bisect.bisect_left(order, number)
+      if at < len(order) and order[at] == number:
+        del order[at]
     guilds = self._guilds_of_user.get(user_id)
     if guilds is not None:
       guilds.discard(guild_id)
@@ -244,7 +261,55 @@ class ShardState:
         return self._all(guild_id, "emoji")
       case "guilds_of":
         return self._guilds_of(str(arguments.get("user_id")))
+      case "members_page" | "voice_states_page" | "threads_page" | "guilds_page":
+        after = arguments.get("after")
+        limit = arguments.get("limit")
+        return self._page(
+          operation.removesuffix("_page"),
+          guild_id,
+          int(after) if isinstance(after, str) and after.isdigit() else None,
+          limit if isinstance(limit, int) and limit > 0 else 1,
+        )
     return None
+
+  # Reading a long list a page at a time ---------------------------------------------
+
+  def _page(
+    self, operation: str, guild_id: str, after: int | None, limit: int
+  ) -> JsonValue:
+    """One page of a list, in id order after `after`: `{"items": [...], "next": id}`, with
+    `next` None on the last page. Nothing is kept between pages, so a reader that goes away
+    costs nothing; something added while it reads may or may not be in a later page."""
+    if operation == "guilds":
+      ids = sorted(
+        int(gid)
+        for gid, guild in self._guilds.items()
+        if gid.isdigit() and guild.available and gid in guild.objects.get("guild", {})
+      )
+      return _one_page(
+        ids, after, limit, lambda gid: self._one(str(gid), "guild", str(gid))
+      )
+    guild = self._served(guild_id)
+    if guild is None:
+      return {"items": [], "next": None}
+    if operation == "members":
+      if guild.member_order is None:
+        guild.member_order = sorted(
+          int(user)
+          for member_id in guild.objects.get("member", {})
+          if (user := member_id.rpartition(":")[2]).isdigit()
+        )
+      return _one_page(
+        guild.member_order, after, limit, lambda user: self._member(guild_id, str(user))
+      )
+    kind = {"voice_states": "voice_state", "threads": "thread"}[operation]
+    held = guild.objects.get(kind, {})
+    keyed = {
+      int(key.rpartition(":")[2]): payload
+      for key, payload in held.items()
+      if key.rpartition(":")[2].isdigit()
+    }
+    return _one_page(sorted(keyed), after, limit, keyed.get)
 
   def _served(self, guild_id: str) -> _Guild | None:
     guild = self._guilds.get(guild_id)
@@ -310,6 +375,21 @@ class ShardState:
       if payload is not None:
         found.append({"guild": payload, "member": member})
     return cast(JsonValue, found)
+
+
+def _one_page(
+  ids: list[int],
+  after: int | None,
+  limit: int,
+  render: Callable[[int], JsonValue | None],
+) -> JsonValue:
+  start = 0 if after is None else bisect.bisect_right(ids, after)
+  chosen = ids[start : start + limit]
+  items = [item for number in chosen if (item := render(number)) is not None]
+  more = start + limit < len(ids)
+  return cast(
+    JsonValue, {"items": items, "next": str(chosen[-1]) if more and chosen else None}
+  )
 
 
 def _finishes_member_list(payload: dict[str, JsonValue]) -> bool:

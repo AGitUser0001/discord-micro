@@ -102,6 +102,10 @@ def dispatch_filter(name: str = "*", guild_id: int | str | None = "*") -> str:
 
 BEFORE_HEADER = "Micro-Before"
 
+NEXT_PAGE_HEADER = "Micro-Next-Page"
+"""On a page of a long state list: where the next page starts (empty on the last), so the
+reader can ask for it before decoding this one."""
+
 RECEIVED_HEADER = "Micro-Received"
 """When the Gateway (or the HTTP endpoint) got an interaction from Discord, Unix seconds."""
 
@@ -208,6 +212,7 @@ __all__ = (
   "INTERACTIONS_STREAM",
   "INTERACTION_SUBJECTS",
   "LOCKS_BUCKET",
+  "NEXT_PAGE_HEADER",
   "PAYLOADS_BUCKET",
   "PREFIX",
   "PRESENCE_BUCKET",

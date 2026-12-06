@@ -1,5 +1,6 @@
 """Typed views of Discord objects: just the fields bots use, extras kept."""
 
+from collections.abc import AsyncIterator
 from datetime import UTC, datetime
 from typing import Any, ClassVar, Self
 
@@ -375,9 +376,10 @@ class Guild(Object, GuildActions):
   def _pictures(cls, data: Any) -> Any:
     return _assets(data, "icons", "icon")
 
-  async def get_members(self) -> list[Member] | None:
-    """The members the Gateway holds for this guild."""
-    return await self.context.state.members(self.id)
+  def get_members(self) -> AsyncIterator[Member]:
+    """The members the Gateway holds for this guild, a page at a time:
+    `async for member in guild.get_members()`."""
+    return self.context.state.members(self.id)
 
   async def get_roles(self) -> list[Role] | None:
     """The guild's roles as the Gateway holds them."""

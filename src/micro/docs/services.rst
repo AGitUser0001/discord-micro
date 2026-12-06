@@ -205,7 +205,7 @@ Doing something on a schedule
 
    @service.every(minutes=5)
    async def refresh(ctx: Context) -> None:
-     for guild in await ctx.state.guilds():
+     async for guild in ctx.state.guilds():
        ...
 
 It runs once at start and then an interval after each run ends. It runs on **one replica at a

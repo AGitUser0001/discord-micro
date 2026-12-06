@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, Any, cast
 from nats.aio.msg import Msg
 from nats.aio.subscription import Subscription
 from pydantic import BaseModel, JsonValue, ValidationError
+from pydantic_core import from_json, to_json
 
 from micro import log, subjects
 from micro.config import Applied, Config, Refresh
@@ -738,7 +739,7 @@ class GatewayWorker(Component):
 
     async def callback(message: Msg) -> None:
       try:
-        question = json.loads(message.data)
+        question = from_json(message.data)
         value = (
           held.state.answer(question["operation"], question)
           if held.ready
@@ -747,9 +748,16 @@ class GatewayWorker(Component):
       except Exception:
         log.warning("A state question could not be answered", exc_info=True)
         value = None
-      await self.runtime.respond(
-        message, json.dumps(value, separators=(",", ":")).encode()
-      )
+      # pydantic-core encodes about twice as fast as json.dumps, which matters for pages
+      # of a long list (members of a large guild). A page also says where the next one
+      # starts in a header, so the reader can ask for it before decoding this one.
+      headers = None
+      if isinstance(value, dict) and "next" in value:
+        following = value.get("next")
+        headers = {
+          subjects.NEXT_PAGE_HEADER: following if isinstance(following, str) else ""
+        }
+      await self.runtime.respond(message, to_json(value), headers=headers)
 
     return callback
 

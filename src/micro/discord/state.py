@@ -31,6 +31,7 @@ The one thing that does come from Discord is your own application (`application(
 """
 
 import asyncio
+from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
@@ -58,11 +59,20 @@ from micro.discord.permissions import Permissions
 from micro.errors import RoutingError
 
 if TYPE_CHECKING:
-  from micro.runtime import Runtime
+  from micro.runtime import Reply, Runtime
 
 
 APPLICATION_KEY = "discord.application"
 """Where the deployment's one copy of the application lives, in the state bucket."""
+
+MEMBER_PAGE = 1500
+VOICE_PAGE = 1500
+THREAD_PAGE = 200
+GUILD_PAGE = 100
+"""Items asked for per page of a long list: as many as fit well under NATS's 1 MB message
+limit with typical sizes (fewer, larger pages are faster: 1,500 members a page reads a
+million in about 4 s here). Every item is still read; these only set how many travel
+together."""
 
 ADMINISTRATOR = Permissions.ADMINISTRATOR
 ALL_PERMISSIONS = Permissions((1 << 53) - 1)
@@ -243,20 +253,90 @@ class DiscordState:
         return self._make(User, answer)
     return None
 
-  async def guilds(self) -> list[Guild]:
-    """Every guild the bot is in that a connected shard holds.
+  async def guilds(self) -> AsyncIterator[Guild]:
+    """Every guild the bot is in that a connected shard holds, a page at a time:
+    `async for guild in ctx.state.guilds()`. Only one page is held at once, however many
+    guilds there are; shards are read one after another, each in id order.
 
-    Returns:
+    Yields:
       The guilds (without their roles and channels; read those with `roles` and
       `channels`). A guild whose shard is down is missing.
     """
-    found: dict[str, Guild] = {}
-    for answer in await self._ask_all("guilds"):
-      for payload in answer if isinstance(answer, list) else []:
-        if isinstance(payload, dict):
-          guild = self._make(Guild, payload)
-          found[guild.id] = guild
-    return list(found.values())
+    try:
+      count = await self._control.shard_count()
+    except RoutingError:
+      return
+    for shard in range(count):
+      async for payload in self._pages(shard, "guilds", GUILD_PAGE):
+        yield self._make(Guild, payload)
+
+  async def _pages(
+    self, shard: int, operation: str, size: int, **arguments: JsonValue
+  ) -> AsyncIterator[dict[str, JsonValue]]:
+    """The items of a long list from one shard. The next page is asked for before this
+    one is decoded and read (the shard says where it starts in a header), so the shard
+    builds it while the reader works; only that one page is ever on its way. A shard of an
+    older version is asked for the whole list."""
+
+    def ask(after: str | None) -> asyncio.Future[Reply | None]:
+      body = to_json(
+        {"operation": f"{operation}_page", "after": after, "limit": size, **arguments}
+      )
+      return asyncio.ensure_future(self._request(shard, body))
+
+    pending: asyncio.Future[Reply | None] | None = ask(None)
+    first = True
+    try:
+      while pending is not None:
+        reply = await pending
+        pending = None
+        following = (
+          None if reply is None else reply.headers.get(subjects.NEXT_PAGE_HEADER)
+        )
+        if following:
+          pending = ask(following)
+          # Send it now: decoding and reading this page keep the event loop busy, and the
+          # request would otherwise wait for them. One turn queues it; flush puts it on
+          # the wire.
+          await asyncio.sleep(0)
+          await self.runtime.nats.flush()
+        page = None if reply is None else from_json(reply.data)
+        if not isinstance(page, dict):
+          if first:  # an older shard: the whole list, or nothing
+            whole = await self._ask(shard, operation, **arguments)
+            for item in whole if isinstance(whole, list) else []:
+              if isinstance(item, dict):
+                yield item
+          return
+        first = False
+        if pending is None and isinstance(next_page := page.get("next"), str):
+          pending = ask(next_page)  # a shard that sends no header: from the page itself
+        items = page.get("items")
+        for item in items if isinstance(items, list) else []:
+          if isinstance(item, dict):
+            yield item
+    finally:
+      if pending is not None:
+        pending.cancel()  # the reader stopped early: the page asked for is not needed
+
+  async def _request(self, shard_id: int, body: bytes) -> Reply | None:
+    """A raw question to one shard: the reply, or None if nobody serves the shard."""
+    try:
+      return await self.runtime.request(
+        subjects.state(shard_id), body, timeout=self._control.timeout
+      )
+    except NoRespondersError, NatsTimeoutError:
+      return None
+
+  async def _guild_pages(
+    self, guild_id: int | str, operation: str, size: int
+  ) -> AsyncIterator[dict[str, JsonValue]]:
+    try:
+      shard = await self._control.shard_for(int(guild_id))
+    except RoutingError:
+      return
+    async for item in self._pages(shard, operation, size, guild_id=str(guild_id)):
+      yield item
 
   async def _list[T](
     self, guild: int | str, operation: str, view: type[T], **more: Any
@@ -266,21 +346,26 @@ class DiscordState:
       return None
     return [self._make(view, {**more, **p}) for p in found if isinstance(p, dict)]
 
-  async def members(self, guild_id: int | str) -> list[Member] | None:
-    """Every member of the guild that the shard holds, each with its user.
+  async def members(self, guild_id: int | str) -> AsyncIterator[Member]:
+    """Every member of the guild that the shard holds, each with its user, a page at a
+    time: `async for member in ctx.state.members(guild_id)`. Only one page is held at once,
+    so a guild of millions costs what one page does.
 
     Args:
       guild_id: The server's id.
 
-    Returns:
-      The members, or `None` while the guild is not held. With the `guild_members`
-      intent this is everyone; without it, the people the shard has seen.
+    Yields:
+      The members, in id order (none while the guild is not held). With the
+      `guild_members` intent this is everyone; without it, the people the shard has seen.
+      Someone who joins while you read may or may not be included.
     """
-    return await self._list(guild_id, "members", Member, guild_id=str(guild_id))
+    async for payload in self._guild_pages(guild_id, "members", MEMBER_PAGE):
+      yield self._make(Member, {**payload, "guild_id": str(guild_id)})
 
-  async def threads(self, guild_id: int | str) -> list[Channel] | None:
-    """The active threads of the guild (`None` while the guild is not held)."""
-    return await self._list(guild_id, "threads", Channel, guild_id=str(guild_id))
+  async def threads(self, guild_id: int | str) -> AsyncIterator[Channel]:
+    """The active threads of the guild, a page at a time (none while it is not held)."""
+    async for payload in self._guild_pages(guild_id, "threads", THREAD_PAGE):
+      yield self._make(Channel, {"guild_id": str(guild_id), **payload})
 
   async def emojis(self, guild_id: int | str) -> list[GuildEmoji] | None:
     """The custom emojis of the guild (`None` while the guild is not held)."""
@@ -298,11 +383,10 @@ class DiscordState:
     """The scheduled events of the guild (`None` while the guild is not held)."""
     return await self._list(guild_id, "scheduled_events", ScheduledEvent)
 
-  async def voice_states(self, guild_id: int | str) -> list[VoiceState] | None:
-    """Everyone in voice in the guild (`None` while the guild is not held)."""
-    return await self._list(
-      guild_id, "voice_states", VoiceState, guild_id=str(guild_id)
-    )
+  async def voice_states(self, guild_id: int | str) -> AsyncIterator[VoiceState]:
+    """Everyone in voice in the guild, a page at a time (none while it is not held)."""
+    async for payload in self._guild_pages(guild_id, "voice_states", VOICE_PAGE):
+      yield self._make(VoiceState, {"guild_id": str(guild_id), **payload})
 
   async def voice_state(
     self, guild_id: int | str, user_id: int | str
