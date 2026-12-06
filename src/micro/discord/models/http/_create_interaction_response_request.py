@@ -23,15 +23,15 @@ class CreateInteractionResponseRequest(
         | ModalInteractionCallbackRequest
         | PongInteractionCallbackRequest
         | SocialLayerSKUPurchaseEligibilityInteractionCallbackRequest
-        | UpdateMessageInteractionCallbackRequest
+        | UpdateMessageInteractionCallbackRequest | dict[str, Any]
     ]
 ):
     root: (
-        ApplicationCommandAutocompleteCallbackRequest
+        Annotated[Annotated[ApplicationCommandAutocompleteCallbackRequest
         | CreateMessageInteractionCallbackRequest
         | LaunchActivityInteractionCallbackRequest
         | ModalInteractionCallbackRequest
         | PongInteractionCallbackRequest
         | SocialLayerSKUPurchaseEligibilityInteractionCallbackRequest
-        | UpdateMessageInteractionCallbackRequest
+        | UpdateMessageInteractionCallbackRequest, Field(union_mode='smart')] | dict[str, Any], Field(union_mode='left_to_right')]
     )

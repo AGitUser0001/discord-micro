@@ -542,7 +542,13 @@ class FakeDiscord:
       "data": data,
       "guild_id": guild,
       "channel_id": "600",
+      "channel": {"id": "600", "type": 0, "guild_id": guild, "name": "general"},
       "locale": "en-US",
+      # Sent with every interaction (Discord's spec marks them required).
+      "app_permissions": "0",
+      "entitlements": [],
+      "authorizing_integration_owners": {"0": guild},
+      "attachment_size_limit": 26214400,
       "member": {
         "user": person,
         "roles": [],

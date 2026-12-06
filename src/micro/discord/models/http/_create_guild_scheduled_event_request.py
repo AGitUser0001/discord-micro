@@ -15,11 +15,11 @@ class CreateGuildScheduledEventRequest(
     RootModel[
         ExternalScheduledEventCreateRequest
         | StageScheduledEventCreateRequest
-        | VoiceScheduledEventCreateRequest
+        | VoiceScheduledEventCreateRequest | dict[str, Any]
     ]
 ):
     root: (
-        ExternalScheduledEventCreateRequest
+        Annotated[Annotated[ExternalScheduledEventCreateRequest
         | StageScheduledEventCreateRequest
-        | VoiceScheduledEventCreateRequest
+        | VoiceScheduledEventCreateRequest, Field(union_mode='smart')] | dict[str, Any], Field(union_mode='left_to_right')]
     )

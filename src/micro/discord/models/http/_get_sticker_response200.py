@@ -10,5 +10,5 @@ from ._standard_sticker_response import StandardStickerResponse
 from ._guild_sticker_response import GuildStickerResponse
 
 
-class GetStickerResponse200(RootModel[GuildStickerResponse | StandardStickerResponse]):
-    root: GuildStickerResponse | StandardStickerResponse
+class GetStickerResponse200(RootModel[GuildStickerResponse | StandardStickerResponse | dict[str, Any]]):
+    root: Annotated[Annotated[GuildStickerResponse | StandardStickerResponse, Field(union_mode='smart')] | dict[str, Any], Field(union_mode='left_to_right')]

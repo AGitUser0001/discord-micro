@@ -15,12 +15,12 @@ class APISectionAccessoryComponent(
         APIButtonComponentWithCustomId
         | APIButtonComponentWithSKUId
         | APIButtonComponentWithURL
-        | APIThumbnailComponent
+        | APIThumbnailComponent | dict[str, Any]
     ]
 ):
     root: (
-        APIButtonComponentWithCustomId
+        Annotated[Annotated[APIButtonComponentWithCustomId
         | APIButtonComponentWithSKUId
         | APIButtonComponentWithURL
-        | APIThumbnailComponent
+        | APIThumbnailComponent, Field(union_mode='smart')] | dict[str, Any], Field(union_mode='left_to_right')]
     )

@@ -15,11 +15,11 @@ class GetGuildScheduledEventResponse200(
     RootModel[
         ExternalScheduledEventResponse
         | StageScheduledEventResponse
-        | VoiceScheduledEventResponse
+        | VoiceScheduledEventResponse | dict[str, Any]
     ]
 ):
     root: (
-        ExternalScheduledEventResponse
+        Annotated[Annotated[ExternalScheduledEventResponse
         | StageScheduledEventResponse
-        | VoiceScheduledEventResponse
+        | VoiceScheduledEventResponse, Field(union_mode='smart')] | dict[str, Any], Field(union_mode='left_to_right')]
     )

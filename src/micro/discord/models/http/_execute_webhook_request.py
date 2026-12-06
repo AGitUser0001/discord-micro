@@ -11,6 +11,6 @@ from ._incoming_webhook_update_request_partial import IncomingWebhookUpdateReque
 
 
 class ExecuteWebhookRequest(
-    RootModel[IncomingWebhookRequestPartial | IncomingWebhookUpdateRequestPartial]
+    RootModel[IncomingWebhookRequestPartial | IncomingWebhookUpdateRequestPartial | dict[str, Any]]
 ):
-    root: IncomingWebhookRequestPartial | IncomingWebhookUpdateRequestPartial
+    root: Annotated[Annotated[IncomingWebhookRequestPartial | IncomingWebhookUpdateRequestPartial, Field(union_mode='smart')] | dict[str, Any], Field(union_mode='left_to_right')]

@@ -11,6 +11,6 @@ from ._private_group_channel_response import PrivateGroupChannelResponse
 
 
 class CreateDmResponse200(
-    RootModel[PrivateChannelResponse | PrivateGroupChannelResponse]
+    RootModel[PrivateChannelResponse | PrivateGroupChannelResponse | dict[str, Any]]
 ):
-    root: PrivateChannelResponse | PrivateGroupChannelResponse
+    root: Annotated[Annotated[PrivateChannelResponse | PrivateGroupChannelResponse, Field(union_mode='smart')] | dict[str, Any], Field(union_mode='left_to_right')]

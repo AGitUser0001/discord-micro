@@ -11,6 +11,6 @@ from ._create_forum_thread_request import CreateForumThreadRequest
 
 
 class CreateThreadRequest(
-    RootModel[CreateForumThreadRequest | CreateTextThreadWithoutMessageRequest]
+    RootModel[CreateForumThreadRequest | CreateTextThreadWithoutMessageRequest | dict[str, Any]]
 ):
-    root: CreateForumThreadRequest | CreateTextThreadWithoutMessageRequest
+    root: Annotated[Annotated[CreateForumThreadRequest | CreateTextThreadWithoutMessageRequest, Field(union_mode='smart')] | dict[str, Any], Field(union_mode='left_to_right')]

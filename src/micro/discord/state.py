@@ -275,8 +275,7 @@ class DiscordState:
   ) -> AsyncIterator[dict[str, JsonValue]]:
     """The items of a long list from one shard. The next page is asked for before this
     one is decoded and read (the shard says where it starts in a header), so the shard
-    builds it while the reader works; only that one page is ever on its way. A shard of an
-    older version is asked for the whole list."""
+    builds it while the reader works; only that one page is ever on its way."""
 
     def ask(after: str | None) -> asyncio.Future[Reply | None]:
       body = to_json(
@@ -285,7 +284,6 @@ class DiscordState:
       return asyncio.ensure_future(self._request(shard, body))
 
     pending: asyncio.Future[Reply | None] | None = ask(None)
-    first = True
     try:
       while pending is not None:
         reply = await pending
@@ -302,15 +300,7 @@ class DiscordState:
           await self.runtime.nats.flush()
         page = None if reply is None else from_json(reply.data)
         if not isinstance(page, dict):
-          if first:  # an older shard: the whole list, or nothing
-            whole = await self._ask(shard, operation, **arguments)
-            for item in whole if isinstance(whole, list) else []:
-              if isinstance(item, dict):
-                yield item
-          return
-        first = False
-        if pending is None and isinstance(next_page := page.get("next"), str):
-          pending = ask(next_page)  # a shard that sends no header: from the page itself
+          return  # nobody serves the shard
         items = page.get("items")
         for item in items if isinstance(items, list) else []:
           if isinstance(item, dict):

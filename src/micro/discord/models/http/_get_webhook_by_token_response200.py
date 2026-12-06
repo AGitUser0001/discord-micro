@@ -15,11 +15,11 @@ class GetWebhookByTokenResponse200(
     RootModel[
         ApplicationIncomingWebhookResponse
         | ChannelFollowerWebhookResponse
-        | GuildIncomingWebhookResponse
+        | GuildIncomingWebhookResponse | dict[str, Any]
     ]
 ):
     root: (
-        ApplicationIncomingWebhookResponse
+        Annotated[Annotated[ApplicationIncomingWebhookResponse
         | ChannelFollowerWebhookResponse
-        | GuildIncomingWebhookResponse
+        | GuildIncomingWebhookResponse, Field(union_mode='smart')] | dict[str, Any], Field(union_mode='left_to_right')]
     )

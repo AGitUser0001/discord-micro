@@ -11,6 +11,6 @@ from ._create_guild_invite_request import CreateGuildInviteRequest
 
 
 class CreateChannelInviteRequest(
-    RootModel[CreateGroupDMInviteRequest | CreateGuildInviteRequest]
+    RootModel[CreateGroupDMInviteRequest | CreateGuildInviteRequest | dict[str, Any]]
 ):
-    root: CreateGroupDMInviteRequest | CreateGuildInviteRequest
+    root: Annotated[Annotated[CreateGroupDMInviteRequest | CreateGuildInviteRequest, Field(union_mode='smart')] | dict[str, Any], Field(union_mode='left_to_right')]

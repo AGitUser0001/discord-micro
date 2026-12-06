@@ -17,12 +17,12 @@ class UpdateChannelResponse200(
         GuildChannelResponse
         | PrivateChannelResponse
         | PrivateGroupChannelResponse
-        | ThreadResponse
+        | ThreadResponse | dict[str, Any]
     ]
 ):
     root: (
-        GuildChannelResponse
+        Annotated[Annotated[GuildChannelResponse
         | PrivateChannelResponse
         | PrivateGroupChannelResponse
-        | ThreadResponse
+        | ThreadResponse, Field(union_mode='smart')] | dict[str, Any], Field(union_mode='left_to_right')]
     )

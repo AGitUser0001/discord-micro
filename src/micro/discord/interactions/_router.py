@@ -3,14 +3,15 @@
 import json
 from collections.abc import Awaitable, Callable, Mapping
 from contextvars import ContextVar
-from typing import TYPE_CHECKING, Any, overload
+from typing import TYPE_CHECKING, Any, cast, overload
 
 from nats.js.errors import NotFoundError
 
 from micro import log, subjects
 from micro.discord.enums import InteractionType
 from micro.discord.routes import interaction_route
-from micro.service import DispatchSchema, Service
+from micro.schemas import events
+from micro.service import Service
 
 from ._context import respond_initially
 from ._flow import Flow, Middleware, Middlewares, flow_key
@@ -28,13 +29,10 @@ from ._templates import (
 
 if TYPE_CHECKING:
   from micro.discord import DiscordHTTPClient
+  from micro.discord.models.gateway import APIInteraction
 
   from ._application import Context
 
-RAW_INTERACTION = DispatchSchema[dict[str, Any]](
-  id="INTERACTION_CREATE", payload=dict[str, Any]
-)
-"""INTERACTION_CREATE as a plain mapping (no generated models loaded)."""
 
 UNAVAILABLE = "This isn't available right now. Please try again in a moment."
 
@@ -75,8 +73,8 @@ class InteractionRouter(Service):
     self._http: DiscordHTTPClient | None = None
     self._tables: dict[str, RouteTable] | None = None
     self._unwatch: Callable[[], None] | None = None
-    self.listen(RAW_INTERACTION)(self._on_interaction)
-    Service.use(self, RAW_INTERACTION.id, self._remember_hops)
+    self.listen(events.INTERACTION_CREATE)(self._on_interaction)
+    Service.use(self, events.INTERACTION_CREATE.id, self._remember_hops)
 
   @overload
   def use(self, scope: Middleware, /) -> Middleware: ...
@@ -202,11 +200,17 @@ class InteractionRouter(Service):
       }
     await respond_initially(DiscordHTTPClient(self.runtime), payload, body)
 
-  async def _on_interaction(self, ctx: Context, payload: dict[str, Any]) -> None:
+  async def _on_interaction(self, ctx: Context, interaction: APIInteraction) -> None:
     from micro.discord import DiscordHTTPClient
 
     if self._http is None:
       self._http = DiscordHTTPClient(self.runtime)
+    # Routing and the handlers read the interaction as Discord sent it: what was set,
+    # with Discord's names (and anything Micro added on the way, such as a reply subject).
+    payload = cast(
+      dict[str, Any],
+      interaction.model_dump(mode="json", by_alias=True, exclude_unset=True),
+    )
     flow = Flow(payload, http=self._http, key=flow_key(payload), service=self)
     infrastructure: list[Exception] = []
 

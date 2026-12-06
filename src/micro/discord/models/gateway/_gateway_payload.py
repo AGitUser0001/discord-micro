@@ -8,5 +8,5 @@ from ._gateway_send_payload import GatewaySendPayload
 from ._gateway_receive_payload import GatewayReceivePayload
 
 
-class GatewayPayload(RootModel[GatewayReceivePayload | GatewaySendPayload]):
-    root: GatewayReceivePayload | GatewaySendPayload
+class GatewayPayload(RootModel[GatewayReceivePayload | GatewaySendPayload | dict[str, Any]]):
+    root: Annotated[Annotated[GatewayReceivePayload | GatewaySendPayload, Field(union_mode='smart')] | dict[str, Any], Field(union_mode='left_to_right')]

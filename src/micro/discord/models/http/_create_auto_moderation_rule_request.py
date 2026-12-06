@@ -19,13 +19,13 @@ class CreateAutoModerationRuleRequest(
         | KeywordUpsertRequest
         | MLSpamUpsertRequest
         | MentionSpamUpsertRequest
-        | UserProfileUpsertRequest
+        | UserProfileUpsertRequest | dict[str, Any]
     ]
 ):
     root: (
-        DefaultKeywordListUpsertRequest
+        Annotated[Annotated[DefaultKeywordListUpsertRequest
         | KeywordUpsertRequest
         | MLSpamUpsertRequest
         | MentionSpamUpsertRequest
-        | UserProfileUpsertRequest
+        | UserProfileUpsertRequest, Field(union_mode='smart')] | dict[str, Any], Field(union_mode='left_to_right')]
     )

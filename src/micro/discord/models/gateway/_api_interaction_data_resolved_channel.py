@@ -11,10 +11,10 @@ from ._api_interaction_data_resolved_channel_base_thread_channel_type_pick_api_t
 class APIInteractionDataResolvedChannel(
     RootModel[
         APIInteractionDataResolvedChannelBaseGuildTextDMGuildVoiceGroupDMGuildCategoryGuildAnnouncementGuildStageVoiceGuildDirectoryGuildForumGuildMedia
-        | APIInteractionDataResolvedChannelBaseThreadChannelTypePickAPIThreadChannelThreadChannelTypeparentIdthreadMetadata
+        | APIInteractionDataResolvedChannelBaseThreadChannelTypePickAPIThreadChannelThreadChannelTypeparentIdthreadMetadata | dict[str, Any]
     ]
 ):
     root: (
-        APIInteractionDataResolvedChannelBaseGuildTextDMGuildVoiceGroupDMGuildCategoryGuildAnnouncementGuildStageVoiceGuildDirectoryGuildForumGuildMedia
-        | APIInteractionDataResolvedChannelBaseThreadChannelTypePickAPIThreadChannelThreadChannelTypeparentIdthreadMetadata
+        Annotated[Annotated[APIInteractionDataResolvedChannelBaseGuildTextDMGuildVoiceGroupDMGuildCategoryGuildAnnouncementGuildStageVoiceGuildDirectoryGuildForumGuildMedia
+        | APIInteractionDataResolvedChannelBaseThreadChannelTypePickAPIThreadChannelThreadChannelTypeparentIdthreadMetadata, Field(union_mode='smart')] | dict[str, Any], Field(union_mode='left_to_right')]
     )

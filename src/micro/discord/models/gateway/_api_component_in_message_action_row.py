@@ -23,16 +23,16 @@ class APIComponentInMessageActionRow(
         | APIStringSelectComponent
         | APIMentionableSelectComponent
         | APIRoleSelectComponent
-        | APIUserSelectComponent
+        | APIUserSelectComponent | dict[str, Any]
     ]
 ):
     root: (
-        APIButtonComponentWithCustomId
+        Annotated[Annotated[APIButtonComponentWithCustomId
         | APIButtonComponentWithSKUId
         | APIButtonComponentWithURL
         | APIChannelSelectComponent
         | APIStringSelectComponent
         | APIMentionableSelectComponent
         | APIRoleSelectComponent
-        | APIUserSelectComponent
+        | APIUserSelectComponent, Field(union_mode='smart')] | dict[str, Any], Field(union_mode='left_to_right')]
     )

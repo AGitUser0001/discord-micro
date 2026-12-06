@@ -17,12 +17,12 @@ class UpdateChannelRequest(
         UpdateDMRequestPartial
         | UpdateGroupDMRequestPartial
         | UpdateGuildChannelRequestPartial
-        | UpdateThreadRequestPartial
+        | UpdateThreadRequestPartial | dict[str, Any]
     ]
 ):
     root: (
-        UpdateDMRequestPartial
+        Annotated[Annotated[UpdateDMRequestPartial
         | UpdateGroupDMRequestPartial
         | UpdateGuildChannelRequestPartial
-        | UpdateThreadRequestPartial
+        | UpdateThreadRequestPartial, Field(union_mode='smart')] | dict[str, Any], Field(union_mode='left_to_right')]
     )

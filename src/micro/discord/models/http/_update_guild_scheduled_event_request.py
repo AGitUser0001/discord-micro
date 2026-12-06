@@ -15,11 +15,11 @@ class UpdateGuildScheduledEventRequest(
     RootModel[
         ExternalScheduledEventPatchRequestPartial
         | StageScheduledEventPatchRequestPartial
-        | VoiceScheduledEventPatchRequestPartial
+        | VoiceScheduledEventPatchRequestPartial | dict[str, Any]
     ]
 ):
     root: (
-        ExternalScheduledEventPatchRequestPartial
+        Annotated[Annotated[ExternalScheduledEventPatchRequestPartial
         | StageScheduledEventPatchRequestPartial
-        | VoiceScheduledEventPatchRequestPartial
+        | VoiceScheduledEventPatchRequestPartial, Field(union_mode='smart')] | dict[str, Any], Field(union_mode='left_to_right')]
     )

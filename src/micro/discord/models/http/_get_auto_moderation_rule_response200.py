@@ -19,13 +19,13 @@ class GetAutoModerationRuleResponse200(
         | KeywordRuleResponse
         | MLSpamRuleResponse
         | MentionSpamRuleResponse
-        | UserProfileRuleResponse
+        | UserProfileRuleResponse | dict[str, Any]
     ]
 ):
     root: (
-        DefaultKeywordRuleResponse
+        Annotated[Annotated[DefaultKeywordRuleResponse
         | KeywordRuleResponse
         | MLSpamRuleResponse
         | MentionSpamRuleResponse
-        | UserProfileRuleResponse
+        | UserProfileRuleResponse, Field(union_mode='smart')] | dict[str, Any], Field(union_mode='left_to_right')]
     )

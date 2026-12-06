@@ -23,16 +23,16 @@ class APIInteraction(
         | APIMessageComponentInteraction
         | APIModalSubmitInteraction
         | APIPrimaryEntryPointCommandInteraction
-        | APIUserApplicationCommandInteraction
+        | APIUserApplicationCommandInteraction | dict[str, Any]
     ]
 ):
     root: (
-        APIPingInteraction
+        Annotated[Annotated[APIPingInteraction
         | APIApplicationCommandAutocompleteInteraction
         | APIChatInputApplicationCommandInteraction
         | APIMessageApplicationCommandInteraction
         | APIMessageComponentInteraction
         | APIModalSubmitInteraction
         | APIPrimaryEntryPointCommandInteraction
-        | APIUserApplicationCommandInteraction
+        | APIUserApplicationCommandInteraction, Field(union_mode='smart')] | dict[str, Any], Field(union_mode='left_to_right')]
     )

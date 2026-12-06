@@ -12,6 +12,6 @@ from ._guild_invite_response import GuildInviteResponse
 
 
 class CreateChannelInviteResponse200(
-    RootModel[FriendInviteResponse | GroupDMInviteResponse | GuildInviteResponse]
+    RootModel[FriendInviteResponse | GroupDMInviteResponse | GuildInviteResponse | dict[str, Any]]
 ):
-    root: FriendInviteResponse | GroupDMInviteResponse | GuildInviteResponse
+    root: Annotated[Annotated[FriendInviteResponse | GroupDMInviteResponse | GuildInviteResponse, Field(union_mode='smart')] | dict[str, Any], Field(union_mode='left_to_right')]

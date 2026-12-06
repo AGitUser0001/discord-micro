@@ -37,7 +37,7 @@ from ._custom_id import CUSTOM_ID_LIMIT, CustomId
 from ._endpoint import InteractionEndpoint
 from ._flow import Flow, Middleware, MiddlewareError, defers
 from ._pattern import PatternRoute, Route
-from ._router import RAW_INTERACTION, InteractionRouter
+from ._router import InteractionRouter
 from ._runtime_commands import RuntimeCommands, option
 from ._sync import SYNC_LOCK, CommandSync, SyncFailed, sync_commands
 from ._templates import (
@@ -56,7 +56,6 @@ from ._templates import (
 __all__ = (
   "CUSTOM_ID_LIMIT",
   "INTERACTIONS_KEY",
-  "RAW_INTERACTION",
   "RESPONSE_DEADLINE",
   "SYNC_LOCK",
   "TOKEN_LIFETIME",

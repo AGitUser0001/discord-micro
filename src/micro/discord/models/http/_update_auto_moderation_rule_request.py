@@ -19,13 +19,13 @@ class UpdateAutoModerationRuleRequest(
         | KeywordUpsertRequestPartial
         | MLSpamUpsertRequestPartial
         | MentionSpamUpsertRequestPartial
-        | UserProfileUpsertRequestPartial
+        | UserProfileUpsertRequestPartial | dict[str, Any]
     ]
 ):
     root: (
-        DefaultKeywordListUpsertRequestPartial
+        Annotated[Annotated[DefaultKeywordListUpsertRequestPartial
         | KeywordUpsertRequestPartial
         | MLSpamUpsertRequestPartial
         | MentionSpamUpsertRequestPartial
-        | UserProfileUpsertRequestPartial
+        | UserProfileUpsertRequestPartial, Field(union_mode='smart')] | dict[str, Any], Field(union_mode='left_to_right')]
     )

@@ -200,7 +200,72 @@ def lenient(text: str) -> str:
     if text[end : end + len(" | dict[str, Any]")] == " | dict[str, Any]":
       continue  # already lenient
     text = text[:start] + replacement + text[end:]
-  return _widen_root_models(text)
+  return _widen_root_models(_lenient_root_unions(text))
+
+
+def _union_members(node: ast.expr) -> list[ast.expr]:
+  if isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr):
+    return [*_union_members(node.left), *_union_members(node.right)]
+  return [node]
+
+
+def _is_model_name(node: ast.expr) -> bool:
+  """A generated model class (they are named in CamelCase), not `float`, `None` or a
+  `Literal[...]`."""
+  return isinstance(node, ast.Name) and node.id[:1].isupper() and node.id != "None"
+
+
+def _lenient_root_unions(text: str) -> str:
+  """A root model that is a plain union of models (an interaction is one of eight kinds,
+  told apart by their fields) keeps an input none of them accept as a plain dict: the
+  union still picks the model that fits best ("smart"), and only then the dict is tried."""
+  tree = ast.parse(text)
+  offsets = [0]
+  for line in text.splitlines(keepends=True):
+    offsets.append(offsets[-1] + len(line))
+  edits: list[tuple[int, int, str]] = []
+  for node in ast.walk(tree):
+    if not (
+      isinstance(node, ast.ClassDef)
+      and any(
+        isinstance(base, ast.Subscript)
+        and isinstance(base.value, ast.Name)
+        and base.value.id == "RootModel"
+        for base in node.bases
+      )
+    ):
+      continue
+    for item in node.body:
+      if not (
+        isinstance(item, ast.AnnAssign)
+        and isinstance(item.target, ast.Name)
+        and item.target.id == "root"
+        and isinstance(item.annotation, ast.BinOp)
+        and isinstance(item.annotation.op, ast.BitOr)
+      ):
+        continue
+      union = ast.get_source_segment(text, item.annotation) or ""
+      if "discriminator" in union or "dict[str, Any]" in union:
+        continue  # tagged (handled above) or already lenient
+      if not all(_is_model_name(member) for member in _union_members(item.annotation)):
+        continue  # a union of plain values (`float | int`) stays as it is
+      start = offsets[item.annotation.lineno - 1] + item.annotation.col_offset
+      end = offsets[(item.annotation.end_lineno or item.annotation.lineno) - 1] + (
+        item.annotation.end_col_offset or 0
+      )
+      edits.append(
+        (
+          start,
+          end,
+          (
+            f"Annotated[Annotated[{union.strip('()').strip()}, Field(union_mode='smart')]"
+            " | dict[str, Any], Field(union_mode='left_to_right')]"
+          ),
+        )
+      )
+  for start, end, replacement in sorted(edits, reverse=True):
+    text = text[:start] + replacement + text[end:]
+  return text
 
 
 def _widen_root_models(text: str) -> str:

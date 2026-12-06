@@ -50,4 +50,3 @@ Reference
 
 .. api::
    micro.discord.interactions.InteractionRouter
-   micro.discord.interactions.RAW_INTERACTION

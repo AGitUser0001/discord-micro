@@ -11,10 +11,10 @@ from ._gateway_request_guild_members_data_with_user_ids import GatewayRequestGui
 class GatewayRequestGuildMembersData(
     RootModel[
         GatewayRequestGuildMembersDataWithQuery
-        | GatewayRequestGuildMembersDataWithUserIds
+        | GatewayRequestGuildMembersDataWithUserIds | dict[str, Any]
     ]
 ):
     root: (
-        GatewayRequestGuildMembersDataWithQuery
-        | GatewayRequestGuildMembersDataWithUserIds
+        Annotated[Annotated[GatewayRequestGuildMembersDataWithQuery
+        | GatewayRequestGuildMembersDataWithUserIds, Field(union_mode='smart')] | dict[str, Any], Field(union_mode='left_to_right')]
     )

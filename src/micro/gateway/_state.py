@@ -239,24 +239,16 @@ class ShardState:
         return None if found is None else {"stamp": found[0], "payload": found[1]}
       case "me":
         return self._me
-      case "members":
-        return self._members(guild_id)
-      case (
-        "threads" | "stickers" | "stage_instances" | "scheduled_events" | "voice_states"
-      ):
+      case "stickers" | "stage_instances" | "scheduled_events":
         kind = {
-          "threads": "thread",
           "stickers": "sticker",
           "stage_instances": "stage_instance",
           "scheduled_events": "scheduled_event",
-          "voice_states": "voice_state",
         }[operation]
         return self._all(guild_id, kind)
       case "voice_state" | "presence":
         user = str(arguments.get("user_id"))
         return self._one(guild_id, operation, f"{guild_id}:{user}")
-      case "guilds":
-        return self._all_guilds()
       case "emojis":
         return self._all(guild_id, "emoji")
       case "guilds_of":
@@ -332,35 +324,12 @@ class ShardState:
     user = self._users.get(user_id)
     return None if user is None else {**payload, "user": user[1]}
 
-  def _members(self, guild_id: str) -> JsonValue:
-    """Every member the guild holds, each with its user."""
-    guild = self._served(guild_id)
-    if guild is None:
-      return None
-    found: list[JsonValue] = []
-    for object_id, payload in guild.objects.get("member", {}).items():
-      user = self._users.get(object_id.rpartition(":")[2])
-      if user is not None:  # a member needs its user
-        found.append({**payload, "user": user[1]})
-    return found
-
   def _where(self, kind: str, object_id: str) -> JsonValue:
     """An object with a globally unique id (a channel, a role): its guild and payload."""
     for guild_id, guild in self._guilds.items():
       if guild.available and (payload := guild.objects.get(kind, {}).get(object_id)):
         return {"guild_id": guild_id, "payload": payload}
     return None
-
-  def _all_guilds(self) -> JsonValue:
-    """Every guild this connection holds, themselves (without their lists)."""
-    return cast(
-      JsonValue,
-      [
-        guild.objects["guild"][guild_id]
-        for guild_id, guild in self._guilds.items()
-        if guild.available and guild_id in guild.objects.get("guild", {})
-      ],
-    )
 
   def _guilds_of(self, user_id: str) -> JsonValue:
     """The guilds this shard knows the user to be in, each with the user as its member
