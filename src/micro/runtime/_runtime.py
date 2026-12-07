@@ -262,18 +262,17 @@ class Runtime:
   async def serve(self, *components: Component) -> None:
     """Host components until SIGINT/SIGTERM, then drain and close.
 
-    A repeated SIGTERM changes nothing, since a supervisor stopping a whole process group
-    sends one to every process and the parent forwards another. Only a SIGINT during the
-    drain (a second Ctrl-C, or `micro dev` hurrying its children) skips the rest of it.
+    Repeating either changes nothing, so a drain always finishes. SIGQUIT (Ctrl-\\) is
+    the way out of one: the process exits at once, without draining or closing.
     """
     loop = asyncio.get_running_loop()
     stop = asyncio.Event()
-    hurry = asyncio.Event()
-
-    def interrupt() -> None:
-      (hurry if stop.is_set() else stop).set()
-
-    handlers = {signal.SIGINT: interrupt, signal.SIGTERM: stop.set}
+    handlers: dict[signal.Signals, Callable[[], object]] = {
+      signal.SIGINT: stop.set,
+      signal.SIGTERM: stop.set,
+    }
+    if hasattr(signal, "SIGQUIT"):
+      handlers[signal.SIGQUIT] = lambda: os._exit(128 + signal.SIGQUIT)
     for sig, handler in handlers.items():
       with suppress(NotImplementedError, RuntimeError):
         loop.add_signal_handler(sig, handler)
@@ -295,12 +294,7 @@ class Runtime:
         ", ".join(component.name for component in self._components),
       )
       await stop.wait()
-      draining = asyncio.create_task(self.drain())
-      interrupted = asyncio.create_task(hurry.wait())
-      await asyncio.wait((draining, interrupted), return_when=asyncio.FIRST_COMPLETED)
-      for task in (draining, interrupted):
-        task.cancel()
-      await asyncio.gather(draining, interrupted, return_exceptions=True)
+      await self.drain()
     finally:
       for sig in handlers:
         with suppress(NotImplementedError, RuntimeError):

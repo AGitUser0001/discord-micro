@@ -50,7 +50,8 @@ Using a runtime
 * ``async with`` starts and closes; ``await runtime.drain()`` drains components in reverse
   start order, each finishing its in-flight work; ``close()`` ends the connection.
 * ``serve(*components)`` hosts them until ``SIGINT`` / ``SIGTERM``, then drains and closes.
-  **A SIGINT during the drain (a second Ctrl-C) skips the rest of it; a repeated SIGTERM changes nothing.**
+  Repeated signals change nothing, so a drain always finishes; **SIGQUIT (Ctrl-\\) exits at
+  once, without draining or closing.**
 * ``runtime.nats`` and ``runtime.jetstream`` are the underlying clients, for advanced use.
 * ``await runtime.table(bucket, ValueType)`` opens a typed table (:doc:`coordination`);
   ``await runtime.locks()`` the shared locks.

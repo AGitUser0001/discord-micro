@@ -6,6 +6,7 @@ import signal
 import socket
 import sys
 import time
+from collections.abc import Callable
 from contextlib import suppress
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -71,6 +72,7 @@ class Node:
     self.children: dict[str, list[Child]] = {name: [] for name in config.processes}
     self._runtime: Runtime | None = None
     self._stopping = False
+    self._quitting = False
     self._delays: dict[str, float] = {}
     self._monitors: set[asyncio.Task[None]] = set()
 
@@ -78,18 +80,26 @@ class Node:
     loop = asyncio.get_running_loop()
     stop = asyncio.Event()
 
-    def interrupt() -> None:
-      if stop.is_set():
-        self._hurry()
+    def quit() -> None:
+      """SIGQUIT (Ctrl-\\): every child exits at once, then NATS stops as usual."""
+      if self._quitting:
+        os._exit(128 + signal.SIGQUIT)
+      self._quitting = True
+      self._signal_children(signal.SIGQUIT)
       stop.set()
 
     # The children and nats-server run in their own sessions (see `_spawn`), so a
     # terminal's Ctrl-C or hangup reaches only this process, which then stops
-    # everything in order: children drain, then NATS goes last. Only a second Ctrl-C
-    # hurries; SIGTERM and SIGHUP just stop, however often they arrive.
-    handlers = {signal.SIGINT: interrupt, signal.SIGTERM: stop.set}
+    # everything in order: children drain, then NATS goes last. Repeated signals change
+    # nothing; SIGQUIT skips the drains.
+    handlers: dict[signal.Signals, Callable[[], object]] = {
+      signal.SIGINT: stop.set,
+      signal.SIGTERM: stop.set,
+    }
     if hasattr(signal, "SIGHUP"):
       handlers[signal.SIGHUP] = stop.set
+    if hasattr(signal, "SIGQUIT"):
+      handlers[signal.SIGQUIT] = quit
     for sig, handler in handlers.items():
       with suppress(NotImplementedError, RuntimeError):
         loop.add_signal_handler(sig, handler)
@@ -145,12 +155,11 @@ class Node:
       "`micro server start` on the machine it names."
     )
 
-  def _hurry(self) -> None:
-    """A second Ctrl-C: SIGINT makes a draining child skip the rest of its drain."""
+  def _signal_children(self, sig: int) -> None:
     for group in self.children.values():
       for child in group:
         with suppress(ProcessLookupError):
-          child.process.send_signal(signal.SIGINT)
+          child.process.send_signal(sig)
 
   async def shutdown(self) -> None:
     self._stopping = True
