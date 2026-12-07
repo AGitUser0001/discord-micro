@@ -85,13 +85,14 @@ class Node:
 
     # The children and nats-server run in their own sessions (see `_spawn`), so a
     # terminal's Ctrl-C or hangup reaches only this process, which then stops
-    # everything in order: children drain, then NATS goes last.
-    signals = [signal.SIGINT, signal.SIGTERM]
+    # everything in order: children drain, then NATS goes last. Only a second Ctrl-C
+    # hurries; SIGTERM and SIGHUP just stop, however often they arrive.
+    handlers = {signal.SIGINT: interrupt, signal.SIGTERM: stop.set}
     if hasattr(signal, "SIGHUP"):
-      signals.append(signal.SIGHUP)
-    for sig in signals:
+      handlers[signal.SIGHUP] = stop.set
+    for sig, handler in handlers.items():
       with suppress(NotImplementedError, RuntimeError):
-        loop.add_signal_handler(sig, interrupt)
+        loop.add_signal_handler(sig, handler)
     try:
       local = self.config.local_nats()
       if local is not None and not await reachable(*local):
@@ -145,11 +146,11 @@ class Node:
     )
 
   def _hurry(self) -> None:
-    """A second Ctrl-C: a child's second signal makes it skip the rest of its drain."""
+    """A second Ctrl-C: SIGINT makes a draining child skip the rest of its drain."""
     for group in self.children.values():
       for child in group:
         with suppress(ProcessLookupError):
-          child.process.send_signal(signal.SIGTERM)
+          child.process.send_signal(signal.SIGINT)
 
   async def shutdown(self) -> None:
     self._stopping = True

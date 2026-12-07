@@ -102,7 +102,8 @@ A command that needs the server and finds none says so at once.
 
 Stopping: Ctrl-C (or SIGTERM, or closing the terminal) on ``micro dev`` stops the
 processes in order: each drains its in-flight work. Press Ctrl-C again to skip the
-rest of the draining. ``micro dev`` also stops the server, last, if it started it; a
+rest of the draining (only Ctrl-C does that: a repeated SIGTERM, such as a supervisor
+signaling the whole process group, never cuts a drain short). ``micro dev`` also stops the server, last, if it started it; a
 server you started yourself keeps running. Processes and the server run in their own
 sessions, so the terminal's Ctrl-C reaches only ``micro dev``.
 
