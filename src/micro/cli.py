@@ -418,9 +418,13 @@ def _parser() -> argparse.ArgumentParser:
   )
   slash_sync.set_defaults(handler=_commands, action="sync")
   forget = slash_actions.add_parser(
-    "forget", help="drop a retired service's commands, then sync", parents=[config]
+    "forget",
+    help="retire a command nothing declares any more, then sync",
+    description="Unregisters a declared command (TYPE:NAME, as `micro commands list` "
+    'shows it; quote names with spaces, e.g. "3:Bot info"), then runs a sync.',
+    parents=[config],
   )
-  forget.add_argument("service")
+  forget.add_argument("key", metavar="TYPE:NAME")
   forget.set_defaults(handler=_commands, action="forget")
 
   configure = command(
@@ -1116,8 +1120,8 @@ async def _commands(args: argparse.Namespace) -> int:
         else "No commands declared."
       )
       return 0
-    if args.action == "forget" and not await declarations.forget(args.command):
-      print(f"No applied command {args.command!r}.")
+    if args.action == "forget" and not await declarations.forget(args.key):
+      print(f"No applied command {args.key!r}; see `micro commands list`.")
       return 1
     http = DiscordHTTPClient(runtime)
     application = await http.call("get_my_application")
@@ -1128,7 +1132,7 @@ async def _commands(args: argparse.Namespace) -> int:
           runtime,
           http,
           str(application["id"]),
-          verify={"global", *(str(guild) for guild in args.guild)},
+          verify={"global", *(str(guild) for guild in getattr(args, "guild", ()))},
         )
       except SyncFailed as failure:
         for scope, error in sorted(failure.failures.items()):

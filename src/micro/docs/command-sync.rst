@@ -54,7 +54,8 @@ Tools
    micro commands list                 # converged state of every command
    micro commands sync                 # one pass now, verifying global commands
    micro commands sync --guild 1234    # ...and this guild's
-   micro commands forget 1:ticket      # retire a command (type:name)
+   micro commands forget 1:ticket      # retire a command (TYPE:NAME, as list shows it)
+   micro commands forget "3:Bot info"  # quote names with spaces
 
 :func:`sync_commands` is the function behind a pass, if you need one inside your own code
 (hold the :data:`SYNC_LOCK` lock around it). ``CommandSync.synced`` is an event set after
