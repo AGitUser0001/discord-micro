@@ -347,12 +347,12 @@ def _parser() -> argparse.ArgumentParser:
   dev_scale.set_defaults(handler=_dev, action="scale")
   dev_roll = dev_actions.add_parser(
     "roll",
-    help="replace every replica of process groups, one at a time",
+    help="replace every replica of process groups",
     description="Replaces every replica of each named process group (or of every group "
     "with --all): a new one starts, and the old one drains once it is ready. A group is "
-    "rolled on every node that runs it (--node: only that one). Groups and nodes go one "
-    "after another, in the order given (--all: the order of micro.toml), and the first "
-    "that fails stops the rest.",
+    "rolled on every node that runs it (--node: only that one). All groups on all nodes "
+    "roll at the same time; within a group, replicas go one at a time so it never loses "
+    "capacity. A failure is reported per group and does not stop the others.",
     parents=[config],
   )
   dev_roll.add_argument("process", nargs="*", help="the groups to roll")
@@ -853,29 +853,32 @@ async def _operate(args: argparse.Namespace) -> int:
   async with _connect(servers) as runtime:
     nodes = _nodes_of(runtime, name)
     if args.action == "scale":
-      steps = [(_target(args.process, args.node, nodes), args.process)]
-    else:
-      steps = _roll_steps(args, nodes)
-    for number, (node, group) in enumerate(steps):
-      request: dict[str, Any] = {"process": group}
-      if args.action == "scale":
-        request["replicas"] = args.replicas
-      if len(steps) > 1:
-        print(f"Rolling {group} on {node} ({number + 1}/{len(steps)})", file=sys.stderr)
+      node = _target(args.process, args.node, nodes)
       reply = await runtime.nats.request(
-        subjects.node(name, node, args.action),
-        json.dumps(request).encode(),
-        # Rolling waits for each replacement to become ready, however long that is.
-        timeout=math.inf if args.action == "roll" else 30,
+        subjects.node(name, node, "scale"),
+        json.dumps({"process": args.process, "replicas": args.replicas}).encode(),
+        timeout=30,
       )
       body = json.loads(reply.data)
       print(json.dumps(body, indent=2))
-      if not body.get("ok"):
-        left = [f"{rest} on {where}" for where, rest in steps[number + 1 :]]
-        if left:
-          print(f"Not rolled: {', '.join(left)}.", file=sys.stderr)
-        return 1
-    return 0
+      return 0 if body.get("ok") else 1
+    by_node: dict[str, list[str]] = {}
+    for node, group in _roll_steps(args, nodes):
+      by_node.setdefault(node, []).append(group)
+
+    async def roll(node: str, groups: list[str]) -> dict[str, Any]:
+      print(f"Rolling {', '.join(groups)} on {node}", file=sys.stderr)
+      reply = await runtime.nats.request(
+        subjects.node(name, node, "roll"),
+        json.dumps({"processes": groups}).encode(),
+        # Rolling waits for each replacement to become ready, however long that is.
+        timeout=math.inf,
+      )
+      return json.loads(reply.data)
+
+    replies = await asyncio.gather(*(roll(n, g) for n, g in by_node.items()))
+    print(json.dumps(dict(zip(by_node, replies)), indent=2))
+    return 0 if all(body.get("ok") for body in replies) else 1
 
 
 def _roll_steps(

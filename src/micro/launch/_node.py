@@ -284,10 +284,28 @@ class Node:
       await self._reply(message, {"ok": False, "error": f"{type(exc).__name__}: {exc}"})
 
   async def _on_roll(self, message: Msg) -> None:
+    """Roll every named group at once; each group still replaces one replica at a time."""
     try:
       request = json.loads(message.data)
-      await self.roll(str(request["process"]))
-      await self._reply(message, {"ok": True, "processes": self.processes()})
+      groups = [str(group) for group in dict.fromkeys(request["processes"])]
+      unknown = [group for group in groups if group not in self.desired]
+      if unknown:
+        raise KeyError(", ".join(unknown))
+      results = await asyncio.gather(
+        *(self.roll(group) for group in groups), return_exceptions=True
+      )
+      errors = {
+        group: f"{type(result).__name__}: {result}"
+        for group, result in zip(groups, results)
+        if isinstance(result, BaseException)
+      }
+      body: dict[str, Any] = {"ok": not errors, "processes": self.processes()}
+      if errors:
+        body["errors"] = errors
+        body["error"] = "; ".join(
+          f"{group}: {error}" for group, error in errors.items()
+        )
+      await self._reply(message, body)
     except Exception as exc:
       await self._reply(message, {"ok": False, "error": f"{type(exc).__name__}: {exc}"})
 

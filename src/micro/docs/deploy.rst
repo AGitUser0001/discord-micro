@@ -42,7 +42,7 @@ projects need.
    micro dev                      # everything described in micro.toml
    micro dev scale app 4          # change a running group's replicas
    micro dev roll app             # new replica, wait until ready, drain the old; repeat (on every node running it)
-   micro dev roll app worker      # several groups, one after another
+   micro dev roll app worker      # several groups at once (replicas within a group still go one by one)
    micro dev roll --all           # every group on every node
    micro dev roll app --node b    # only on node b (--node works with --all too)
    micro nodes list               # the machines running it, their processes, live components (--json for scripts)
