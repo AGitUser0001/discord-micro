@@ -74,11 +74,30 @@ Scopes fail independently; the others still sync.
 * **Anything else** (Discord 5xx, still rate limited, NATS, the network): a warning, then
   retries with backoff until it works.
 
+Every pass also emits an event per scope: ``COMMANDS_SYNCED`` (with the ids Discord gave)
+when a scope is registered, ``COMMANDS_REFUSED`` (Discord's status, code and message, the
+commands its field errors blame, and the readable detail) when one is refused. Listen for
+them to tell whoever added a runtime command what happened, or to remove a refused one:
+
+.. code-block:: python
+
+   from micro.discord.interactions import COMMANDS_REFUSED, CommandsRefused
+
+   @service.listen(COMMANDS_REFUSED)
+   async def refused(ctx: Context, event: CommandsRefused) -> None:
+     for blamed in event.blamed:                  # "1:greet"
+       kind, _, name = blamed.partition(":")
+       await runtime_commands.remove(name, guild_id=None if event.scope == "global" else event.scope)
+
 Reference
 ---------
 
 .. api::
    micro.discord.interactions.CommandSync
    micro.discord.interactions.SyncFailed
+   micro.discord.interactions.COMMANDS_SYNCED
+   micro.discord.interactions.CommandsSynced
+   micro.discord.interactions.COMMANDS_REFUSED
+   micro.discord.interactions.CommandsRefused
    micro.discord.interactions.sync_commands
    micro.discord.interactions.SYNC_LOCK

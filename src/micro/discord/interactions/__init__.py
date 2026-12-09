@@ -39,7 +39,16 @@ from ._flow import Flow, Middleware, MiddlewareError, defers
 from ._pattern import PatternRoute, Route
 from ._router import InteractionRouter
 from ._runtime_commands import RuntimeCommands, option
-from ._sync import SYNC_LOCK, CommandSync, SyncFailed, sync_commands
+from ._sync import (
+  COMMANDS_REFUSED,
+  COMMANDS_SYNCED,
+  SYNC_LOCK,
+  CommandsRefused,
+  CommandsSynced,
+  CommandSync,
+  SyncFailed,
+  sync_commands,
+)
 from ._templates import (
   INTERACTIONS_KEY,
   RESPONSE_DEADLINE,
@@ -54,6 +63,8 @@ from ._templates import (
 )
 
 __all__ = (
+  "COMMANDS_REFUSED",
+  "COMMANDS_SYNCED",
   "CUSTOM_ID_LIMIT",
   "INTERACTIONS_KEY",
   "RESPONSE_DEADLINE",
@@ -66,6 +77,8 @@ __all__ = (
   "CommandOutdated",
   "CommandSync",
   "Commands",
+  "CommandsRefused",
+  "CommandsSynced",
   "Components",
   "Context",
   "CustomId",

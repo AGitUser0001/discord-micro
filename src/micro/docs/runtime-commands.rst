@@ -74,6 +74,10 @@ How it works
   clash **in the same scope** (a global runtime command named like a declared global one,
   or a guild one named like a command declared for that guild) is skipped, with a warning;
   the declared one wins.
+* ``add`` returns once the command is stored; ``CommandSync`` registers it right after.
+  Discord's verdict arrives as an event: ``COMMANDS_SYNCED`` or ``COMMANDS_REFUSED`` for
+  that scope (see :doc:`command-sync`). A refused scope is not sent again until it
+  changes, so remove or fix the blamed command.
 * This manages the *commands*. What a custom command *says* belongs in your own storage; the
   ``custom`` package (``micro pkg add builtin/custom``) is a complete example built on the
   :doc:`store`.

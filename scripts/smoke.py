@@ -2875,6 +2875,25 @@ async def sync_scenarios() -> None:
 
     grab = Grab(level=logging.ERROR)
     logging.getLogger().addHandler(grab)
+    from micro.discord.interactions import (
+      COMMANDS_REFUSED,
+      COMMANDS_SYNCED,
+      CommandsRefused,
+      CommandsSynced,
+    )
+
+    outcomes: list[Any] = []
+    watcher = Service("command-outcomes")
+
+    @watcher.listen(COMMANDS_REFUSED)
+    async def on_refused(ctx: Context, event: CommandsRefused) -> None:
+      outcomes.append(event)
+
+    @watcher.listen(COMMANDS_SYNCED)
+    async def on_synced(ctx: Context, event: CommandsSynced) -> None:
+      outcomes.append(event)
+
+    await s.runtime.add(watcher)
     try:
       await invalid_app.dynamic.add("bad", "Refused by Discord", guild_id=500)
       await f.until(lambda: bool(errors), 10)
@@ -2892,6 +2911,20 @@ async def sync_scenarios() -> None:
         "changing it sends it again",
         await f.until(lambda: "bad" in s.names("500"), 10),
         s.names("500"),
+      )
+      await f.until(lambda: any(isinstance(o, CommandsSynced) for o in outcomes), 10)
+      refusal = next((o for o in outcomes if isinstance(o, CommandsRefused)), None)
+      synced = next((o for o in outcomes if isinstance(o, CommandsSynced)), None)
+      check(
+        "a refusal and the later success arrive as events, naming the command",
+        refusal is not None
+        and refusal.scope == "500"
+        and refusal.blamed == ["1:bad"]
+        and refusal.code == 50035
+        and synced is not None
+        and synced.scope == "500"
+        and "1:bad" in synced.ids,
+        outcomes,
       )
     finally:
       logging.getLogger().removeHandler(grab)

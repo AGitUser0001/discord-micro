@@ -13,6 +13,7 @@ from micro import log, subjects
 from micro.coordination import Declarations
 from micro.errors import MicroError
 from micro.runtime import Component, default_backoff
+from micro.service import EventSchema
 
 from ._runtime_commands import PREFIX, _Stored, parse_key, runtime_definitions
 
@@ -91,6 +92,67 @@ def _field(path: list[str], commands: Sequence[JsonValue]) -> str:
       name = f"/{command.get('name')}" if kind == 1 else f"{kind}:{command.get('name')}"
       return " ".join([name, ".".join(path[1:])]).strip()
   return ".".join(path) or "request"
+
+
+class CommandsSynced(BaseModel):
+  """A scope's commands are now registered with Discord."""
+
+  scope: str
+  """`global` or a guild id."""
+  ids: dict[str, str]
+  """`{"<type>:<name>": command id}` as Discord returned them."""
+
+
+class CommandsRefused(BaseModel):
+  """Discord refused a scope's commands as invalid; they are not sent again unchanged."""
+
+  scope: str
+  """`global` or a guild id."""
+  status: int
+  code: int | None
+  message: str
+  """Discord's own summary, such as `Invalid Form Body`."""
+  blamed: list[str]
+  """`<type>:<name>` of the commands Discord's field errors point at (may be empty)."""
+  detail: str
+  """The readable account `CommandSync` logs: each field error named by its command."""
+
+
+COMMANDS_SYNCED = EventSchema[CommandsSynced](
+  id="micro.commands.synced", payload=CommandsSynced
+)
+"""Emitted for each scope a sync pass registers with Discord."""
+
+COMMANDS_REFUSED = EventSchema[CommandsRefused](
+  id="micro.commands.refused", payload=CommandsRefused
+)
+"""Emitted for each scope Discord refuses (a 4xx other than 429). Listen for it to tell
+whoever added a runtime command that it was refused, or to remove it."""
+
+
+async def _emit(runtime: Any, event: EventSchema[Any], payload: BaseModel) -> None:
+  try:
+    await runtime.jetstream.publish(
+      event.subject, event.encode_json(payload), stream=subjects.EVENTS_STREAM
+    )
+  except Exception:
+    log.warning("Could not emit %s", event.id, exc_info=True)
+
+
+def _blamed(error: Exception, commands: Sequence[JsonValue]) -> list[str]:
+  """`<type>:<name>` of each command a field error of Discord's points at."""
+  from micro.discord import DiscordAPIError
+
+  if not isinstance(error, DiscordAPIError) or not isinstance(error.body, dict):
+    return []
+  errors = error.body.get("errors")
+  found: list[str] = []
+  for index in cast(dict[str, Any], errors) if isinstance(errors, dict) else ():
+    if index.isdigit() and int(index) < len(commands):
+      command = commands[int(index)]
+      if isinstance(command, dict):
+        found.append(f"{command.get('type', 1)}:{command.get('name')}")
+  return found
 
 
 class _Synced(BaseModel):
@@ -347,12 +409,27 @@ async def sync_commands(
         continue
       failed[scope] = error
       details[scope] = describe(error, commands)
-      if refused is not None and refused_error(error):
-        refused[scope] = digest
+      if refused_error(error):
+        if refused is not None:
+          refused[scope] = digest
+        api = cast(Any, error)
+        await _emit(
+          runtime,
+          COMMANDS_REFUSED,
+          CommandsRefused(
+            scope=scope,
+            status=api.status,
+            code=api.code,
+            message=api.message,
+            blamed=_blamed(error, commands),
+            detail=details[scope],
+          ),
+        )
       continue
     if refused is not None:
       refused.pop(scope, None)
     changed = True
+    await _emit(runtime, COMMANDS_SYNCED, CommandsSynced(scope=scope, ids=ids))
     if commands:
       await synced.put(SYNCED_PREFIX + scope, _Synced(hash=digest, ids=ids))
     else:
