@@ -434,6 +434,23 @@ async def runtime_command_scenarios() -> None:
       (description("500", "greet"), description("600", "greet")),
     )
 
+    await app.dynamic.add("hello", "Guild hello", guild_id=500)  # declared globally too
+    registered = await f.until(lambda: "hello" in s.names("500"), 10)
+    in_guild = f.slash("hello", guild="500")
+    in_guild["data"]["guild_id"] = "500"  # Discord marks a guild-registered command
+    kind, data = reply_of(await s.interact(in_guild))
+    _, global_data = reply_of(await s.interact(f.slash("hello", guild="500")))
+    check(
+      "a guild's runtime command may share a declared global command's name",
+      registered
+      and "hello@500" in data.get("content", "")
+      and "hello@" not in global_data.get("content", ""),
+      (data, global_data),
+    )
+    await app.dynamic.remove("hello", guild_id=500)
+    await f.until(lambda: "hello" not in s.names("500"), 10)
+    await asyncio.sleep(0.3)  # let that guild's sync settle before the next check edits it
+
     f.commands["500"] = [c for c in f.commands["500"] if c["name"] != "greet"]
     await s.sync.sync()  # someone deleted it in guild 500: a pass does not look
     left_alone = "greet" not in s.names("500")

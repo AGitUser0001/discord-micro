@@ -215,11 +215,14 @@ async def sync_commands(
   for key, definition in runtime_commands.items():
     guilds = cast(list[Any], definition.pop("guild_ids", None) or [])
     base = key.partition("#")[0]
-    if base in view:
-      log.warning("Runtime command %s is also declared in code; using that", base)
-      continue
     for scope in [str(guild) for guild in guilds] if guilds else ["global"]:
-      by_scope.setdefault(scope, {}).setdefault(base, definition)
+      in_scope = by_scope.setdefault(scope, {})
+      if base in in_scope:  # declared in code for this same scope
+        log.warning(
+          "Runtime command %s in %s is also declared in code; using that", base, scope
+        )
+        continue
+      in_scope[base] = definition
       scopes_of.setdefault(key, []).append(scope)
   synced = await runtime.table(subjects.STATE_BUCKET, _Synced)
   previous = {

@@ -69,8 +69,11 @@ How it works
   declares there, and a ``RuntimeCommands`` replica looks up that guild's command (then the
   global one) and runs the handler, or answers that it no longer exists. Replicas do not
   watch or hold the commands, so their cost does not grow with how many exist.
-* A name that is **also declared in code** is skipped (the declared one wins) and a warning
-  is logged. Pick names that do not clash.
+* A guild's runtime command may share its name with a command declared in code globally:
+  in that guild Discord shows the guild's own, and it reaches the runtime handler. Only a
+  clash **in the same scope** (a global runtime command named like a declared global one,
+  or a guild one named like a command declared for that guild) is skipped, with a warning;
+  the declared one wins.
 * This manages the *commands*. What a custom command *says* belongs in your own storage; the
   ``custom`` package (``micro pkg add builtin/custom``) is a complete example built on the
   :doc:`store`.

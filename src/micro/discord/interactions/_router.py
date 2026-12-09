@@ -16,7 +16,7 @@ from micro.service import Service
 from ._context import respond_initially
 from ._flow import Flow, Middleware, Middlewares, flow_key
 from ._pattern import RouteTable
-from ._runtime_commands import RUNTIME_ROUTE
+from ._runtime_commands import RUNTIME_ROUTE, runtime_table, table_key
 from ._templates import (
   INTERACTIONS_KEY,
   RESPONSE_DEADLINE,
@@ -247,21 +247,35 @@ class InteractionRouter(Service):
     finally:
       _HOPS.reset(token)
 
+  async def _guild_runtime_command(self, payload: dict[str, Any]) -> bool:
+    """Whether a guild's runtime command shares its name with a command declared in code.
+
+    Discord sends `data.guild_id` only for a guild-registered command, so a declared
+    global command never costs a lookup here.
+    """
+    data = payload.get("data") or {}
+    guild_id = data.get("guild_id")
+    if not guild_id:
+      return False
+    table = await runtime_table(self.runtime)
+    key = table_key(int(data.get("type", 1)), str(data.get("name")), str(guild_id))
+    return await table.get(key) is not None
+
   async def _publish(self, flow: Flow) -> None:
     payload = flow.payload
     route = self.route(payload)
     if route is None:
       return
     if (
-      not await self.owned(route)
-      and payload.get("type")
+      payload.get("type")
       in (
         InteractionType.APPLICATION_COMMAND,
         InteractionType.APPLICATION_COMMAND_AUTOCOMPLETE,
       )
       and await self.owned(RUNTIME_ROUTE)
+      and (not await self.owned(route) or await self._guild_runtime_command(payload))
     ):
-      route = RUNTIME_ROUTE  # no code declares it: a runtime command, if it exists
+      route = RUNTIME_ROUTE  # a runtime command, if it exists
     if not await self.owned(route):
       log.warning("No worker handles interaction route %s", route)
       try:
