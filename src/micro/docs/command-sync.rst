@@ -61,6 +61,19 @@ Tools
 (hold the :data:`SYNC_LOCK` lock around it). ``CommandSync.synced`` is an event set after
 each successful pass, handy in tests.
 
+Failures
+--------
+
+Scopes fail independently; the others still sync.
+
+* **Discord refuses the commands** (a 4xx other than 429, such as ``Invalid Form Body``): an
+  error is logged with Discord's field errors named by command (``/greet options.0.name:
+  ...``), and that scope is **not sent again** until its commands change. Resending the
+  same request would be refused again, and Discord bans bots that keep making invalid
+  requests. ``micro commands sync`` prints the same report and does send it again.
+* **Anything else** (Discord 5xx, still rate limited, NATS, the network): a warning, then
+  retries with backoff until it works.
+
 Reference
 ---------
 

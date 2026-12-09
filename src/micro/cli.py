@@ -1135,8 +1135,8 @@ async def _commands(args: argparse.Namespace) -> int:
           verify={"global", *(str(guild) for guild in getattr(args, "guild", ()))},
         )
       except SyncFailed as failure:
-        for scope, error in sorted(failure.failures.items()):
-          print(f"{scope}: {error}", file=sys.stderr)
+        for scope, detail in sorted(failure.details.items()):
+          print(f"{scope}: {detail}", file=sys.stderr)
         return 1
     print(
       "Synced changed command scopes." if changed else "Commands were already in sync."

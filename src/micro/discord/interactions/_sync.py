@@ -1,11 +1,10 @@
-from collections.abc import Collection
+from collections.abc import Collection, Sequence
 
 """Command sync: registers converged command definitions with Discord."""
 
 import asyncio
 import hashlib
 import json
-import logging
 from typing import Any, cast
 
 from pydantic import BaseModel, ConfigDict, JsonValue
@@ -24,13 +23,74 @@ ENTRY_POINT = 4
 
 
 class SyncFailed(MicroError, RuntimeError):
-  """Some scopes could not be updated; every other scope was."""
+  """Some scopes could not be updated; every other scope was.
 
-  def __init__(self, failures: dict[str, Exception]) -> None:
+  `failures` holds each scope's error and `details` a readable account of it (Discord's
+  field errors named by command). `retryable` are the scopes worth another try; the others
+  Discord refused as invalid, and sending the same commands again would be refused again.
+  """
+
+  def __init__(
+    self, failures: dict[str, Exception], details: dict[str, str] | None = None
+  ) -> None:
     self.failures = failures
+    self.details = {
+      scope: (details or {}).get(scope) or str(error)
+      for scope, error in failures.items()
+    }
+    self.retryable = {
+      scope for scope, error in failures.items() if not refused_error(error)
+    }
     super().__init__(
-      "; ".join(f"{scope}: {error}" for scope, error in sorted(failures.items()))
+      "; ".join(f"{scope}: {detail}" for scope, detail in sorted(self.details.items()))
     )
+
+
+def refused_error(error: Exception) -> bool:
+  """Discord refused the request itself (4xx other than 429): a retry is refused again."""
+  from micro.discord import DiscordAPIError
+
+  return (
+    isinstance(error, DiscordAPIError)
+    and 400 <= error.status < 500
+    and (error.status != 429)
+  )
+
+
+def describe(error: Exception, commands: Sequence[JsonValue] = ()) -> str:
+  """Discord's error with each field error named by its command, one per line."""
+  from micro.discord import DiscordAPIError
+
+  if not isinstance(error, DiscordAPIError) or not isinstance(error.body, dict):
+    return f"{type(error).__name__}: {error}"
+  head = f"HTTP {error.status}"
+  if error.code is not None:
+    head += f" ({error.code})"
+  head += f": {error.message}"
+  lines: list[str] = []
+
+  def walk(node: Any, path: list[str]) -> None:
+    if not isinstance(node, dict):
+      return
+    for item in cast(dict[str, Any], node).get("_errors") or []:
+      lines.append(f"{_field(path, commands)}: {item.get('message', item)}")
+    for key, child in cast(dict[str, Any], node).items():
+      if key != "_errors":
+        walk(child, [*path, key])
+
+  walk(error.body.get("errors"), [])
+  return "\n".join([head, *(f"  {line}" for line in lines)])
+
+
+def _field(path: list[str], commands: Sequence[JsonValue]) -> str:
+  """`0.options.1.name` as `/greet options.1.name` when 0 indexes a known command."""
+  if path and path[0].isdigit() and int(path[0]) < len(commands):
+    command = commands[int(path[0])]
+    if isinstance(command, dict):
+      kind = command.get("type", 1)
+      name = f"/{command.get('name')}" if kind == 1 else f"{kind}:{command.get('name')}"
+      return " ".join([name, ".".join(path[1:])]).strip()
+  return ".".join(path) or "request"
 
 
 class _Synced(BaseModel):
@@ -64,6 +124,8 @@ class CommandSync(Component):
     self.synced = asyncio.Event()
     """Set after each successful pass."""
     self._verified = False
+    self._refused: dict[str, str] = {}
+    """Per scope, the digest of commands Discord refused: never sent again as they are."""
     self._dirty: set[str] | None = None
     """The scopes (`global`, guild ids) whose runtime commands changed since the last
     pass; None for every scope (at start, and when declared commands change)."""
@@ -131,10 +193,24 @@ class CommandSync(Component):
       except asyncio.CancelledError:
         raise
       except Exception as exc:
-        message = str(exc)
+        if isinstance(exc, SyncFailed):
+          for scope in sorted(set(exc.failures) - exc.retryable):
+            log.error(
+              "Discord refused the commands for %s; not sent again until they change: %s",
+              scope,
+              exc.details[scope],
+            )
+          if not exc.retryable:
+            reported = None
+            delay = 0.5
+            continue
+          message = "; ".join(
+            f"{scope}: {exc.details[scope]}" for scope in sorted(exc.retryable)
+          )
+        else:
+          message = f"{type(exc).__name__}: {exc}"
         if message != reported:
-          level = logging.WARNING if isinstance(exc, SyncFailed) else logging.INFO
-          log.log(level, "Command sync will retry: %s", message)
+          log.warning("Command sync will retry: %s", message)
           reported = message
         else:
           log.debug("Command sync is still failing: %s", message)
@@ -170,6 +246,7 @@ class CommandSync(Component):
           application_id,
           verify={*verify, *(() if self._verified else ("global",))},
           scopes=scopes,
+          refused=self._refused,
         )
       except SyncFailed:
         self._verified = True  # the scopes that worked were compared with Discord
@@ -186,8 +263,13 @@ async def sync_commands(
   *,
   verify: Collection[str] = (),
   scopes: set[str] | None = None,
+  refused: dict[str, str] | None = None,
 ) -> bool:
   """Bulk-overwrite every scope whose converged commands changed (hold SYNC_LOCK).
+
+  `refused` maps a scope to the digest of commands Discord refused as invalid; a pass
+  skips that scope while its commands are still exactly those (unless `verify` names it),
+  since Discord would refuse them again. It is updated in place.
 
   Scopes are independent, global first: one that fails is collected into a
   `SyncFailed` raised after the others were done, and a command is marked
@@ -231,6 +313,8 @@ async def sync_commands(
   }
   changed = False
   failed: dict[str, Exception] = {}
+  details: dict[str, str] = {}
+  blocked: set[str] = set()
   candidates = set(by_scope) | set(previous) if scopes is None else set(scopes)
   for scope in sorted(candidates, key=lambda item: (item != "global", item)):
     commands: list[JsonValue] = [
@@ -241,6 +325,9 @@ async def sync_commands(
       json.dumps(commands, sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()
     ids: dict[str, str] = {}
+    if refused is not None and refused.get(scope) == digest and scope not in verify:
+      blocked.add(scope)  # unchanged since Discord refused it
+      continue
     try:
       known = previous.get(scope)
       if (
@@ -259,7 +346,12 @@ async def sync_commands(
         await synced.delete(SYNCED_PREFIX + scope)
         continue
       failed[scope] = error
+      details[scope] = describe(error, commands)
+      if refused is not None and refused_error(error):
+        refused[scope] = digest
       continue
+    if refused is not None:
+      refused.pop(scope, None)
     changed = True
     if commands:
       await synced.put(SYNCED_PREFIX + scope, _Synced(hash=digest, ids=ids))
@@ -270,10 +362,12 @@ async def sync_commands(
     key,
     declared,
   ) in view.items():  # a pass over some scopes leaves this to a full one
-    if scopes is None and not any(scope in failed for scope in scopes_of.get(key, [])):
+    if scopes is None and not any(
+      scope in failed or scope in blocked for scope in scopes_of.get(key, [])
+    ):
       await declarations.mark_applied(key, declared.hash)
   if failed:
-    raise SyncFailed(failed)
+    raise SyncFailed(failed, details)
   return changed
 
 

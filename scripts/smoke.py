@@ -10,6 +10,7 @@ then drives them the way Discord would. Exit status is the number of failures.
 
 import asyncio
 import json
+import logging
 import os
 import re
 import shutil
@@ -2853,6 +2854,47 @@ async def sync_scenarios() -> None:
       await f.until(lambda: s.names() == ["feedback", "hello", "slow"], 15),
       [c.status for c in f.where("PUT", r"/commands$")],
     )
+
+  invalid_app = App()
+  async with Stack(invalid_app, guilds=("500",)) as s:
+    f = s.fake
+    await f.until(lambda: s.names() == ["feedback", "hello", "slow"], 12)
+    invalid = {
+      "code": 50035,
+      "message": "Invalid Form Body",
+      "errors": {
+        "0": {"name": {"_errors": [{"code": "X", "message": "Command name is invalid"}]}}
+      },
+    }
+    f.fail(r"/guilds/500/commands$", method="PUT", status=400, body=invalid, times=None)
+    errors: list[str] = []
+
+    class Grab(logging.Handler):
+      def emit(self, record: logging.LogRecord) -> None:
+        errors.append(record.getMessage())
+
+    grab = Grab(level=logging.ERROR)
+    logging.getLogger().addHandler(grab)
+    try:
+      await invalid_app.dynamic.add("bad", "Refused by Discord", guild_id=500)
+      await f.until(lambda: bool(errors), 10)
+      await asyncio.sleep(3)  # the old loop retried within 0.5 s, 1 s, 2 s
+      puts = len(f.where("PUT", r"/guilds/500/commands$"))
+      check(
+        "a command Discord refuses is reported by name and not sent again",
+        puts == 1
+        and any("/bad name: Command name is invalid" in line for line in errors),
+        (puts, errors),
+      )
+      f.clear_faults()
+      await invalid_app.dynamic.add("bad", "Fixed now", guild_id=500)
+      check(
+        "changing it sends it again",
+        await f.until(lambda: "bad" in s.names("500"), 10),
+        s.names("500"),
+      )
+    finally:
+      logging.getLogger().removeHandler(grab)
 
   async with Stack(App(guild_commands=(666,)), guilds=("500",)) as s:
     f = s.fake
