@@ -2873,7 +2873,7 @@ async def sync_scenarios() -> None:
       def emit(self, record: logging.LogRecord) -> None:
         errors.append(record.getMessage())
 
-    grab = Grab(level=logging.ERROR)
+    grab = Grab(level=logging.INFO)
     logging.getLogger().addHandler(grab)
     from micro.discord.interactions import (
       COMMANDS_REFUSED,
@@ -2899,17 +2899,25 @@ async def sync_scenarios() -> None:
       await f.until(lambda: bool(errors), 10)
       await asyncio.sleep(3)  # the old loop retried within 0.5 s, 1 s, 2 s
       puts = len(f.where("PUT", r"/guilds/500/commands$"))
+      refusal = await invalid_app.dynamic.refusal(guild_id=500)
       check(
-        "a command Discord refuses is reported by name and not sent again",
+        "a command Discord refuses is readable state, named, and not sent again",
         puts == 1
+        and refusal is not None
+        and refusal.blamed == ["1:bad"]
+        and "/bad name: Command name is invalid" in refusal.detail
         and any("/bad name: Command name is invalid" in line for line in errors),
-        (puts, errors),
+        (puts, refusal, errors),
       )
       f.clear_faults()
       await invalid_app.dynamic.add("bad", "Fixed now", guild_id=500)
       check(
-        "changing it sends it again",
-        await f.until(lambda: "bad" in s.names("500"), 10),
+        "changing it sends it again, and the refusal is gone",
+        await f.until(lambda: "bad" in s.names("500"), 10)
+        and await eventually(
+          lambda: invalid_app.dynamic.refusal(guild_id=500), lambda r: r is None
+        )
+        is None,
         s.names("500"),
       )
       await f.until(lambda: any(isinstance(o, CommandsSynced) for o in outcomes), 10)
@@ -2928,6 +2936,57 @@ async def sync_scenarios() -> None:
       )
     finally:
       logging.getLogger().removeHandler(grab)
+
+  limited_app = App()
+  async with Stack(limited_app, guilds=("500",)) as s:
+    f = s.fake
+    await f.until(lambda: s.names() == ["feedback", "hello", "slow"], 12)
+    from datetime import UTC, datetime
+
+    from micro.discord.interactions import COMMANDS_RETRY, CommandsRetry
+    from micro.scheduler import Timers
+
+    f.fail(
+      r"/guilds/500/commands$",
+      method="PUT",
+      status=429,
+      body={
+        "message": "Max number of daily application command creates has been reached (200)",
+        "code": 30034,
+        "retry_after": 1,  # Discord's real wait is until the limit resets
+        "global": False,
+      },
+      headers={"Retry-After": "1"},
+      times=None,
+    )
+    await limited_app.dynamic.add("daily", "Over the limit", guild_id=500)
+    timers = Timers(s.runtime)
+    timer = await eventually(lambda: timers.get("micro.commands.retry.500"))
+    await asyncio.sleep(3)  # neither the HTTP worker nor the sync loop sends it again
+    puts = len(f.where("PUT", r"/guilds/500/commands$"))
+    wait = (timer.at - datetime.now(UTC)).total_seconds() if timer else 0
+    until = await limited_app.dynamic.held_until(guild_id=500)
+    check(
+      "the daily limit is not retried; the hold is readable and a timer ends it in 24 hours",
+      puts == 1
+      and 23 * 3600 < wait <= 24 * 3600
+      and until is not None
+      and abs((until - timer.at).total_seconds()) < 1,
+      (puts, wait, until),
+    )
+    f.clear_faults()
+    await s.runtime.jetstream.publish(  # what the timer publishes when it fires
+      COMMANDS_RETRY.subject,
+      COMMANDS_RETRY.encode_json(CommandsRetry(scope="500")),
+      stream="MICRO_EVENTS",
+    )
+    check(
+      "when it fires, the hold ends and the scope is sent again",
+      await f.until(lambda: "daily" in s.names("500"), 10)
+      and await limited_app.dynamic.held_until(guild_id=500) is None,
+      s.names("500"),
+    )
+    await timers.cancel("micro.commands.retry.500")
 
   async with Stack(App(guild_commands=(666,)), guilds=("500",)) as s:
     f = s.fake

@@ -5,6 +5,9 @@ from collections.abc import Collection, Sequence
 import asyncio
 import hashlib
 import json
+import logging
+from contextlib import suppress
+from datetime import UTC, datetime, timedelta
 from typing import Any, cast
 
 from pydantic import BaseModel, ConfigDict, JsonValue
@@ -15,7 +18,18 @@ from micro.errors import MicroError
 from micro.runtime import Component, default_backoff
 from micro.service import EventSchema
 
-from ._runtime_commands import PREFIX, _Stored, parse_key, runtime_definitions
+from ._runtime_commands import (
+  HELD_PREFIX,
+  PREFIX,
+  REFUSED_PREFIX,
+  CommandsHeld,
+  RefusedCommands,
+  _Stored,
+  held_table,
+  parse_key,
+  refused_table,
+  runtime_definitions,
+)
 
 SYNC_LOCK = "commands.sync"
 SYNCED_PREFIX = "synced.commands."
@@ -32,15 +46,25 @@ class SyncFailed(MicroError, RuntimeError):
   """
 
   def __init__(
-    self, failures: dict[str, Exception], details: dict[str, str] | None = None
+    self,
+    failures: dict[str, Exception],
+    details: dict[str, str] | None = None,
+    in_code: set[str] | None = None,
   ) -> None:
     self.failures = failures
+    self.in_code = in_code or set()
+    """Refused scopes where Discord blames a command declared in code (a bug to fix),
+    not only runtime commands (made while running, so invalid ones are expected)."""
     self.details = {
       scope: (details or {}).get(scope) or str(error)
       for scope, error in failures.items()
     }
+    self.limited = {scope for scope, error in failures.items() if daily_limit(error)}
+    """Scopes that hit Discord's daily limit of command creates: sent again in a day."""
     self.retryable = {
-      scope for scope, error in failures.items() if not refused_error(error)
+      scope
+      for scope, error in failures.items()
+      if not refused_error(error) and scope not in self.limited
     }
     super().__init__(
       "; ".join(f"{scope}: {detail}" for scope, detail in sorted(self.details.items()))
@@ -54,8 +78,36 @@ def refused_error(error: Exception) -> bool:
   return (
     isinstance(error, DiscordAPIError)
     and 400 <= error.status < 500
-    and (error.status != 429)
+    and error.status != 429
+    and not daily_limit(error)
   )
+
+
+DAILY_LIMIT_CODE = 30034
+"""Discord's error code for the daily limit of 200 application command creates."""
+
+DAILY_LIMIT_WAIT = 24 * 3600.0
+"""How long a scope that hit the daily limit waits before it is sent again."""
+
+
+def daily_limit(error: Exception) -> bool:
+  """Discord refused because the daily limit of command creates is reached."""
+  from micro.discord import DiscordAPIError
+
+  return isinstance(error, DiscordAPIError) and error.code == DAILY_LIMIT_CODE
+
+
+class CommandsRetry(BaseModel):
+  """A scope held by the daily limit may be sent again."""
+
+  scope: str
+
+
+COMMANDS_RETRY = EventSchema[CommandsRetry](
+  id="micro.commands.retry", payload=CommandsRetry
+)
+"""Published by a timer a day after a scope hit the daily limit; `CommandSync` then sends
+that scope again (it needs a `Scheduler` running somewhere to deliver the timer)."""
 
 
 def describe(error: Exception, commands: Sequence[JsonValue] = ()) -> str:
@@ -139,6 +191,30 @@ async def _emit(runtime: Any, event: EventSchema[Any], payload: BaseModel) -> No
     log.warning("Could not emit %s", event.id, exc_info=True)
 
 
+async def _hold(runtime: Any, holds: Any, scope: str) -> None:
+  """Hold a scope that hit the daily limit for a day, then publish `COMMANDS_RETRY`."""
+  from micro.scheduler import Timers
+
+  until = datetime.now(UTC) + timedelta(seconds=DAILY_LIMIT_WAIT)
+  await holds.put_with_ttl(
+    HELD_PREFIX + scope, CommandsHeld(until=until), DAILY_LIMIT_WAIT
+  )
+  try:
+    await Timers(runtime).event(
+      f"micro.commands.retry.{scope}",
+      COMMANDS_RETRY,
+      CommandsRetry(scope=scope),
+      at=until,
+    )
+  except Exception:
+    log.warning(
+      "Could not set the timer to sync %s again; the next pass after %s sends it",
+      scope,
+      until,
+      exc_info=True,
+    )
+
+
 def _blamed(error: Exception, commands: Sequence[JsonValue]) -> list[str]:
   """`<type>:<name>` of each command a field error of Discord's points at."""
   from micro.discord import DiscordAPIError
@@ -186,8 +262,7 @@ class CommandSync(Component):
     self.synced = asyncio.Event()
     """Set after each successful pass."""
     self._verified = False
-    self._refused: dict[str, str] = {}
-    """Per scope, the digest of commands Discord refused: never sent again as they are."""
+    self._retries: Any = None
     self._dirty: set[str] | None = None
     """The scopes (`global`, guild ids) whose runtime commands changed since the last
     pass; None for every scope (at start, and when declared commands change)."""
@@ -201,6 +276,17 @@ class CommandSync(Component):
     self._changed.set()
     self.spawn(self._loop(), name="sync")
     self.spawn(self._watch_runtime_commands(), name="runtime-commands")
+    self._retries = await self.runtime.nats.subscribe(
+      COMMANDS_RETRY.subject, cb=self._on_retry
+    )
+
+  async def _on_retry(self, message: Any) -> None:
+    scope = COMMANDS_RETRY.decode_json(message.data).scope
+    with suppress(Exception):  # the hold also expires by itself
+      await (await held_table(self.runtime)).delete(HELD_PREFIX + scope)
+    if self._dirty is not None:
+      self._dirty.add(scope)
+    self._changed.set()
 
   def _everything(self) -> None:
     self._dirty = None
@@ -238,6 +324,9 @@ class CommandSync(Component):
   async def on_close(self) -> None:
     """Stop watching."""
     self._unwatch()
+    if self._retries is not None:
+      await self._retries.unsubscribe()
+      self._retries = None
 
   async def _loop(self) -> None:
     delay = 0.5
@@ -256,8 +345,17 @@ class CommandSync(Component):
         raise
       except Exception as exc:
         if isinstance(exc, SyncFailed):
-          for scope in sorted(set(exc.failures) - exc.retryable):
-            log.error(
+          for scope in sorted(exc.limited):
+            log.log(
+              logging.WARNING if scope in exc.in_code else logging.INFO,
+              "Discord's daily limit of command creates is reached for %s; "
+              "sending it again in 24 hours: %s",
+              scope,
+              exc.details[scope],
+            )
+          for scope in sorted(set(exc.failures) - exc.retryable - exc.limited):
+            log.log(
+              logging.ERROR if scope in exc.in_code else logging.INFO,
               "Discord refused the commands for %s; not sent again until they change: %s",
               scope,
               exc.details[scope],
@@ -272,7 +370,7 @@ class CommandSync(Component):
         else:
           message = f"{type(exc).__name__}: {exc}"
         if message != reported:
-          log.warning("Command sync will retry: %s", message)
+          log.info("Command sync will retry: %s", message)
           reported = message
         else:
           log.debug("Command sync is still failing: %s", message)
@@ -308,7 +406,6 @@ class CommandSync(Component):
           application_id,
           verify={*verify, *(() if self._verified else ("global",))},
           scopes=scopes,
-          refused=self._refused,
         )
       except SyncFailed:
         self._verified = True  # the scopes that worked were compared with Discord
@@ -325,13 +422,13 @@ async def sync_commands(
   *,
   verify: Collection[str] = (),
   scopes: set[str] | None = None,
-  refused: dict[str, str] | None = None,
 ) -> bool:
   """Bulk-overwrite every scope whose converged commands changed (hold SYNC_LOCK).
 
-  `refused` maps a scope to the digest of commands Discord refused as invalid; a pass
-  skips that scope while its commands are still exactly those (unless `verify` names it),
-  since Discord would refuse them again. It is updated in place.
+  A scope Discord refused as invalid is recorded (`RefusedCommands`) and skipped while
+  its commands are unchanged; one that hits the daily limit of command creates is held
+  for a day (`CommandsHeld`), then a timer publishes `COMMANDS_RETRY`. `verify` sends a
+  named scope regardless. Both records are state anyone can read.
 
   Scopes are independent, global first: one that fails is collected into a
   `SyncFailed` raised after the others were done, and a command is marked
@@ -344,12 +441,14 @@ async def sync_commands(
   view = await declarations.view()
   by_scope: dict[str, dict[str, JsonValue]] = {}
   scopes_of: dict[str, list[str]] = {}
+  declared_in: dict[str, set[str]] = {}
   for key, declared in view.items():
     definition = dict(cast(dict[str, Any], declared.document))
     guilds = definition.pop("guild_ids", None) or []
     for scope in [str(guild) for guild in guilds] if guilds else ["global"]:
       by_scope.setdefault(scope, {})[key] = definition
       scopes_of.setdefault(key, []).append(scope)
+      declared_in.setdefault(scope, set()).add(key)
   runtime_commands: dict[str, dict[str, Any]] = {}
   if scopes is None:
     runtime_commands = await runtime_definitions(runtime)
@@ -362,7 +461,7 @@ async def sync_commands(
     for scope in [str(guild) for guild in guilds] if guilds else ["global"]:
       in_scope = by_scope.setdefault(scope, {})
       if base in in_scope:  # declared in code for this same scope
-        log.warning(
+        log.info(
           "Runtime command %s in %s is also declared in code; using that", base, scope
         )
         continue
@@ -376,6 +475,19 @@ async def sync_commands(
   changed = False
   failed: dict[str, Exception] = {}
   details: dict[str, str] = {}
+  in_code: set[str] = set()
+  holds = await held_table(runtime)
+  now = datetime.now(UTC)
+  held = {
+    key.removeprefix(HELD_PREFIX)
+    for key, entry in (await holds.items(HELD_PREFIX + ">")).items()
+    if entry.value.until > now
+  }
+  refused_records = await refused_table(runtime)
+  refusals = {
+    key.removeprefix(REFUSED_PREFIX): entry.value
+    for key, entry in (await refused_records.items(REFUSED_PREFIX + ">")).items()
+  }
   blocked: set[str] = set()
   candidates = set(by_scope) | set(previous) if scopes is None else set(scopes)
   for scope in sorted(candidates, key=lambda item: (item != "global", item)):
@@ -387,7 +499,10 @@ async def sync_commands(
       json.dumps(commands, sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()
     ids: dict[str, str] = {}
-    if refused is not None and refused.get(scope) == digest and scope not in verify:
+    known_refusal = refusals.get(scope)
+    if scope not in verify and (
+      scope in held or (known_refusal is not None and known_refusal.digest == digest)
+    ):
       blocked.add(scope)  # unchanged since Discord refused it
       continue
     try:
@@ -409,9 +524,20 @@ async def sync_commands(
         continue
       failed[scope] = error
       details[scope] = describe(error, commands)
+      blamed = _blamed(error, commands)
+      if refused_error(error) and any(
+        name in declared_in.get(scope, ()) for name in blamed
+      ):
+        in_code.add(scope)
+      if daily_limit(error):
+        await _hold(runtime, holds, scope)
+        if declared_in.get(scope):
+          in_code.add(scope)
       if refused_error(error):
-        if refused is not None:
-          refused[scope] = digest
+        await refused_records.put(
+          REFUSED_PREFIX + scope,
+          RefusedCommands(digest=digest, blamed=blamed, detail=details[scope]),
+        )
         api = cast(Any, error)
         await _emit(
           runtime,
@@ -421,13 +547,13 @@ async def sync_commands(
             status=api.status,
             code=api.code,
             message=api.message,
-            blamed=_blamed(error, commands),
+            blamed=blamed,
             detail=details[scope],
           ),
         )
       continue
-    if refused is not None:
-      refused.pop(scope, None)
+    if scope in refusals:
+      await refused_records.delete(REFUSED_PREFIX + scope)
     changed = True
     await _emit(runtime, COMMANDS_SYNCED, CommandsSynced(scope=scope, ids=ids))
     if commands:
@@ -444,7 +570,7 @@ async def sync_commands(
     ):
       await declarations.mark_applied(key, declared.hash)
   if failed:
-    raise SyncFailed(failed, details)
+    raise SyncFailed(failed, details, in_code)
   return changed
 
 

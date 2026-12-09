@@ -484,7 +484,7 @@ class DiscordHTTPWorker(Component):
       ):
         await asyncio.sleep(default_backoff(attempt + 1))
         continue
-      if not _is_discord_rate_limit(result) or last:
+      if not _is_discord_rate_limit(result) or last or _quota_reached(result):
         if request.idempotency_key is not None:
           self.rate_limits.complete(request.idempotency_key, result)
         return result
@@ -865,6 +865,22 @@ def _retry_after(response: DiscordHTTPResponse, headers: Mapping[str, str]) -> f
   if isinstance(body, dict) and isinstance(body.get("retry_after"), int | float):
     return max(0.0, float(body["retry_after"]))
   return 0.0
+
+
+QUOTA_CODES = frozenset({30034})
+"""Discord error codes for a quota rather than a rate limit (30034: the daily limit of 200
+application command creates). Waiting out `retry_after` would hold the caller for hours,
+so such a 429 is returned at once."""
+
+
+def _quota_reached(response: DiscordHTTPResponse) -> bool:
+  if response.status != 429:
+    return False
+  try:
+    body = from_json(response.body)
+  except ValueError:
+    return False
+  return isinstance(body, dict) and body.get("code") in QUOTA_CODES
 
 
 def _is_discord_rate_limit(response: DiscordHTTPResponse) -> bool:

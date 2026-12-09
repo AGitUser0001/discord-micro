@@ -2,6 +2,7 @@
 
 import asyncio
 from collections.abc import Mapping, Sequence
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
 from pydantic import BaseModel, ConfigDict, Field, JsonValue
@@ -40,6 +41,46 @@ GLOBAL = "global"
 RUNTIME_ROUTE = "rtcmd"
 """The route of every runtime command: a command no service declares in code is routed
 here, and a `RuntimeCommands` replica checks that it exists in that guild."""
+
+
+HELD_PREFIX = "held.commands."
+"""State keys of scopes held by Discord's daily limit of command creates:
+`held.commands.<scope>`, gone by itself when the hold ends."""
+
+
+class CommandsHeld(BaseModel):
+  """A scope Discord's daily limit of command creates holds back: its commands are not
+  sent until `until`."""
+
+  model_config = ConfigDict(extra="ignore")
+
+  until: datetime
+
+
+REFUSED_PREFIX = "refused.commands."
+"""State keys of scopes whose commands Discord refused as invalid: `refused.commands.<scope>`,
+removed once that scope syncs."""
+
+
+class RefusedCommands(BaseModel):
+  """A scope whose commands Discord refused; they are not sent again until they change."""
+
+  model_config = ConfigDict(extra="ignore")
+
+  digest: str
+  """The refused commands' digest: a pass skips the scope while it is unchanged."""
+  blamed: list[str]
+  """`<type>:<name>` of the commands Discord's field errors point at (may be empty)."""
+  detail: str
+  """Discord's error with each field error named by its command."""
+
+
+async def refused_table(runtime: Any) -> Table[RefusedCommands]:
+  return await runtime.table(subjects.STATE_BUCKET, RefusedCommands)
+
+
+async def held_table(runtime: Any) -> Table[CommandsHeld]:
+  return await runtime.table(subjects.STATE_BUCKET, CommandsHeld)
 
 
 class _Stored(BaseModel):
@@ -290,6 +331,27 @@ class RuntimeCommands(InteractionTemplate):
     key = table_key(kind, name, scope_of(guild_id))
     current = await table.get(key)
     return current is not None and await table.delete(key, revision=current.revision)
+
+  async def held_until(self, *, guild_id: int | str | None = None) -> datetime | None:
+    """When a guild's (or the global) commands may be sent again, if Discord's daily limit
+    of command creates is holding them back; None if nothing holds them. Commands added
+    meanwhile are stored and sent then."""
+    held = await (await held_table(self.service.runtime)).get(
+      HELD_PREFIX + scope_of(guild_id)
+    )
+    if held is None or held.value.until <= datetime.now(UTC):
+      return None
+    return held.value.until
+
+  async def refusal(
+    self, *, guild_id: int | str | None = None
+  ) -> RefusedCommands | None:
+    """Why Discord refused a guild's (or the global) commands, if it did and they have not
+    changed since; None once they sync."""
+    found = await (await refused_table(self.service.runtime)).get(
+      REFUSED_PREFIX + scope_of(guild_id)
+    )
+    return None if found is None else found.value
 
   async def commands(
     self, *, guild_id: int | str | None = None

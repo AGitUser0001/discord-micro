@@ -77,7 +77,10 @@ How it works
 * ``add`` returns once the command is stored; ``CommandSync`` registers it right after.
   Discord's verdict arrives as an event: ``COMMANDS_SYNCED`` or ``COMMANDS_REFUSED`` for
   that scope (see :doc:`command-sync`). A refused scope is not sent again until it
-  changes, so remove or fix the blamed command.
+  changes, so remove or fix the blamed command. The state is readable any time:
+  ``await commands.refusal(guild_id=...)`` (what Discord refused and why) and
+  ``await commands.held_until(guild_id=...)`` (when Discord's daily limit of command
+  creates lets that guild's commands through again).
 * This manages the *commands*. What a custom command *says* belongs in your own storage; the
   ``custom`` package (``micro pkg add builtin/custom``) is a complete example built on the
   :doc:`store`.

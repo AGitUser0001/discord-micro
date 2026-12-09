@@ -66,13 +66,24 @@ Failures
 
 Scopes fail independently; the others still sync.
 
-* **Discord refuses the commands** (a 4xx other than 429, such as ``Invalid Form Body``): an
-  error is logged with Discord's field errors named by command (``/greet options.0.name:
-  ...``), and that scope is **not sent again** until its commands change. Resending the
-  same request would be refused again, and Discord bans bots that keep making invalid
-  requests. ``micro commands sync`` prints the same report and does send it again.
-* **Anything else** (Discord 5xx, still rate limited, NATS, the network): a warning, then
-  retries with backoff until it works.
+* **Discord refuses the commands** (a 4xx other than 429, such as ``Invalid Form Body``):
+  Discord's field errors are logged named by command (``/greet options.0.name: ...``), and
+  that scope is **not sent again** until its commands change: resending would be refused
+  again, and Discord bans bots that keep making invalid requests. The refusal is stored
+  state (``RefusedCommands``: what was blamed, and why) until the scope syncs;
+  ``RuntimeCommands.refusal(guild_id=...)`` reads it. It is logged as an error
+  when Discord blames a command declared in code (a bug to fix), and as info when it blames
+  only runtime commands, which are made while running and so can be invalid; the
+  ``COMMANDS_REFUSED`` event below is how the app learns of it. ``micro commands sync``
+  prints the same report and does send it again.
+* **The daily limit of command creates** (Discord's code 30034, 200 a day per scope): that
+  scope is held for **24 hours**, then a timer publishes ``COMMANDS_RETRY`` and it is sent
+  again. The hold is stored state (``CommandsHeld``, gone by itself when it ends);
+  ``RuntimeCommands.held_until(guild_id=...)`` reads it. It is a warning when the scope has
+  commands declared in code (a deploy is held back) and info when only runtime commands. The timer needs a ``Scheduler`` running in some process group
+  (:doc:`scheduler`), and keeps across restarts.
+* **Anything else** (Discord 5xx, still rate limited, NATS, the network): retried with
+  backoff until it works.
 
 Every pass also emits an event per scope: ``COMMANDS_SYNCED`` (with the ids Discord gave)
 when a scope is registered, ``COMMANDS_REFUSED`` (Discord's status, code and message, the
@@ -99,5 +110,9 @@ Reference
    micro.discord.interactions.CommandsSynced
    micro.discord.interactions.COMMANDS_REFUSED
    micro.discord.interactions.CommandsRefused
+   micro.discord.interactions.COMMANDS_RETRY
+   micro.discord.interactions.CommandsRetry
+   micro.discord.interactions.RefusedCommands
+   micro.discord.interactions.CommandsHeld
    micro.discord.interactions.sync_commands
    micro.discord.interactions.SYNC_LOCK
