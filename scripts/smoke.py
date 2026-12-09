@@ -3701,6 +3701,10 @@ async def service_scenarios() -> None:
       flaky["left"] -= 1
       raise RuntimeError("try again")
 
+  @service.listen(HAPPENED)
+  async def steady(ctx: Context, event: Say) -> None:
+    trace.append(f"steady:{event.text}")
+
   @service.work(QUEUE)
   async def job(ctx: Context, item: Say) -> None:
     trace.append(f"job:{item.text}")
@@ -3741,9 +3745,39 @@ async def service_scenarios() -> None:
       trace.count("event:flaky") == 2,
       trace,
     )
+    from micro.service._service import _Handled
+
+    handled = await s.runtime.table(subjects.STATE_BUCKET, _Handled)
+    left = await eventually(
+      lambda: handled.items("handled.mw.>"), lambda items: not items
+    )
+    check(
+      "a redelivery runs only the listener that failed, and forgets it once done",
+      trace.count("steady:flaky") == 1 and not left,
+      (trace, left),
+    )
     trace.clear()
     await client.enqueue(QUEUE, Say(text="a"))
     await s.fake.until(lambda: "job:a" in trace, 8)
+
+    from micro.discord.http_service import DiscordHTTPRequest
+
+    http = DiscordHTTPClient(s.runtime)
+    once = DiscordHTTPRequest(
+      operation="create_message",
+      data={"path": {"channel_id": "600"}, "body": {"content": "once"}},
+      idempotency_key="smoke-once",
+      idempotency_ttl=60,
+    )
+    before = len(s.fake.where("POST", r"/channels/600/messages$"))
+    first = await http.request(once)
+    again = await http.request(once)
+    sent = len(s.fake.where("POST", r"/channels/600/messages$")) - before
+    check(
+      "a repeated idempotency key gets the first answer, sent to Discord once",
+      sent == 1 and first.body == again.body,
+      sent,
+    )
 
 
 class SignedRoute(Route):

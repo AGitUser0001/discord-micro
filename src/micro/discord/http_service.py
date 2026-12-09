@@ -84,6 +84,10 @@ class DiscordHTTPRequest(BaseModel):
   operation: DiscordOperationId
   data: dict[str, JsonValue]
   idempotency_key: str | None = None
+  """Answer a repeat of this key with the first answer instead of acting twice."""
+  idempotency_ttl: float | None = Field(default=None, gt=0)
+  """Seconds the answer to `idempotency_key` is kept: as long as the caller may retry.
+  Required with a key; the caller knows its own retry window."""
   files: tuple[DiscordHTTPFile, ...] = ()
   """Uploads: the request is sent as multipart, the rest of `data`'s body as JSON."""
   reason: str | None = None
@@ -133,7 +137,6 @@ class RateLimits:
     self._buckets: dict[str, _Bucket] = {}
     self._global_reset = 0.0
     self._changed = asyncio.Condition()
-    self._completed: dict[str, DiscordHTTPResponse] = {}
 
   async def acquire(self, route: str) -> None:
     """Wait until the route's bucket and the global limit allow another request.
@@ -214,16 +217,6 @@ class RateLimits:
   def block_globally_until(self, wall_clock: float) -> None:
     """Pause every route until the given wall-clock time."""
     self._global_reset = max(self._global_reset, monotonic() + wall_clock - time())
-
-  def completed(self, key: str) -> DiscordHTTPResponse | None:
-    """The remembered response for an idempotency key, or None."""
-    return self._completed.get(key)
-
-  def complete(self, key: str, response: DiscordHTTPResponse) -> None:
-    """Remember the response to an idempotency key."""
-    if len(self._completed) >= 10_000:
-      self._completed.pop(next(iter(self._completed)))
-    self._completed[key] = response
 
 
 @dataclass(frozen=True, slots=True)
@@ -415,9 +408,13 @@ class DiscordHTTPWorker(Component):
   async def execute(self, request: DiscordHTTPRequest) -> DiscordHTTPResponse:
     """Run one request: rewrite, validate, wait for the bucket, send, observe, and retry a Discord 429."""
     if request.idempotency_key is not None:
-      completed = self.rate_limits.completed(request.idempotency_key)
+      if request.idempotency_ttl is None:
+        raise ValueError("An idempotency_key needs an idempotency_ttl.")
+      answers = await self.runtime.table(subjects.STATE_BUCKET, DiscordHTTPResponse)
+      answer_key = _answer_key(request.idempotency_key)
+      completed = await answers.get(answer_key)
       if completed is not None:
-        return completed
+        return completed.value
     if self._rewriters:
       request = await self._rewritten(request)
     operation = HTTP_OPERATIONS[request.operation]
@@ -485,8 +482,8 @@ class DiscordHTTPWorker(Component):
         await asyncio.sleep(default_backoff(attempt + 1))
         continue
       if not _is_discord_rate_limit(result) or last or _quota_reached(result):
-        if request.idempotency_key is not None:
-          self.rate_limits.complete(request.idempotency_key, result)
+        if request.idempotency_key is not None and request.idempotency_ttl is not None:
+          await _remember(self.runtime, request, result)
         return result
     raise AssertionError("Discord HTTP retry loop did not return.")
 
@@ -851,6 +848,29 @@ def _body_mapping(
   if isinstance(body, Mapping):
     return dict(body)
   raise TypeError("Discord request bodies must be objects.")
+
+
+def _answer_key(idempotency_key: str) -> str:
+  """The state key of an idempotency key's answer (hashed: keys may hold any text)."""
+  return "http.answer." + hashlib.sha256(idempotency_key.encode()).hexdigest()
+
+
+async def _remember(
+  runtime: Runtime, request: DiscordHTTPRequest, response: DiscordHTTPResponse
+) -> None:
+  """Keep the answer in NATS, so a repeat reaching any worker gets it, for the TTL."""
+  assert request.idempotency_key is not None and request.idempotency_ttl is not None
+  answers = await runtime.table(subjects.STATE_BUCKET, DiscordHTTPResponse)
+  try:
+    await answers.put_with_ttl(
+      _answer_key(request.idempotency_key), response, request.idempotency_ttl
+    )
+  except Exception:
+    log.warning(
+      "Could not keep the answer to an idempotency key; a repeat would act again",
+      operation=request.operation,
+      exc_info=True,
+    )
 
 
 def _retry_after(response: DiscordHTTPResponse, headers: Mapping[str, str]) -> float:

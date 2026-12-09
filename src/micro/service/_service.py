@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Any, Literal, Never, Protocol, overload
 
 from nats.aio.msg import Msg
 from nats.aio.subscription import Subscription
-from pydantic import JsonValue, ValidationError
+from pydantic import BaseModel, JsonValue, ValidationError
 
 from micro import log, subjects
 from micro._handling import handling
@@ -64,6 +64,12 @@ class ServiceExtension(Protocol):
   async def stop(self) -> None: ...
 
   def metadata(self) -> dict[str, JsonValue]: ...
+
+
+class _Handled(BaseModel):
+  """The listeners that already handled an event whose other listeners failed."""
+
+  done: list[str]
 
 
 def handler_label(handler: object) -> str:
@@ -139,7 +145,6 @@ class Service(Component):
     self._presence: Presence | None = None
     self.ordered_by_guild = ordered_by_guild
     self._guild_locks: dict[int | None, asyncio.Lock] = {}
-    self._succeeded: dict[int, set[int]] = {}
 
   # Declaration -----------------------------------------------------------------
 
@@ -576,11 +581,18 @@ class Service(Component):
       raise Retry(1.0)
     guild = _guild_of(message.subject)
     sequence = message.metadata.sequence.stream if message.metadata.sequence else 0
-    done = self._succeeded.get(sequence, set())
+    # Who already handled this event, kept in NATS so a redelivery to any replica (or
+    # after a restart) runs only the listeners that failed. Written only on failure.
+    handled = await self.runtime.table(subjects.STATE_BUCKET, _Handled)
+    key = "handled." + re_sub(r"[^A-Za-z0-9_-]+", "_", self.name) + f".{sequence}"
+    redelivered = (message.metadata.num_delivered or 1) > 1
+    record = await handled.get(key) if redelivered else None
+    done = set(record.value.done) if record is not None else set()
     decoded: dict[str, Any] = {}
-    runs: list[tuple[int, _Listener, Awaitable[None]]] = []
-    for index, listener in enumerate(self._listeners):
-      if listener not in matching or index in done:
+    runs: list[tuple[str, _Listener, Awaitable[None]]] = []
+    for listener in self._listeners:
+      name = f"{listener.event.id}:{listener.label}"
+      if listener not in matching or name in done:
         continue
       if listener.guild_id is not None and guild != listener.guild_id:
         continue
@@ -590,14 +602,14 @@ class Service(Component):
           decoded[event.id] = event.decode_json(message.data)
         except ValidationError as exc:
           self._undecodable("events", event.id, event.hash, exc)
-      runs.append((index, listener, self._listen(listener, message, decoded[event.id])))
+      runs.append((name, listener, self._listen(listener, message, decoded[event.id])))
     results = await asyncio.gather(*(run for *_, run in runs), return_exceptions=True)
     failures: list[tuple[_Listener, BaseException]] = []
-    for (index, listener, _), result in zip(runs, results):
+    for (name, listener, _), result in zip(runs, results):
       if isinstance(result, BaseException):
         failures.append((listener, result))
       else:
-        done.add(index)
+        done.add(name)
     for listener, error in failures:
       log.error(
         "Handler %s failed for event %s",
@@ -606,10 +618,11 @@ class Service(Component):
         exc_info=error,
       )
     if failures:
-      # Remember who succeeded so a redelivery to this replica re-runs only failures.
-      self._succeeded[sequence] = done
+      if done:
+        await handled.put(key, _Handled(done=sorted(done)))
       raise Retry(min(2.0 ** ((message.metadata.num_delivered or 1) - 1), 60.0))
-    self._succeeded.pop(sequence, None)
+    if record is not None:
+      await handled.delete(key)
 
   async def _listen(self, listener: _Listener, message: Msg, payload: Any) -> None:
     """Run one listener; a failing `when` predicate fails only that listener."""

@@ -174,9 +174,10 @@ whole decoded answer. :class:`BadRequest` is 400, :class:`Unauthorized` 401,
 :class:`Forbidden` 403, :class:`NotFound` 404, :class:`RateLimited` a 429 that outlasted
 every retry, and :class:`DiscordServerError` any 5xx.
 
-A request may carry an **idempotency key** (``DiscordHTTPRequest.idempotency_key``): the
-worker remembers the answer under that key, so a client that retries after a lost reply
-gets the original answer instead of acting twice. The memory is per worker.
+A request may carry an **idempotency key** (``DiscordHTTPRequest.idempotency_key``) with
+``idempotency_ttl``, how many seconds the caller may retry: the answer is kept in NATS
+under that key for that long, so a repeat that reaches any worker, even after a restart,
+gets the original answer instead of acting twice.
 
 Uploads and audit-log reasons
 -----------------------------
