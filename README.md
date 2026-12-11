@@ -34,6 +34,6 @@ Development: `uv run python scripts/smoke.py` runs the whole stack (NATS, the
 Gateway through hikari's real websocket, interactions, command sync) against a
 fake Discord, `scripts/fake_discord.py`, in about half a minute.
 
-Chat and EverythingBogo was here.
+GoldenChatHappy and EverythingBogo was here.
 
 Msmastr74 was also here
