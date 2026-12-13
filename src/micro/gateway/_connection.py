@@ -76,6 +76,8 @@ class HikariShard:
     self.connection_id: str | None = None
     self.bot: hikari.GatewayBot | None = None
     self._lock = asyncio.Lock()
+    # Hikari schedules raw event listeners as independent tasks. Preserve their order.
+    self._dispatch_lock = asyncio.Lock()
     self._chunked: set[str] = set()
 
   async def start(self) -> None:
@@ -175,38 +177,32 @@ class HikariShard:
   # micro.gateway must not require it), so the event types stay quoted;
   # ruff's UP037 would unquote them and bring back a NameError.
   async def _on_dispatch(self, event: "hikari.ShardPayloadEvent") -> None:  # noqa: UP037
-    if event.name == "READY":
-      self._chunked = set()  # before any await: GUILD_CREATEs are handled alongside
-      if self.connection_id is not None:
-        await self.host.on_connection(self, ConnectionEventKind.INVALIDATED)
-      self.connection_id = str(uuid7())
-      await self.host.on_connection(self, ConnectionEventKind.READY)
-      await self._request_initial_members(event.shard, event.payload)
-    elif event.name == "RESUMED":
-      await self.host.on_connection(self, ConnectionEventKind.RESUMED)
-    elif event.name == "GUILD_DELETE":
-      # An outage or a removal: if the guild comes back, its member list is asked for again.
-      self._chunked.discard(str(event.payload.get("id")))
-    elif event.name == "GUILD_CREATE":
-      # A guild joined after READY is never in READY's list.
+    async with self._dispatch_lock:
+      if event.name == "READY":
+        self._chunked = set()
+        if self.connection_id is not None:
+          await self.host.on_connection(self, ConnectionEventKind.INVALIDATED)
+        self.connection_id = str(uuid7())
+        await self.host.on_connection(self, ConnectionEventKind.READY)
+      elif event.name == "RESUMED":
+        await self.host.on_connection(self, ConnectionEventKind.RESUMED)
+      elif event.name == "GUILD_DELETE":
+        # An outage or removal: ask for the member list when the guild returns.
+        self._chunked.discard(str(event.payload.get("id")))
+      await self.host.on_dispatch(self, event.name, event.payload)
+
+    # Ask only once the GUILD_CREATE has populated state. A member request can
+    # wait for the Gateway rate limiter; do not hold up subsequent dispatches.
+    if event.name == "GUILD_CREATE":
       await self._request_members(event.shard, event.payload.get("id"))
-    await self.host.on_dispatch(self, event.name, event.payload)
 
   async def _on_connected(self, event: "hikari.ShardConnectedEvent") -> None:  # noqa: UP037
-    await self.host.on_connection(self, ConnectionEventKind.CONNECTED)
+    async with self._dispatch_lock:
+      await self.host.on_connection(self, ConnectionEventKind.CONNECTED)
 
   async def _on_disconnected(self, event: "hikari.ShardDisconnectedEvent") -> None:  # noqa: UP037
-    await self.host.on_connection(self, ConnectionEventKind.DISCONNECTED)
-
-  async def _request_initial_members(
-    self,
-    shard: hikari.api.GatewayShard,
-    payload: Mapping[str, Any],
-  ) -> None:
-    guilds = payload.get("guilds")
-    for guild in guilds if isinstance(guilds, list) else ():
-      if isinstance(guild, Mapping):
-        await self._request_members(shard, guild.get("id"))
+    async with self._dispatch_lock:
+      await self.host.on_connection(self, ConnectionEventKind.DISCONNECTED)
 
   async def _request_members(
     self,
