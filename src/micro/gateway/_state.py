@@ -233,7 +233,7 @@ class ShardState:
       case "member":
         return self._member(guild_id, str(arguments.get("user_id")))
       case "role" | "channel":
-        return self._where(operation, str(arguments.get("id")))
+        return self._where(operation, str(arguments.get("id")), guild_id or None)
       case "user":
         found = self._users.get(str(arguments.get("user_id")))
         return None if found is None else {"stamp": found[0], "payload": found[1]}
@@ -324,16 +324,21 @@ class ShardState:
     user = self._users.get(user_id)
     return None if user is None else {**payload, "user": user[1]}
 
-  def _where(self, kind: str, object_id: str) -> JsonValue:
+  def _where(self, kind: str, object_id: str, guild_id: str | None = None) -> JsonValue:
     """An object with a globally unique id (a channel, a role): its guild and payload. A
     thread is a channel too, so a channel is looked for among the threads as well."""
     kinds = ("channel", "thread") if kind == "channel" else (kind,)
-    for guild_id, guild in self._guilds.items():
+    guilds = (
+      self._guilds.items()
+      if guild_id is None
+      else ([(guild_id, self._guilds[guild_id])] if guild_id in self._guilds else [])
+    )
+    for gid, guild in guilds:
       if not guild.available:
         continue
       for each in kinds:
         if payload := guild.objects.get(each, {}).get(object_id):
-          return {"guild_id": guild_id, "payload": payload}
+          return {"guild_id": gid, "payload": payload}
     return None
 
   def _guilds_of(self, user_id: str) -> JsonValue:

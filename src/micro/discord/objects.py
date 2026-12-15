@@ -353,7 +353,7 @@ class Channel(Object, ChannelActions):
     return (
       None
       if self.parent_id is None
-      else await self.context.state.channel(self.parent_id)
+      else await self.context.state.channel(self.parent_id, self.guild_id)
     )
 
   async def permissions_for(self, user_id: int | str) -> Permissions | None:
@@ -395,7 +395,7 @@ class Guild(Object, GuildActions):
 
   async def get_channel(self, channel_id: int | str) -> Channel | None:
     """One channel by id, from what the Gateway holds."""
-    return await self.context.state.channel(channel_id)
+    return await self.context.state.channel(channel_id, self.id)
 
   async def get_role(self, role_id: int | str) -> Role | None:
     """One role by id, from what the Gateway holds."""
@@ -493,7 +493,7 @@ class Message(Object, MessageActions):
 
   async def get_channel(self) -> Channel | None:
     """The channel this message is in, from what the Gateway holds."""
-    return await self.context.state.channel(self.channel_id)
+    return await self.context.state.channel(self.channel_id, self.guild_id)
 
   async def get_guild(self) -> Guild | None:
     """The guild this message is in (`None` for a DM, or if not held)."""

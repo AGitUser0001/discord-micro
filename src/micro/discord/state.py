@@ -41,6 +41,7 @@ from pydantic import JsonValue
 from pydantic_core import from_json, to_json
 
 from micro import subjects
+from micro.discord.enums import ChannelType
 from micro.discord.objects import (
   Application,
   Channel,
@@ -94,6 +95,16 @@ class KnownGuild:
     if self.known_member is not None:
       return self.known_member
     return await self.state.member(self.guild.id, self.user_id)
+
+
+THREAD_TYPES = frozenset(
+  (
+    ChannelType.ANNOUNCEMENT_THREAD,
+    ChannelType.PUBLIC_THREAD,
+    ChannelType.PRIVATE_THREAD,
+  )
+)
+"""The channel types that are threads."""
 
 
 class DiscordState:
@@ -206,16 +217,25 @@ class DiscordState:
       if isinstance(p, dict)
     ]
 
-  async def channel(self, channel_id: int | str) -> Channel | None:
-    """A channel by id alone (it knows its guild).
+  async def channel(
+    self, channel_id: int | str, guild_id: int | str | None = None
+  ) -> Channel | None:
+    """A channel (a thread included) by id. With its guild, only the shard holding that
+    guild is asked; without, every shard is.
 
     Args:
       channel_id: The channel's id.
+      guild_id: The channel's server, when known.
 
     Returns:
-      The channel (a thread included), or `None` if no shard knows it.
+      The channel, or `None` if no shard knows it.
     """
-    found = await self._where("channel", channel_id)
+    if guild_id is None:
+      found = await self._where("channel", channel_id)
+    else:
+      answer = await self._ask_guild(guild_id, "channel", id=str(channel_id))
+      payload = answer.get("payload") if isinstance(answer, dict) else None
+      found = (str(guild_id), payload) if isinstance(payload, dict) else None
     if found is None:
       return None
     return self._make(Channel, {"guild_id": found[0], **found[1]})
@@ -441,7 +461,14 @@ class DiscordState:
       return None
     channel = None
     if channel_id is not None:
-      channel = await self.channel(channel_id)
+      channel = await self.channel(channel_id, guild_id)
+      if channel is not None and channel.type in THREAD_TYPES:
+        # A thread has no overwrites of its own: it takes its parent channel's.
+        channel = (
+          None
+          if channel.parent_id is None
+          else await self.channel(channel.parent_id, guild_id)
+        )
       if channel is None:
         return None
     return compute_permissions(
