@@ -450,7 +450,9 @@ async def runtime_command_scenarios() -> None:
     )
     await app.dynamic.remove("hello", guild_id=500)
     await f.until(lambda: "hello" not in s.names("500"), 10)
-    await asyncio.sleep(0.3)  # let that guild's sync settle before the next check edits it
+    await asyncio.sleep(
+      0.3
+    )  # let that guild's sync settle before the next check edits it
 
     f.commands["500"] = [c for c in f.commands["500"] if c["name"] != "greet"]
     await s.sync.sync()  # someone deleted it in guild 500: a pass does not look
@@ -926,6 +928,20 @@ async def state_scenarios() -> None:
       ]
       == ["1"],
       agrees,
+    )
+
+    threaded = ShardState()
+    threaded.apply("GUILD_CREATE", {"id": "5", "name": "g"}, chunks=False)
+    threaded.apply(
+      "THREAD_CREATE",
+      {"id": "77", "guild_id": "5", "parent_id": "6", "type": 11},
+      chunks=False,
+    )
+    found = cast(dict[str, Any] | None, threaded.answer("channel", {"id": "77"}))
+    check(
+      "a thread is found by a channel lookup",
+      found is not None and found["guild_id"] == "5" and found["payload"]["id"] == "77",
+      found,
     )
 
     big = ShardState()
@@ -2863,7 +2879,9 @@ async def sync_scenarios() -> None:
       "code": 50035,
       "message": "Invalid Form Body",
       "errors": {
-        "0": {"name": {"_errors": [{"code": "X", "message": "Command name is invalid"}]}}
+        "0": {
+          "name": {"_errors": [{"code": "X", "message": "Command name is invalid"}]}
+        }
       },
     }
     f.fail(r"/guilds/500/commands$", method="PUT", status=400, body=invalid, times=None)

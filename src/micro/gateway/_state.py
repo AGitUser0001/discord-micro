@@ -325,10 +325,15 @@ class ShardState:
     return None if user is None else {**payload, "user": user[1]}
 
   def _where(self, kind: str, object_id: str) -> JsonValue:
-    """An object with a globally unique id (a channel, a role): its guild and payload."""
+    """An object with a globally unique id (a channel, a role): its guild and payload. A
+    thread is a channel too, so a channel is looked for among the threads as well."""
+    kinds = ("channel", "thread") if kind == "channel" else (kind,)
     for guild_id, guild in self._guilds.items():
-      if guild.available and (payload := guild.objects.get(kind, {}).get(object_id)):
-        return {"guild_id": guild_id, "payload": payload}
+      if not guild.available:
+        continue
+      for each in kinds:
+        if payload := guild.objects.get(each, {}).get(object_id):
+          return {"guild_id": guild_id, "payload": payload}
     return None
 
   def _guilds_of(self, user_id: str) -> JsonValue:

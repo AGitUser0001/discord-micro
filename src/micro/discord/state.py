@@ -213,7 +213,7 @@ class DiscordState:
       channel_id: The channel's id.
 
     Returns:
-      The channel, or `None` if no shard knows it.
+      The channel (a thread included), or `None` if no shard knows it.
     """
     found = await self._where("channel", channel_id)
     if found is None:
