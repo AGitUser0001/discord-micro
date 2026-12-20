@@ -27,6 +27,7 @@ from ._commands import (
   Marker,
   Registrar,
   _require_async,
+  _validate_menu_name,
   _validate_name,
   convert_options,
   parse_options,
@@ -428,7 +429,7 @@ class Commands(InteractionTemplate):
     def register(handler: Handler) -> Command:
       _require_async(handler)
       command = Command(
-        name,
+        _validate_menu_name(name),
         handler,
         "",
         kind,

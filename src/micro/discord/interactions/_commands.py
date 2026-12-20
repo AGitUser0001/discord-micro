@@ -146,9 +146,17 @@ class OptionSpec:
     return value
 
 
-def _validate_name(name: str, *, lower: bool = True) -> str:
-  if not _NAME.match(name) or (lower and name != name.lower()):
+def _validate_name(name: str) -> str:
+  """A slash command's or an option's name: lowercase, no spaces, 1 to 32 characters."""
+  if not _NAME.match(name) or name != name.lower():
     raise ValueError(f"{name!r} is not a valid Discord command or option name.")
+  return name
+
+
+def _validate_menu_name(name: str) -> str:
+  """A user or message command's name: 1 to 32 characters, any case, spaces allowed."""
+  if not 1 <= len(name) <= 32 or not name.strip():
+    raise ValueError(f"{name!r} is not a valid Discord context menu command name.")
   return name
 
 

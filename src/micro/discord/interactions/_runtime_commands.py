@@ -18,6 +18,7 @@ from ._commands import (
   Handler,
   Option,
   OptionSpec,
+  _validate_menu_name,
   _validate_name,
   command_settings,
 )
@@ -297,7 +298,9 @@ class RuntimeCommands(InteractionTemplate):
     """
     definition: dict[str, JsonValue] = {
       "type": kind,
-      "name": _validate_name(name, lower=kind == CommandType.CHAT),
+      "name": (
+        _validate_name(name) if kind == CommandType.CHAT else _validate_menu_name(name)
+      ),
       "nsfw": nsfw,
     }
     if kind == CommandType.CHAT:
