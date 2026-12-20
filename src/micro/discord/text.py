@@ -35,7 +35,7 @@ def _escape_match(match: Match[str]) -> str:
   if (url := match.groupdict().get("url")) is not None:
     return url
   if (emoji := match["emoji"]) is not None:
-    return "\\<" + emoji.replace("_", "\\_") + "\\>"
+    return "\\<" + emoji.replace("_", "\\_").replace(":", "\\:", 1) + "\\>"
   if match["shortcode"] is not None:
     return "\\:"
   if (marker := match["marker"]) is not None:
@@ -51,7 +51,7 @@ def escape(text: str, *, ignore_links: bool = True) -> str:
   Escapes ``\\ * _ ~ | ```, the ``[`` of a masked link ``[x](y)``, and the markers
   that mean something at the start of a line: ``>`` quotes, ``#`` headings, ``-``
   lists and ``-#`` subtext, and ``1.`` numbered lists. Emoji are made inert too: a
-  custom ``<:name:id>`` becomes ``\\<:name:id\\>``, and a ``:name:`` shortcode, which
+  custom ``<:name:id>`` becomes ``\\<\\:name:id\\>``, and a ``:name:`` shortcode, which
   Discord's client turns into an emoji, becomes ``\\:name:``. With `ignore_links`, URLs
   and ``<scheme:...>`` links are left untouched. Mentions are not markdown; control
   those with allowed mentions.
