@@ -21,7 +21,9 @@ type TimestampStyle = Literal["t", "T", "d", "D", "f", "F", "s", "S", "R"]
 
 _URL = r"<[^:\s>]+:/[^\s>]+>|(?:https?|steam)://[^\s<]+[^<.,:;\"'\]\s]"
 _MARKDOWN = (
-  r"(?P<indent>^[ \t]*)(?P<marker>>|#|-)"
+  r"<(?P<emoji>a?:\w+:\d+)>"
+  r"|(?P<shortcode>:)(?=[\w+-]+:)"
+  r"|(?P<indent>^[ \t]*)(?P<marker>>|#|-)"
   r"|(?P<ordinal>^[ \t]*\d+)(?P<dot>\.)(?=[ \t])"
   r"|(?P<char>[\\*_~|`]|\[(?=[^\n]*\]\([^\n]*\)))"
 )
@@ -32,6 +34,10 @@ _ESCAPE_MARKDOWN_KEEP_LINKS = re.compile(rf"(?P<url>{_URL})|{_MARKDOWN}", re.MUL
 def _escape_match(match: Match[str]) -> str:
   if (url := match.groupdict().get("url")) is not None:
     return url
+  if (emoji := match["emoji"]) is not None:
+    return "\\<" + emoji.replace("_", "\\_") + "\\>"
+  if match["shortcode"] is not None:
+    return "\\:"
   if (marker := match["marker"]) is not None:
     return f"{match['indent']}\\{marker}"
   if (dot := match["dot"]) is not None:
@@ -44,7 +50,9 @@ def escape(text: str, *, ignore_links: bool = True) -> str:
 
   Escapes ``\\ * _ ~ | ```, the ``[`` of a masked link ``[x](y)``, and the markers
   that mean something at the start of a line: ``>`` quotes, ``#`` headings, ``-``
-  lists and ``-#`` subtext, and ``1.`` numbered lists. With `ignore_links`, URLs
+  lists and ``-#`` subtext, and ``1.`` numbered lists. Emoji are made inert too: a
+  custom ``<:name:id>`` becomes ``\\<:name:id\\>``, and a ``:name:`` shortcode, which
+  Discord's client turns into an emoji, becomes ``\\:name:``. With `ignore_links`, URLs
   and ``<scheme:...>`` links are left untouched. Mentions are not markdown; control
   those with allowed mentions.
 

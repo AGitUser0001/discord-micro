@@ -1895,7 +1895,8 @@ async def helper_scenarios() -> None:
     and escape("# a\n- b\n1. c\n> d") == "\\# a\n\\- b\n1\\. c\n\\> d"
     and escape("see https://a.b/c_d_e") == "see https://a.b/c_d_e"
     and escape("[x](https://a.b/c)") == "\\[x](https://a.b/c)"
-    and escape("https://a.b/c_d", ignore_links=False) == r"https://a.b/c\_d",
+    and escape("https://a.b/c_d", ignore_links=False) == r"https://a.b/c\_d"
+    and escape("<:sh:15> :sh:") == r"\<:sh:15\> \:sh:",
   )
 
   import threading
