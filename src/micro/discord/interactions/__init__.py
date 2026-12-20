@@ -21,6 +21,8 @@ from ._commands import (
   CommandOutdated,
   Mentionable,
   Option,
+  validate_command_name,
+  validate_menu_name,
 )
 from ._context import (
   TOKEN_LIFETIME,
@@ -115,4 +117,6 @@ __all__ = (
   "report_failure",
   "route_consumer",
   "sync_commands",
+  "validate_command_name",
+  "validate_menu_name",
 )

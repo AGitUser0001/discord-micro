@@ -18,9 +18,9 @@ from ._commands import (
   Handler,
   Option,
   OptionSpec,
-  _validate_menu_name,
-  _validate_name,
   command_settings,
+  validate_command_name,
+  validate_menu_name,
 )
 from ._context import Interaction
 from ._inject import call
@@ -147,7 +147,7 @@ def option(
   if channel_types and kind != "channel":
     raise ValueError("channel_types is for channel options.")
   return OptionSpec(
-    _validate_name(name),
+    validate_command_name(name),
     name,
     None,
     _KINDS[kind],
@@ -299,7 +299,9 @@ class RuntimeCommands(InteractionTemplate):
     definition: dict[str, JsonValue] = {
       "type": kind,
       "name": (
-        _validate_name(name) if kind == CommandType.CHAT else _validate_menu_name(name)
+        validate_command_name(name)
+        if kind == CommandType.CHAT
+        else validate_menu_name(name)
       ),
       "nsfw": nsfw,
     }

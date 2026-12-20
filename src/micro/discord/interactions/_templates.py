@@ -27,10 +27,10 @@ from ._commands import (
   Marker,
   Registrar,
   _require_async,
-  _validate_menu_name,
-  _validate_name,
   convert_options,
   parse_options,
+  validate_command_name,
+  validate_menu_name,
 )
 from ._context import Interaction
 from ._custom_id import CustomId
@@ -369,7 +369,7 @@ class Commands(InteractionTemplate):
     def register(handler: Handler) -> Command:
       _require_async(handler)
       command = Command(
-        _validate_name(name),
+        validate_command_name(name),
         handler,
         description,
         CommandType.CHAT,
@@ -402,7 +402,7 @@ class Commands(InteractionTemplate):
   ) -> CommandGroup:
     """A slash command whose subcommands are added with `.command(...)`."""
     group = CommandGroup(
-      _validate_name(name),
+      validate_command_name(name),
       description,
       guild_ids=tuple(guild_ids) if guild_ids is not None else self.guild_ids,
       default_member_permissions=default_member_permissions,
@@ -429,7 +429,7 @@ class Commands(InteractionTemplate):
     def register(handler: Handler) -> Command:
       _require_async(handler)
       command = Command(
-        _validate_menu_name(name),
+        validate_menu_name(name),
         handler,
         "",
         kind,

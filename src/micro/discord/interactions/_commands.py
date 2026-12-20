@@ -166,16 +166,30 @@ def _name_char(char: str) -> bool:
   )
 
 
-def _validate_name(name: str) -> str:
-  """A slash command's or an option's name, by Discord's pattern
-  `^[-_ʼ\\p{L}\\p{N}\\p{sc=Deva}\\p{sc=Thai}]{1,32}$`, in lowercase where a letter has one."""
+def validate_command_name(name: str) -> str:
+  """Check a slash command's or an option's name, by Discord's pattern
+  `^[-_ʼ\\p{L}\\p{N}\\p{sc=Deva}\\p{sc=Thai}]{1,32}$`, in lowercase where a letter has one.
+
+  Returns:
+    The name.
+
+  Raises:
+    ValueError: Discord would refuse it.
+  """
   if not 1 <= len(name) <= 32 or name != name.lower() or not all(map(_name_char, name)):
     raise ValueError(f"{name!r} is not a valid Discord command or option name.")
   return name
 
 
-def _validate_menu_name(name: str) -> str:
-  """A user or message command's name: 1 to 32 characters, any case, spaces allowed."""
+def validate_menu_name(name: str) -> str:
+  """Check a user or message command's name: 1 to 32 characters, any case, spaces allowed.
+
+  Returns:
+    The name.
+
+  Raises:
+    ValueError: Discord would refuse it.
+  """
   if not 1 <= len(name) <= 32 or not name.strip():
     raise ValueError(f"{name!r} is not a valid Discord context menu command name.")
   return name
@@ -211,7 +225,7 @@ def parse_options(handler: Handler) -> list[OptionSpec]:
       option = Option(**{**_option_fields(option), "choices": choices})
     specs.append(
       OptionSpec(
-        _validate_name(option.name or parameter.name),
+        validate_command_name(option.name or parameter.name),
         parameter.name,
         annotation,
         _TYPES[annotation],
@@ -320,7 +334,7 @@ class CommandGroup:
     def register(handler: Handler) -> Command:
       _require_async(handler)
       command = Command(
-        _validate_name(name),
+        validate_command_name(name),
         handler,
         description,
         options=parse_options(handler),
@@ -334,7 +348,7 @@ class CommandGroup:
     """Add a nested subcommand group (Discord allows one level)."""
     if self.nested:
       raise ValueError("Discord allows only one level of subcommand groups.")
-    group = CommandGroup(_validate_name(name), description, nested=True)
+    group = CommandGroup(validate_command_name(name), description, nested=True)
     self._add(group)
     return group
 
