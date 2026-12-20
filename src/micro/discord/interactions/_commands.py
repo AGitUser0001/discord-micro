@@ -1,8 +1,8 @@
 """Application commands declared from typed Python functions."""
 
 import inspect
-import re
 import types
+import unicodedata
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from itertools import pairwise
@@ -28,7 +28,18 @@ if TYPE_CHECKING:
   from ._application import Context
   from ._context import Interaction
 
-_NAME = re.compile(r"^[-_\w]{1,32}$")
+_NAME_EXTRA = frozenset("-_\u02bc")
+"""Besides letters and numbers, what a slash command's name may hold (ʼ is U+02BC)."""
+_NAME_SCRIPTS = (
+  (0x0900, 0x0950),  # Devanagari (Unicode's Scripts.txt), for its vowel signs and marks
+  (0x0955, 0x0963),
+  (0x0966, 0x097F),
+  (0xA8E0, 0xA8FF),
+  (0x11B00, 0x11B09),
+  (0x0E01, 0x0E3A),  # Thai
+  (0x0E40, 0x0E5B),
+)
+"""Discord's `\\p{sc=Deva}` and `\\p{sc=Thai}`: the `re` module has no script classes."""
 
 type Handler[**P] = Callable[Concatenate["Context", "Interaction", P], Awaitable[Any]]
 """A command, component or modal handler: `async def f(ctx: Context, interaction: Interaction, ...)`,
@@ -146,9 +157,19 @@ class OptionSpec:
     return value
 
 
+def _name_char(char: str) -> bool:
+  code = ord(char)
+  return (
+    char in _NAME_EXTRA
+    or unicodedata.category(char)[0] in "LN"
+    or any(low <= code <= high for low, high in _NAME_SCRIPTS)
+  )
+
+
 def _validate_name(name: str) -> str:
-  """A slash command's or an option's name: lowercase, no spaces, 1 to 32 characters."""
-  if not _NAME.match(name) or name != name.lower():
+  """A slash command's or an option's name, by Discord's pattern
+  `^[-_ʼ\\p{L}\\p{N}\\p{sc=Deva}\\p{sc=Thai}]{1,32}$`, in lowercase where a letter has one."""
+  if not 1 <= len(name) <= 32 or name != name.lower() or not all(map(_name_char, name)):
     raise ValueError(f"{name!r} is not a valid Discord command or option name.")
   return name
 
