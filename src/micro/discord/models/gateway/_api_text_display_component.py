@@ -18,5 +18,8 @@ class APITextDisplayComponent(BaseModel):
         ),
     ] = None
     content: Annotated[
-        str, Field(description='Text that will be displayed similar to a message')
+        str,
+        Field(
+            description='Text that will be displayed similar to a message (up to 4000 characters)'
+        ),
     ]

@@ -4,11 +4,12 @@ from enum import IntEnum, IntFlag, StrEnum
 from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
-from ._type9 import Type9
-from ._flags40 import Flags40
+from ._type10 import Type10
+from ._flags41 import Flags41
 from ._api_embed_footer import APIEmbedFooter
 from ._api_embed_image import APIEmbedImage
 from ._api_embed_video import APIEmbedVideo
+from ._api_embed_audio import APIEmbedAudio
 from ._api_embed_provider import APIEmbedProvider
 from ._api_embed_author import APIEmbedAuthor
 from ._api_embed_field import APIEmbedField
@@ -23,7 +24,7 @@ class APIEmbed(BaseModel):
         str | None, Field(description='Title of embed\n\nLength limit: 256 characters')
     ] = None
     type: Annotated[
-        Type9 | None,
+        Type10 | None,
         Field(description='Type of embed (always "rich" for webhook embeds)'),
     ] = None
     description: Annotated[
@@ -47,6 +48,9 @@ class APIEmbed(BaseModel):
     video: Annotated[APIEmbedVideo | None, Field(description='Video information')] = (
         None
     )
+    audio: Annotated[APIEmbedAudio | None, Field(description='Audio information')] = (
+        None
+    )
     provider: Annotated[
         APIEmbedProvider | None, Field(description='Provider information')
     ] = None
@@ -64,5 +68,5 @@ class APIEmbed(BaseModel):
         ),
     ] = None
     flags: Annotated[
-        Flags40 | None, Field(description='Embed flags combined as a bitfield')
+        Flags41 | None, Field(description='Embed flags combined as a bitfield')
     ] = None

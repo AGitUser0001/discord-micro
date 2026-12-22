@@ -8,7 +8,7 @@ from ._api_overwrite import APIOverwrite
 from ._default_auto_archive_duration import DefaultAutoArchiveDuration
 from ._api_guild_forum_tag import APIGuildForumTag
 from ._api_guild_forum_default_reaction_emoji import APIGuildForumDefaultReactionEmoji
-from ._flags9 import Flags9
+from ._flags10 import Flags10
 from ._default_sort_order3 import DefaultSortOrder3
 
 
@@ -20,10 +20,10 @@ class APIGuildMediaChannelTypeO1(BaseModel):
     type: Annotated[
         Literal[16],
         Field(
-            description='A channel like forum channels but contains media for server subscriptions'
+            description='A channel that can only contain threads, similar to `GuildForum` channels'
         ),
     ]
-    flags: Flags9 | None = None
+    flags: Flags10 | None = None
     position: Annotated[float, Field(description='Sorting position of the channel')]
     name: Annotated[
         str, Field(description='The name of the channel (1-100 characters)')

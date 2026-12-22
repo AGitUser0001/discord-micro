@@ -4,7 +4,7 @@ from enum import IntEnum, IntFlag, StrEnum
 from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
-from ._type17 import Type17
+from ._type18 import Type18
 from ._api_emoji import APIEmoji
 
 
@@ -18,4 +18,4 @@ class GatewayMessageReactionRemoveDispatchData(BaseModel):
     guild_id: Annotated[str | None, Field(description='The id of the guild')] = None
     emoji: Annotated[APIEmoji, Field(description='The emoji used to react')]
     burst: Annotated[bool, Field(description='True if this is a super-reaction')]
-    type: Annotated[Type17, Field(description='The type of reaction')]
+    type: Annotated[Type18, Field(description='The type of reaction')]

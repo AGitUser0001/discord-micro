@@ -151,6 +151,7 @@ from ._partial_api_announcement_thread_channel_pick_api_channelidtype_partial_ap
 from ._partial_api_announcement_thread_channel_pick_api_channelidtype_partial_apidm_channel import PartialAPIAnnouncementThreadChannelPickAPIChannelidtypePartialAPIDMChannel
 from ._api_message_string_select_interaction_data import APIMessageStringSelectInteractionData
 from ._api_message_button_interaction_data import APIMessageButtonInteractionData
+from ._api_message_menu_action_item_interaction_data import APIMessageMenuActionItemInteractionData
 from ._api_user import APIUser
 from ._partial_api_announcement_thread_channel_pick_api_channelidtype import PartialAPIAnnouncementThreadChannelPickAPIChannelidtype
 from ._partial_apidm_channel_pick_api_channelidtype import PartialAPIDMChannelPickAPIChannelidtype
@@ -179,7 +180,8 @@ class APIMessageComponentInteraction(BaseModel):
         | APIMessageChannelSelectInteractionData
         | APIMessageStringSelectInteractionData
         | APIMessageUserSelectInteractionData
-        | APIMessageButtonInteractionData, Field(discriminator='component_type')] | dict[str, Any], Field(union_mode='left_to_right', description='The command data payload')]
+        | APIMessageButtonInteractionData
+        | APIMessageMenuActionItemInteractionData, Field(discriminator='component_type')] | dict[str, Any], Field(union_mode='left_to_right', description='The command data payload')]
     guild: Annotated[
         APIPartialInteractionGuild | None,
         Field(description='Guild that the interaction was sent from'),
@@ -354,7 +356,9 @@ class APIMessageComponentInteraction(BaseModel):
     version: Annotated[Literal[1], Field(description='Read-only property, always `1`')]
     message: Annotated[
         APIMessage,
-        Field(description='For components, the message they were attached to'),
+        Field(
+            description='For components or modals triggered by components, the message they were attached to'
+        ),
     ]
     app_permissions: Annotated[
         str,

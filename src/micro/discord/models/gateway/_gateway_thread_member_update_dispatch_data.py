@@ -4,7 +4,7 @@ from enum import IntEnum, IntFlag, StrEnum
 from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
-from ._flags64 import Flags64
+from ._flags68 import Flags68
 from ._api_guild_member import APIGuildMember
 
 
@@ -27,7 +27,7 @@ class GatewayThreadMemberUpdateDispatchData(BaseModel):
     join_timestamp: Annotated[
         str, Field(description='An ISO8601 timestamp for when the member last joined')
     ]
-    flags: Annotated[Flags64, Field(description='Member flags combined as a bitfield')]
+    flags: Annotated[Flags68, Field(description='Member flags combined as a bitfield')]
     member: Annotated[
         APIGuildMember | None,
         Field(

@@ -6,7 +6,8 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 
 
-class Flags24(IntFlag):
+class Flags66(IntFlag):
+    integer_0 = 0
     integer_1 = 1
     integer_2 = 2
     integer_4 = 4

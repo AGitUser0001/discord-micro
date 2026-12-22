@@ -4,7 +4,7 @@ from enum import IntEnum, IntFlag, StrEnum
 from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
-from ._flags39 import Flags39
+from ._flags40 import Flags40
 from ._event_webhooks_status import EventWebhooksStatus
 from ._event_webhooks_type import EventWebhooksType
 from ._api_application_install_params import APIApplicationInstallParams
@@ -71,7 +71,7 @@ class APIApplication(BaseModel):
     guild_id: Annotated[
         str | None,
         Field(
-            description='If this application is a game sold on Discord, this field will be the guild to which it has been linked'
+            description='Guild associated with the application. For example, a developer support server.'
         ),
     ] = None
     guild: Annotated[
@@ -93,11 +93,18 @@ class APIApplication(BaseModel):
     cover_image: Annotated[
         str | None,
         Field(
-            description='If this application is a game sold on Discord, this field will be the hash of the image on store embeds'
+            description="The application's default rich presence invite cover image hash"
         ),
     ] = None
-    flags: Annotated[Flags39, Field(description="The application's public flags")]
-    flags_new: Annotated[str, Field(description="The application's public flags")]
+    flags: Annotated[
+        Flags40, Field(description="The application's legacy public flags")
+    ]
+    flags_new: Annotated[
+        str,
+        Field(
+            description="The application's public flags, as a string-serialized integer containing the full set of flag bits"
+        ),
+    ]
     approximate_guild_count: Annotated[
         float | None,
         Field(

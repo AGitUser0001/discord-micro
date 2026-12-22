@@ -9,7 +9,5 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 class NewValue9(IntEnum):
     integer_1 = 1
     integer_2 = 2
+    integer_3 = 3
     integer_4 = 4
-    integer_8 = 8
-    integer_16 = 16
-    integer_32 = 32

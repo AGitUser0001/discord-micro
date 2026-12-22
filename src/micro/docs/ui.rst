@@ -163,6 +163,26 @@ Button styles are ``primary``, ``secondary``, ``success``, ``danger`` (these tak
 builders cover string, user, role, mentionable and channel menus; ``Select`` is an alias of
 ``StringSelect``.
 
+An :class:`OverflowMenu` is a "more" button that opens a menu of :class:`MenuItem`\ s. It goes
+in an ``ActionRow`` beside buttons (it is one of the five) or as a ``Section`` accessory. An item
+has a ``custom_id`` (it is handled like a button) or a ``url``; ``danger=True`` shows it in red.
+Group items under a header with :class:`MenuGroup`; loose items form one group without one.
+
+.. code-block:: python
+
+   ActionRow(
+     Button("Mute", custom_id="mute"),
+     Button("Warn", custom_id="warn", style=ButtonStyle.SECONDARY),
+     OverflowMenu(
+       MenuGroup(
+         MenuItem("Kick", custom_id="kick"),
+         MenuItem("Ban", custom_id="ban", danger=True),
+         label="Additional Actions",
+       ),
+       MenuGroup(MenuItem("View History", url="https://example.com/history")),
+     ),
+   )
+
 Layout components ("v2")
 ------------------------
 
@@ -181,11 +201,26 @@ A message that uses any of these sets Discord's ``IS_COMPONENTS_V2`` flag for yo
      accent_colour=Colour.BLURPLE,
    )
 
+A :class:`Collapsible` holds :class:`CollapsibleItem`\ s, each a plain-text label (and
+description) that shows or hides its components when clicked. Opening and closing happen on each
+user's own client and send no interaction. It goes at the top of a message or in a ``Container``,
+not in another ``Collapsible``.
+
+.. code-block:: python
+
+   Container(
+     TextDisplay("# Version 3.5 Released!"),
+     Collapsible(
+       CollapsibleItem("New Content", TextDisplay("**Bort:** a hoarder type hero"), expanded=True),
+       CollapsibleItem("Fixes", TextDisplay("Stability fixes")),
+     ),
+   )
+
 Modals
 ------
 
 A :class:`Modal` has a ``custom_id``, a title and components: :class:`Label` wraps one input
-(text, select, file upload, radio group, checkbox group or checkbox) and
+(text, select, file upload, radio group, checkbox group, checkbox or colour picker) and
 :class:`TextDisplay` adds explanation.
 
 .. code-block:: python
@@ -200,6 +235,7 @@ A :class:`Modal` has a ``custom_id``, a title and components: :class:`Label` wra
      Label("Severity", RadioGroup("severity", [GroupOption("low"), GroupOption("high")])),
      Label("Notify", CheckboxGroup("notify", [GroupOption("me"), GroupOption("staff")])),
      Label("Confirm", Checkbox("sure")),
+     Label("Accent colour", ColorPicker("accent", default=Colour.BLURPLE)),
    ])
 
 Open it with ``interaction.modal(...)`` and read the submission as described in :doc:`responding`.
@@ -288,6 +324,14 @@ can read them instead of hard-coding Discord's limits:
      - components in it, in all (itself included)
      - 40
      - 1
+   * - ``Collapsible``
+     - items
+     - 10
+     - 1
+   * - ``OverflowMenu``
+     - items, across its groups
+     - 8
+     - 1
    * - ``TextInput``
      - characters of its value
      - 4000
@@ -304,7 +348,7 @@ can read them instead of hard-coding Discord's limits:
      - components
      - 5
      - 1
-   * - ``File``, ``Separator``, ``Checkbox``, ``FileUpload``
+   * - ``File``, ``Separator``, ``Checkbox``, ``ColorPicker``, ``FileUpload``
      - 0
      - none
      - 1
@@ -412,6 +456,10 @@ Reference
    micro.discord.ui.RoleSelect
    micro.discord.ui.MentionableSelect
    micro.discord.ui.ChannelSelect
+   micro.discord.ui.MenuItem
+   micro.discord.ui.MenuGroup
+   micro.discord.ui.OverflowMenu
+   micro.discord.ui.MAX_MENU_ITEMS
    micro.discord.ui.ActionRow
    micro.discord.ui.TextDisplay
    micro.discord.ui.Thumbnail
@@ -421,11 +469,14 @@ Reference
    micro.discord.ui.File
    micro.discord.ui.Separator
    micro.discord.ui.Container
+   micro.discord.ui.CollapsibleItem
+   micro.discord.ui.Collapsible
    micro.discord.ui.TextInput
    micro.discord.ui.GroupOption
    micro.discord.ui.RadioGroup
    micro.discord.ui.CheckboxGroup
    micro.discord.ui.Checkbox
+   micro.discord.ui.ColorPicker
    micro.discord.ui.FileUpload
    micro.discord.ui.Label
    micro.discord.ui.Modal

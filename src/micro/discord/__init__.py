@@ -86,6 +86,9 @@ if TYPE_CHECKING:
   from micro.discord.ui import ChannelSelect as ChannelSelect
   from micro.discord.ui import Checkbox as Checkbox
   from micro.discord.ui import CheckboxGroup as CheckboxGroup
+  from micro.discord.ui import Collapsible as Collapsible
+  from micro.discord.ui import CollapsibleItem as CollapsibleItem
+  from micro.discord.ui import ColorPicker as ColorPicker
   from micro.discord.ui import Component as Component
   from micro.discord.ui import Container as Container
   from micro.discord.ui import Default as Default
@@ -102,7 +105,10 @@ if TYPE_CHECKING:
   from micro.discord.ui import MediaGallery as MediaGallery
   from micro.discord.ui import MediaItem as MediaItem
   from micro.discord.ui import MentionableSelect as MentionableSelect
+  from micro.discord.ui import MenuGroup as MenuGroup
+  from micro.discord.ui import MenuItem as MenuItem
   from micro.discord.ui import Modal as Modal
+  from micro.discord.ui import OverflowMenu as OverflowMenu
   from micro.discord.ui import RadioGroup as RadioGroup
   from micro.discord.ui import RoleSelect as RoleSelect
   from micro.discord.ui import Section as Section
@@ -153,6 +159,12 @@ else:
       "ChannelSelect": ".ui",
       "ChannelType": ".enums",
       "Checkbox": ".ui",
+      "OverflowMenu": ".ui",
+      "MenuItem": ".ui",
+      "MenuGroup": ".ui",
+      "ColorPicker": ".ui",
+      "CollapsibleItem": ".ui",
+      "Collapsible": ".ui",
       "CheckboxGroup": ".ui",
       "Choice": ".interactions",
       "Colour": ".colour",
@@ -241,6 +253,9 @@ __all__ = [
   "Checkbox",
   "CheckboxGroup",
   "Choice",
+  "Collapsible",
+  "CollapsibleItem",
+  "ColorPicker",
   "Colour",
   "ColourLike",
   "CommandType",
@@ -278,6 +293,8 @@ __all__ = [
   "MediaItem",
   "Member",
   "MentionableSelect",
+  "MenuGroup",
+  "MenuItem",
   "Message",
   "Modal",
   "Modals",
@@ -285,6 +302,7 @@ __all__ = [
   "Object",
   "Ok",
   "Option",
+  "OverflowMenu",
   "OverwriteType",
   "PermissionOverwrite",
   "Permissions",

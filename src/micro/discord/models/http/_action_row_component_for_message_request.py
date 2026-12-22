@@ -11,6 +11,7 @@ from ._user_select_component_for_message_request import UserSelectComponentForMe
 from ._button_component_for_message_request import ButtonComponentForMessageRequest
 from ._channel_select_component_for_message_request import ChannelSelectComponentForMessageRequest
 from ._mentionable_select_component_for_message_request import MentionableSelectComponentForMessageRequest
+from ._overflow_menu_component_for_message_request import OverflowMenuComponentForMessageRequest
 from ._role_select_component_for_message_request import RoleSelectComponentForMessageRequest
 from ._string_select_component_for_message_request import StringSelectComponentForMessageRequest
 
@@ -26,6 +27,7 @@ class ActionRowComponentForMessageRequest(DiscordModel):
             ButtonComponentForMessageRequest
             | ChannelSelectComponentForMessageRequest
             | MentionableSelectComponentForMessageRequest
+            | OverflowMenuComponentForMessageRequest
             | RoleSelectComponentForMessageRequest
             | StringSelectComponentForMessageRequest
             | UserSelectComponentForMessageRequest

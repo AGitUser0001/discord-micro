@@ -28,11 +28,11 @@ if TYPE_CHECKING:
   from ._application_command_user_option_response import ApplicationCommandUserOptionResponse as ApplicationCommandUserOptionResponse
   from ._application_event_webhooks_status import ApplicationEventWebhooksStatus as ApplicationEventWebhooksStatus
   from ._application_explicit_content_filter_types import ApplicationExplicitContentFilterTypes as ApplicationExplicitContentFilterTypes
-  from ._description import Description as Description
-  from ._tag import Tag as Tag
   from ._application_identity_provider_auth_type import ApplicationIdentityProviderAuthType as ApplicationIdentityProviderAuthType
   from ._application_integration_type import ApplicationIntegrationType as ApplicationIntegrationType
   from ._application_types import ApplicationTypes as ApplicationTypes
+  from ._description import Description as Description
+  from ._tag import Tag as Tag
   from ._application_user_role_connection_response import ApplicationUserRoleConnectionResponse as ApplicationUserRoleConnectionResponse
   from ._audit_log_action_types import AuditLogActionTypes as AuditLogActionTypes
   from ._audit_log_object_change_response import AuditLogObjectChangeResponse as AuditLogObjectChangeResponse
@@ -54,6 +54,7 @@ if TYPE_CHECKING:
   from ._channel_permission_overwrites import ChannelPermissionOverwrites as ChannelPermissionOverwrites
   from ._channel_types import ChannelTypes as ChannelTypes
   from ._checkbox_group_option_for_request import CheckboxGroupOptionForRequest as CheckboxGroupOptionForRequest
+  from ._collapsible_component_response import CollapsibleComponentResponse as CollapsibleComponentResponse
   from ._connected_account_providers import ConnectedAccountProviders as ConnectedAccountProviders
   from ._connected_account_visibility import ConnectedAccountVisibility as ConnectedAccountVisibility
   from ._content_scan_metadata_response import ContentScanMetadataResponse as ContentScanMetadataResponse
@@ -128,6 +129,7 @@ if TYPE_CHECKING:
   from ._ml_spam_trigger_metadata_response import MLSpamTriggerMetadataResponse as MLSpamTriggerMetadataResponse
   from ._mention_spam_trigger_metadata import MentionSpamTriggerMetadata as MentionSpamTriggerMetadata
   from ._mention_spam_trigger_metadata_response import MentionSpamTriggerMetadataResponse as MentionSpamTriggerMetadataResponse
+  from ._menu_action_item_style_types import MenuActionItemStyleTypes as MenuActionItemStyleTypes
   from ._message_activity_response import MessageActivityResponse as MessageActivityResponse
   from ._message_component_separator_spacing_size import MessageComponentSeparatorSpacingSize as MessageComponentSeparatorSpacingSize
   from ._message_component_types import MessageComponentTypes as MessageComponentTypes
@@ -153,6 +155,7 @@ if TYPE_CHECKING:
   from ._o_auth2_key import OAuth2Key as OAuth2Key
   from ._o_auth2_scopes import OAuth2Scopes as OAuth2Scopes
   from ._onboarding_prompt_type import OnboardingPromptType as OnboardingPromptType
+  from ._overflow_menu_component_response import OverflowMenuComponentResponse as OverflowMenuComponentResponse
   from ._paragraph_form_field_response import ParagraphFormFieldResponse as ParagraphFormFieldResponse
   from ._permissions_response import PermissionsResponse as PermissionsResponse
   from ._poll_layout_types import PollLayoutTypes as PollLayoutTypes
@@ -220,6 +223,7 @@ if TYPE_CHECKING:
   from ._thread_search_tag_setting import ThreadSearchTagSetting as ThreadSearchTagSetting
   from ._thread_sort_order import ThreadSortOrder as ThreadSortOrder
   from ._thread_sorting_mode import ThreadSortingMode as ThreadSortingMode
+  from ._thumbnail_component_sizes import ThumbnailComponentSizes as ThumbnailComponentSizes
   from ._typing_indicator_response import TypingIndicatorResponse as TypingIndicatorResponse
   from ._u_int32_type import UInt32Type as UInt32Type
   from ._unban_user_from_guild_request import UnbanUserFromGuildRequest as UnbanUserFromGuildRequest
@@ -611,6 +615,7 @@ if TYPE_CHECKING:
   from ._application_o_auth2_install_params_response import ApplicationOAuth2InstallParamsResponse as ApplicationOAuth2InstallParamsResponse
   from ._application_role_connections_metadata_item_request import ApplicationRoleConnectionsMetadataItemRequest as ApplicationRoleConnectionsMetadataItemRequest
   from ._application_role_connections_metadata_item_response import ApplicationRoleConnectionsMetadataItemResponse as ApplicationRoleConnectionsMetadataItemResponse
+  from ._application_update_form_partial import ApplicationUpdateFormPartial as ApplicationUpdateFormPartial
   from ._audit_log_entry_response import AuditLogEntryResponse as AuditLogEntryResponse
   from ._block_message_action import BlockMessageAction as BlockMessageAction
   from ._bot_add_guild_member_request import BotAddGuildMemberRequest as BotAddGuildMemberRequest
@@ -626,6 +631,7 @@ if TYPE_CHECKING:
   from ._channel_select_default_value_response import ChannelSelectDefaultValueResponse as ChannelSelectDefaultValueResponse
   from ._checkbox_component_for_modal_request import CheckboxComponentForModalRequest as CheckboxComponentForModalRequest
   from ._checkbox_group_component_for_modal_request import CheckboxGroupComponentForModalRequest as CheckboxGroupComponentForModalRequest
+  from ._color_picker_component_for_modal_request import ColorPickerComponentForModalRequest as ColorPickerComponentForModalRequest
   from ._command_permission_response import CommandPermissionResponse as CommandPermissionResponse
   from ._command_permissions_response import CommandPermissionsResponse as CommandPermissionsResponse
   from ._component_emoji_for_request import ComponentEmojiForRequest as ComponentEmojiForRequest
@@ -686,6 +692,7 @@ if TYPE_CHECKING:
   from ._media_gallery_item_for_message_request import MediaGalleryItemForMessageRequest as MediaGalleryItemForMessageRequest
   from ._media_gallery_item_response import MediaGalleryItemResponse as MediaGalleryItemResponse
   from ._mention_spam_rule_response import MentionSpamRuleResponse as MentionSpamRuleResponse
+  from ._menu_action_item_component_for_message_request import MenuActionItemComponentForMessageRequest as MenuActionItemComponentForMessageRequest
   from ._message_allowed_mentions_request import MessageAllowedMentionsRequest as MessageAllowedMentionsRequest
   from ._message_attachment_request import MessageAttachmentRequest as MessageAttachmentRequest
   from ._message_call_response import MessageCallResponse as MessageCallResponse
@@ -701,6 +708,7 @@ if TYPE_CHECKING:
   from ._my_guild_response import MyGuildResponse as MyGuildResponse
   from ._o_auth2_get_keys import OAuth2GetKeys as OAuth2GetKeys
   from ._onboarding_prompt_option_request import OnboardingPromptOptionRequest as OnboardingPromptOptionRequest
+  from ._overflow_menu_group_request import OverflowMenuGroupRequest as OverflowMenuGroupRequest
   from ._partial_discord_integration_response import PartialDiscordIntegrationResponse as PartialDiscordIntegrationResponse
   from ._partial_external_connection_integration_response import PartialExternalConnectionIntegrationResponse as PartialExternalConnectionIntegrationResponse
   from ._partial_guild_subscription_integration_response import PartialGuildSubscriptionIntegrationResponse as PartialGuildSubscriptionIntegrationResponse
@@ -777,7 +785,6 @@ if TYPE_CHECKING:
   from ._application_command_interaction_metadata_response import ApplicationCommandInteractionMetadataResponse as ApplicationCommandInteractionMetadataResponse
   from ._application_command_subcommand_option import ApplicationCommandSubcommandOption as ApplicationCommandSubcommandOption
   from ._application_command_subcommand_option_response import ApplicationCommandSubcommandOptionResponse as ApplicationCommandSubcommandOptionResponse
-  from ._application_form_partial import ApplicationFormPartial as ApplicationFormPartial
   from ._application_incoming_webhook_response import ApplicationIncomingWebhookResponse as ApplicationIncomingWebhookResponse
   from ._application_integration_type_configuration import ApplicationIntegrationTypeConfiguration as ApplicationIntegrationTypeConfiguration
   from ._application_integration_type_configuration_response import ApplicationIntegrationTypeConfigurationResponse as ApplicationIntegrationTypeConfigurationResponse
@@ -834,6 +841,7 @@ if TYPE_CHECKING:
   from ._o_auth2_get_authorization_response import OAuth2GetAuthorizationResponse as OAuth2GetAuthorizationResponse
   from ._onboarding_prompt_option_response import OnboardingPromptOptionResponse as OnboardingPromptOptionResponse
   from ._onboarding_prompt_response import OnboardingPromptResponse as OnboardingPromptResponse
+  from ._overflow_menu_component_for_message_request import OverflowMenuComponentForMessageRequest as OverflowMenuComponentForMessageRequest
   from ._poll_answer_create_request import PollAnswerCreateRequest as PollAnswerCreateRequest
   from ._poll_answer_details_response import PollAnswerDetailsResponse as PollAnswerDetailsResponse
   from ._poll_answer_response import PollAnswerResponse as PollAnswerResponse
@@ -903,7 +911,7 @@ if TYPE_CHECKING:
   from ._application_command_subcommand_group_option import ApplicationCommandSubcommandGroupOption as ApplicationCommandSubcommandGroupOption
   from ._application_command_subcommand_group_option_response import ApplicationCommandSubcommandGroupOptionResponse as ApplicationCommandSubcommandGroupOptionResponse
   from ._application_command_update_request import ApplicationCommandUpdateRequest as ApplicationCommandUpdateRequest
-  from ._container_component_for_message_request import ContainerComponentForMessageRequest as ContainerComponentForMessageRequest
+  from ._collapsible_item_request import CollapsibleItemRequest as CollapsibleItemRequest
   from ._container_component_response import ContainerComponentResponse as ContainerComponentResponse
   from ._created_thread_response import CreatedThreadResponse as CreatedThreadResponse
   from ._default_keyword_list_upsert_request import DefaultKeywordListUpsertRequest as DefaultKeywordListUpsertRequest
@@ -915,25 +923,15 @@ if TYPE_CHECKING:
   from ._guild_preview_response import GuildPreviewResponse as GuildPreviewResponse
   from ._guild_response import GuildResponse as GuildResponse
   from ._guild_template_response import GuildTemplateResponse as GuildTemplateResponse
-  from ._incoming_webhook_interaction_request import IncomingWebhookInteractionRequest as IncomingWebhookInteractionRequest
-  from ._incoming_webhook_request_partial import IncomingWebhookRequestPartial as IncomingWebhookRequestPartial
-  from ._incoming_webhook_update_for_interaction_callback_request_partial import IncomingWebhookUpdateForInteractionCallbackRequestPartial as IncomingWebhookUpdateForInteractionCallbackRequestPartial
-  from ._incoming_webhook_update_request_partial import IncomingWebhookUpdateRequestPartial as IncomingWebhookUpdateRequestPartial
   from ._label_component_for_modal_request import LabelComponentForModalRequest as LabelComponentForModalRequest
   from ._list_guild_soundboard_sounds_response import ListGuildSoundboardSoundsResponse as ListGuildSoundboardSoundsResponse
-  from ._message_create_request import MessageCreateRequest as MessageCreateRequest
-  from ._message_edit_request_partial import MessageEditRequestPartial as MessageEditRequestPartial
   from ._message_embed_response import MessageEmbedResponse as MessageEmbedResponse
   from ._minimal_content_message_response import MinimalContentMessageResponse as MinimalContentMessageResponse
   from ._modal_interaction_callback_request_data import ModalInteractionCallbackRequestData as ModalInteractionCallbackRequestData
   from ._private_application_response import PrivateApplicationResponse as PrivateApplicationResponse
-  from ._sdk_message_request import SDKMessageRequest as SDKMessageRequest
   from ._scheduled_event_response import ScheduledEventResponse as ScheduledEventResponse
-  from ._update_message_interaction_callback_request import UpdateMessageInteractionCallbackRequest as UpdateMessageInteractionCallbackRequest
   from ._bulk_set_application_commands_request import BulkSetApplicationCommandsRequest as BulkSetApplicationCommandsRequest
   from ._bulk_set_guild_application_commands_request import BulkSetGuildApplicationCommandsRequest as BulkSetGuildApplicationCommandsRequest
-  from ._create_message_request import CreateMessageRequest as CreateMessageRequest
-  from ._update_message_request import UpdateMessageRequest as UpdateMessageRequest
   from ._create_auto_moderation_rule_request import CreateAutoModerationRuleRequest as CreateAutoModerationRuleRequest
   from ._update_auto_moderation_rule_request import UpdateAutoModerationRuleRequest as UpdateAutoModerationRuleRequest
   from ._list_guild_integrations_response200 import ListGuildIntegrationsResponse200 as ListGuildIntegrationsResponse200
@@ -942,31 +940,41 @@ if TYPE_CHECKING:
   from ._get_guild_scheduled_event_response200 import GetGuildScheduledEventResponse200 as GetGuildScheduledEventResponse200
   from ._update_guild_scheduled_event_response200 import UpdateGuildScheduledEventResponse200 as UpdateGuildScheduledEventResponse200
   from ._list_guild_templates_response200 import ListGuildTemplatesResponse200 as ListGuildTemplatesResponse200
-  from ._execute_webhook_request import ExecuteWebhookRequest as ExecuteWebhookRequest
-  from ._update_original_webhook_message_request import UpdateOriginalWebhookMessageRequest as UpdateOriginalWebhookMessageRequest
-  from ._update_webhook_message_request import UpdateWebhookMessageRequest as UpdateWebhookMessageRequest
   from ._application_command_create_request import ApplicationCommandCreateRequest as ApplicationCommandCreateRequest
   from ._application_command_patch_request_partial import ApplicationCommandPatchRequestPartial as ApplicationCommandPatchRequestPartial
   from ._application_command_response import ApplicationCommandResponse as ApplicationCommandResponse
-  from ._base_create_message_create_request import BaseCreateMessageCreateRequest as BaseCreateMessageCreateRequest
-  from ._create_forum_thread_request import CreateForumThreadRequest as CreateForumThreadRequest
-  from ._create_message_interaction_callback_request import CreateMessageInteractionCallbackRequest as CreateMessageInteractionCallbackRequest
+  from ._collapsible_component_for_message_request import CollapsibleComponentForMessageRequest as CollapsibleComponentForMessageRequest
+  from ._container_component_for_message_request import ContainerComponentForMessageRequest as ContainerComponentForMessageRequest
   from ._guild_audit_log_response import GuildAuditLogResponse as GuildAuditLogResponse
   from ._guild_invite_response import GuildInviteResponse as GuildInviteResponse
+  from ._incoming_webhook_interaction_request import IncomingWebhookInteractionRequest as IncomingWebhookInteractionRequest
+  from ._incoming_webhook_request_partial import IncomingWebhookRequestPartial as IncomingWebhookRequestPartial
+  from ._incoming_webhook_update_for_interaction_callback_request_partial import IncomingWebhookUpdateForInteractionCallbackRequestPartial as IncomingWebhookUpdateForInteractionCallbackRequestPartial
+  from ._incoming_webhook_update_request_partial import IncomingWebhookUpdateRequestPartial as IncomingWebhookUpdateRequestPartial
+  from ._message_create_request import MessageCreateRequest as MessageCreateRequest
+  from ._message_edit_request_partial import MessageEditRequestPartial as MessageEditRequestPartial
   from ._message_snapshot_response import MessageSnapshotResponse as MessageSnapshotResponse
   from ._modal_interaction_callback_request import ModalInteractionCallbackRequest as ModalInteractionCallbackRequest
+  from ._sdk_message_request import SDKMessageRequest as SDKMessageRequest
+  from ._update_message_interaction_callback_request import UpdateMessageInteractionCallbackRequest as UpdateMessageInteractionCallbackRequest
   from ._list_application_commands_response200 import ListApplicationCommandsResponse200 as ListApplicationCommandsResponse200
   from ._bulk_set_application_commands_response200 import BulkSetApplicationCommandsResponse200 as BulkSetApplicationCommandsResponse200
   from ._list_guild_application_commands_response200 import ListGuildApplicationCommandsResponse200 as ListGuildApplicationCommandsResponse200
   from ._bulk_set_guild_application_commands_response200 import BulkSetGuildApplicationCommandsResponse200 as BulkSetGuildApplicationCommandsResponse200
   from ._list_channel_invites_response200 import ListChannelInvitesResponse200 as ListChannelInvitesResponse200
   from ._create_channel_invite_response200 import CreateChannelInviteResponse200 as CreateChannelInviteResponse200
-  from ._create_thread_request import CreateThreadRequest as CreateThreadRequest
+  from ._create_message_request import CreateMessageRequest as CreateMessageRequest
+  from ._update_message_request import UpdateMessageRequest as UpdateMessageRequest
   from ._list_guild_invites_response200 import ListGuildInvitesResponse200 as ListGuildInvitesResponse200
-  from ._create_interaction_response_request import CreateInteractionResponseRequest as CreateInteractionResponseRequest
   from ._invite_resolve_response200 import InviteResolveResponse200 as InviteResolveResponse200
   from ._invite_revoke_response200 import InviteRevokeResponse200 as InviteRevokeResponse200
+  from ._execute_webhook_request import ExecuteWebhookRequest as ExecuteWebhookRequest
+  from ._update_original_webhook_message_request import UpdateOriginalWebhookMessageRequest as UpdateOriginalWebhookMessageRequest
+  from ._update_webhook_message_request import UpdateWebhookMessageRequest as UpdateWebhookMessageRequest
+  from ._base_create_message_create_request import BaseCreateMessageCreateRequest as BaseCreateMessageCreateRequest
   from ._basic_message_response import BasicMessageResponse as BasicMessageResponse
+  from ._create_forum_thread_request import CreateForumThreadRequest as CreateForumThreadRequest
+  from ._create_message_interaction_callback_request import CreateMessageInteractionCallbackRequest as CreateMessageInteractionCallbackRequest
   from ._message_response import MessageResponse as MessageResponse
   from ._pinned_message_response import PinnedMessageResponse as PinnedMessageResponse
   from ._pinned_messages_response import PinnedMessagesResponse as PinnedMessagesResponse
@@ -976,6 +984,8 @@ if TYPE_CHECKING:
   from ._update_message_interaction_callback_response import UpdateMessageInteractionCallbackResponse as UpdateMessageInteractionCallbackResponse
   from ._list_messages_response200 import ListMessagesResponse200 as ListMessagesResponse200
   from ._deprecated_list_pins_response200 import DeprecatedListPinsResponse200 as DeprecatedListPinsResponse200
+  from ._create_thread_request import CreateThreadRequest as CreateThreadRequest
+  from ._create_interaction_response_request import CreateInteractionResponseRequest as CreateInteractionResponseRequest
   from ._create_message_interaction_callback_response import CreateMessageInteractionCallbackResponse as CreateMessageInteractionCallbackResponse
   from ._guild_search_response import GuildSearchResponse as GuildSearchResponse
   from ._interaction_callback_response import InteractionCallbackResponse as InteractionCallbackResponse
@@ -1007,11 +1017,11 @@ else:
     "ApplicationCommandUserOptionResponse": "_application_command_user_option_response",
     "ApplicationEventWebhooksStatus": "_application_event_webhooks_status",
     "ApplicationExplicitContentFilterTypes": "_application_explicit_content_filter_types",
-    "Description": "_description",
-    "Tag": "_tag",
     "ApplicationIdentityProviderAuthType": "_application_identity_provider_auth_type",
     "ApplicationIntegrationType": "_application_integration_type",
     "ApplicationTypes": "_application_types",
+    "Description": "_description",
+    "Tag": "_tag",
     "ApplicationUserRoleConnectionResponse": "_application_user_role_connection_response",
     "AuditLogActionTypes": "_audit_log_action_types",
     "AuditLogObjectChangeResponse": "_audit_log_object_change_response",
@@ -1033,6 +1043,7 @@ else:
     "ChannelPermissionOverwrites": "_channel_permission_overwrites",
     "ChannelTypes": "_channel_types",
     "CheckboxGroupOptionForRequest": "_checkbox_group_option_for_request",
+    "CollapsibleComponentResponse": "_collapsible_component_response",
     "ConnectedAccountProviders": "_connected_account_providers",
     "ConnectedAccountVisibility": "_connected_account_visibility",
     "ContentScanMetadataResponse": "_content_scan_metadata_response",
@@ -1107,6 +1118,7 @@ else:
     "MLSpamTriggerMetadataResponse": "_ml_spam_trigger_metadata_response",
     "MentionSpamTriggerMetadata": "_mention_spam_trigger_metadata",
     "MentionSpamTriggerMetadataResponse": "_mention_spam_trigger_metadata_response",
+    "MenuActionItemStyleTypes": "_menu_action_item_style_types",
     "MessageActivityResponse": "_message_activity_response",
     "MessageComponentSeparatorSpacingSize": "_message_component_separator_spacing_size",
     "MessageComponentTypes": "_message_component_types",
@@ -1132,6 +1144,7 @@ else:
     "OAuth2Key": "_o_auth2_key",
     "OAuth2Scopes": "_o_auth2_scopes",
     "OnboardingPromptType": "_onboarding_prompt_type",
+    "OverflowMenuComponentResponse": "_overflow_menu_component_response",
     "ParagraphFormFieldResponse": "_paragraph_form_field_response",
     "PermissionsResponse": "_permissions_response",
     "PollLayoutTypes": "_poll_layout_types",
@@ -1199,6 +1212,7 @@ else:
     "ThreadSearchTagSetting": "_thread_search_tag_setting",
     "ThreadSortOrder": "_thread_sort_order",
     "ThreadSortingMode": "_thread_sorting_mode",
+    "ThumbnailComponentSizes": "_thumbnail_component_sizes",
     "TypingIndicatorResponse": "_typing_indicator_response",
     "UInt32Type": "_u_int32_type",
     "UnbanUserFromGuildRequest": "_unban_user_from_guild_request",
@@ -1590,6 +1604,7 @@ else:
     "ApplicationOAuth2InstallParamsResponse": "_application_o_auth2_install_params_response",
     "ApplicationRoleConnectionsMetadataItemRequest": "_application_role_connections_metadata_item_request",
     "ApplicationRoleConnectionsMetadataItemResponse": "_application_role_connections_metadata_item_response",
+    "ApplicationUpdateFormPartial": "_application_update_form_partial",
     "AuditLogEntryResponse": "_audit_log_entry_response",
     "BlockMessageAction": "_block_message_action",
     "BotAddGuildMemberRequest": "_bot_add_guild_member_request",
@@ -1605,6 +1620,7 @@ else:
     "ChannelSelectDefaultValueResponse": "_channel_select_default_value_response",
     "CheckboxComponentForModalRequest": "_checkbox_component_for_modal_request",
     "CheckboxGroupComponentForModalRequest": "_checkbox_group_component_for_modal_request",
+    "ColorPickerComponentForModalRequest": "_color_picker_component_for_modal_request",
     "CommandPermissionResponse": "_command_permission_response",
     "CommandPermissionsResponse": "_command_permissions_response",
     "ComponentEmojiForRequest": "_component_emoji_for_request",
@@ -1665,6 +1681,7 @@ else:
     "MediaGalleryItemForMessageRequest": "_media_gallery_item_for_message_request",
     "MediaGalleryItemResponse": "_media_gallery_item_response",
     "MentionSpamRuleResponse": "_mention_spam_rule_response",
+    "MenuActionItemComponentForMessageRequest": "_menu_action_item_component_for_message_request",
     "MessageAllowedMentionsRequest": "_message_allowed_mentions_request",
     "MessageAttachmentRequest": "_message_attachment_request",
     "MessageCallResponse": "_message_call_response",
@@ -1680,6 +1697,7 @@ else:
     "MyGuildResponse": "_my_guild_response",
     "OAuth2GetKeys": "_o_auth2_get_keys",
     "OnboardingPromptOptionRequest": "_onboarding_prompt_option_request",
+    "OverflowMenuGroupRequest": "_overflow_menu_group_request",
     "PartialDiscordIntegrationResponse": "_partial_discord_integration_response",
     "PartialExternalConnectionIntegrationResponse": "_partial_external_connection_integration_response",
     "PartialGuildSubscriptionIntegrationResponse": "_partial_guild_subscription_integration_response",
@@ -1756,7 +1774,6 @@ else:
     "ApplicationCommandInteractionMetadataResponse": "_application_command_interaction_metadata_response",
     "ApplicationCommandSubcommandOption": "_application_command_subcommand_option",
     "ApplicationCommandSubcommandOptionResponse": "_application_command_subcommand_option_response",
-    "ApplicationFormPartial": "_application_form_partial",
     "ApplicationIncomingWebhookResponse": "_application_incoming_webhook_response",
     "ApplicationIntegrationTypeConfiguration": "_application_integration_type_configuration",
     "ApplicationIntegrationTypeConfigurationResponse": "_application_integration_type_configuration_response",
@@ -1813,6 +1830,7 @@ else:
     "OAuth2GetAuthorizationResponse": "_o_auth2_get_authorization_response",
     "OnboardingPromptOptionResponse": "_onboarding_prompt_option_response",
     "OnboardingPromptResponse": "_onboarding_prompt_response",
+    "OverflowMenuComponentForMessageRequest": "_overflow_menu_component_for_message_request",
     "PollAnswerCreateRequest": "_poll_answer_create_request",
     "PollAnswerDetailsResponse": "_poll_answer_details_response",
     "PollAnswerResponse": "_poll_answer_response",
@@ -1882,7 +1900,7 @@ else:
     "ApplicationCommandSubcommandGroupOption": "_application_command_subcommand_group_option",
     "ApplicationCommandSubcommandGroupOptionResponse": "_application_command_subcommand_group_option_response",
     "ApplicationCommandUpdateRequest": "_application_command_update_request",
-    "ContainerComponentForMessageRequest": "_container_component_for_message_request",
+    "CollapsibleItemRequest": "_collapsible_item_request",
     "ContainerComponentResponse": "_container_component_response",
     "CreatedThreadResponse": "_created_thread_response",
     "DefaultKeywordListUpsertRequest": "_default_keyword_list_upsert_request",
@@ -1894,25 +1912,15 @@ else:
     "GuildPreviewResponse": "_guild_preview_response",
     "GuildResponse": "_guild_response",
     "GuildTemplateResponse": "_guild_template_response",
-    "IncomingWebhookInteractionRequest": "_incoming_webhook_interaction_request",
-    "IncomingWebhookRequestPartial": "_incoming_webhook_request_partial",
-    "IncomingWebhookUpdateForInteractionCallbackRequestPartial": "_incoming_webhook_update_for_interaction_callback_request_partial",
-    "IncomingWebhookUpdateRequestPartial": "_incoming_webhook_update_request_partial",
     "LabelComponentForModalRequest": "_label_component_for_modal_request",
     "ListGuildSoundboardSoundsResponse": "_list_guild_soundboard_sounds_response",
-    "MessageCreateRequest": "_message_create_request",
-    "MessageEditRequestPartial": "_message_edit_request_partial",
     "MessageEmbedResponse": "_message_embed_response",
     "MinimalContentMessageResponse": "_minimal_content_message_response",
     "ModalInteractionCallbackRequestData": "_modal_interaction_callback_request_data",
     "PrivateApplicationResponse": "_private_application_response",
-    "SDKMessageRequest": "_sdk_message_request",
     "ScheduledEventResponse": "_scheduled_event_response",
-    "UpdateMessageInteractionCallbackRequest": "_update_message_interaction_callback_request",
     "BulkSetApplicationCommandsRequest": "_bulk_set_application_commands_request",
     "BulkSetGuildApplicationCommandsRequest": "_bulk_set_guild_application_commands_request",
-    "CreateMessageRequest": "_create_message_request",
-    "UpdateMessageRequest": "_update_message_request",
     "CreateAutoModerationRuleRequest": "_create_auto_moderation_rule_request",
     "UpdateAutoModerationRuleRequest": "_update_auto_moderation_rule_request",
     "ListGuildIntegrationsResponse200": "_list_guild_integrations_response200",
@@ -1921,31 +1929,41 @@ else:
     "GetGuildScheduledEventResponse200": "_get_guild_scheduled_event_response200",
     "UpdateGuildScheduledEventResponse200": "_update_guild_scheduled_event_response200",
     "ListGuildTemplatesResponse200": "_list_guild_templates_response200",
-    "ExecuteWebhookRequest": "_execute_webhook_request",
-    "UpdateOriginalWebhookMessageRequest": "_update_original_webhook_message_request",
-    "UpdateWebhookMessageRequest": "_update_webhook_message_request",
     "ApplicationCommandCreateRequest": "_application_command_create_request",
     "ApplicationCommandPatchRequestPartial": "_application_command_patch_request_partial",
     "ApplicationCommandResponse": "_application_command_response",
-    "BaseCreateMessageCreateRequest": "_base_create_message_create_request",
-    "CreateForumThreadRequest": "_create_forum_thread_request",
-    "CreateMessageInteractionCallbackRequest": "_create_message_interaction_callback_request",
+    "CollapsibleComponentForMessageRequest": "_collapsible_component_for_message_request",
+    "ContainerComponentForMessageRequest": "_container_component_for_message_request",
     "GuildAuditLogResponse": "_guild_audit_log_response",
     "GuildInviteResponse": "_guild_invite_response",
+    "IncomingWebhookInteractionRequest": "_incoming_webhook_interaction_request",
+    "IncomingWebhookRequestPartial": "_incoming_webhook_request_partial",
+    "IncomingWebhookUpdateForInteractionCallbackRequestPartial": "_incoming_webhook_update_for_interaction_callback_request_partial",
+    "IncomingWebhookUpdateRequestPartial": "_incoming_webhook_update_request_partial",
+    "MessageCreateRequest": "_message_create_request",
+    "MessageEditRequestPartial": "_message_edit_request_partial",
     "MessageSnapshotResponse": "_message_snapshot_response",
     "ModalInteractionCallbackRequest": "_modal_interaction_callback_request",
+    "SDKMessageRequest": "_sdk_message_request",
+    "UpdateMessageInteractionCallbackRequest": "_update_message_interaction_callback_request",
     "ListApplicationCommandsResponse200": "_list_application_commands_response200",
     "BulkSetApplicationCommandsResponse200": "_bulk_set_application_commands_response200",
     "ListGuildApplicationCommandsResponse200": "_list_guild_application_commands_response200",
     "BulkSetGuildApplicationCommandsResponse200": "_bulk_set_guild_application_commands_response200",
     "ListChannelInvitesResponse200": "_list_channel_invites_response200",
     "CreateChannelInviteResponse200": "_create_channel_invite_response200",
-    "CreateThreadRequest": "_create_thread_request",
+    "CreateMessageRequest": "_create_message_request",
+    "UpdateMessageRequest": "_update_message_request",
     "ListGuildInvitesResponse200": "_list_guild_invites_response200",
-    "CreateInteractionResponseRequest": "_create_interaction_response_request",
     "InviteResolveResponse200": "_invite_resolve_response200",
     "InviteRevokeResponse200": "_invite_revoke_response200",
+    "ExecuteWebhookRequest": "_execute_webhook_request",
+    "UpdateOriginalWebhookMessageRequest": "_update_original_webhook_message_request",
+    "UpdateWebhookMessageRequest": "_update_webhook_message_request",
+    "BaseCreateMessageCreateRequest": "_base_create_message_create_request",
     "BasicMessageResponse": "_basic_message_response",
+    "CreateForumThreadRequest": "_create_forum_thread_request",
+    "CreateMessageInteractionCallbackRequest": "_create_message_interaction_callback_request",
     "MessageResponse": "_message_response",
     "PinnedMessageResponse": "_pinned_message_response",
     "PinnedMessagesResponse": "_pinned_messages_response",
@@ -1955,6 +1973,8 @@ else:
     "UpdateMessageInteractionCallbackResponse": "_update_message_interaction_callback_response",
     "ListMessagesResponse200": "_list_messages_response200",
     "DeprecatedListPinsResponse200": "_deprecated_list_pins_response200",
+    "CreateThreadRequest": "_create_thread_request",
+    "CreateInteractionResponseRequest": "_create_interaction_response_request",
     "CreateMessageInteractionCallbackResponse": "_create_message_interaction_callback_response",
     "GuildSearchResponse": "_guild_search_response",
     "InteractionCallbackResponse": "_interaction_callback_response",
@@ -2039,7 +2059,6 @@ __all__ = (
   "ApplicationCommandUserOptionResponse",
   "ApplicationEventWebhooksStatus",
   "ApplicationExplicitContentFilterTypes",
-  "ApplicationFormPartial",
   "ApplicationIdentityProviderAuthType",
   "ApplicationIncomingWebhookResponse",
   "ApplicationIntegrationType",
@@ -2051,6 +2070,7 @@ __all__ = (
   "ApplicationRoleConnectionsMetadataItemRequest",
   "ApplicationRoleConnectionsMetadataItemResponse",
   "ApplicationTypes",
+  "ApplicationUpdateFormPartial",
   "ApplicationUserRoleConnectionResponse",
   "ApplicationsGetActivityInstanceParametersPath",
   "AttachmentExtensionItem",
@@ -2125,7 +2145,11 @@ __all__ = (
   "CheckboxComponentForModalRequest",
   "CheckboxGroupComponentForModalRequest",
   "CheckboxGroupOptionForRequest",
+  "CollapsibleComponentForMessageRequest",
+  "CollapsibleComponentResponse",
+  "CollapsibleItemRequest",
   "Color",
+  "ColorPickerComponentForModalRequest",
   "CommandPermissionResponse",
   "CommandPermissionsResponse",
   "ComponentEmojiForRequest",
@@ -2596,6 +2620,8 @@ __all__ = (
   "MentionableSelectComponentForMessageRequest",
   "MentionableSelectComponentForModalRequest",
   "MentionableSelectComponentResponse",
+  "MenuActionItemComponentForMessageRequest",
+  "MenuActionItemStyleTypes",
   "MessageActivityResponse",
   "MessageAllowedMentionsRequest",
   "MessageAttachmentRequest",
@@ -2658,6 +2684,9 @@ __all__ = (
   "OnboardingPromptOptionResponse",
   "OnboardingPromptResponse",
   "OnboardingPromptType",
+  "OverflowMenuComponentForMessageRequest",
+  "OverflowMenuComponentResponse",
+  "OverflowMenuGroupRequest",
   "ParagraphFormFieldResponse",
   "PartialDiscordIntegrationResponse",
   "PartialExternalConnectionIntegrationResponse",
@@ -2811,6 +2840,7 @@ __all__ = (
   "ThreadsResponse",
   "ThumbnailComponentForMessageRequest",
   "ThumbnailComponentResponse",
+  "ThumbnailComponentSizes",
   "TriggerTypingIndicatorParametersPath",
   "TypingIndicatorResponse",
   "UInt32Type",

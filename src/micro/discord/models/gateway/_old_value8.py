@@ -9,5 +9,3 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 class OldValue8(IntEnum):
     integer_1 = 1
     integer_2 = 2
-    integer_3 = 3
-    integer_4 = 4

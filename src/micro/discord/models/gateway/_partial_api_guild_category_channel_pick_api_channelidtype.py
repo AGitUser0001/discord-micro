@@ -5,7 +5,7 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from ._api_overwrite import APIOverwrite
-from ._flags24 import Flags24
+from ._flags25 import Flags25
 
 
 class PartialAPIGuildCategoryChannelPickAPIChannelidtype(BaseModel):
@@ -17,7 +17,7 @@ class PartialAPIGuildCategoryChannelPickAPIChannelidtype(BaseModel):
         Literal[4],
         Field(description='An organizational category that contains up to 50 channels'),
     ]
-    flags: Flags24 | None = None
+    flags: Flags25 | None = None
     position: Annotated[
         float | None, Field(description='Sorting position of the channel')
     ] = None

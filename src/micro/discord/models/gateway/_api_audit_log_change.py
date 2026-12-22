@@ -23,6 +23,7 @@ from ._api_audit_log_change_key_color import APIAuditLogChangeKeyColor
 from ._api_audit_log_change_key_communication_disabled_until import APIAuditLogChangeKeyCommunicationDisabledUntil
 from ._api_audit_log_change_key_deaf import APIAuditLogChangeKeyDeaf
 from ._api_audit_log_change_key_default_auto_archive_duration import APIAuditLogChangeKeyDefaultAutoArchiveDuration
+from ._api_audit_log_change_key_default_channel_ids import APIAuditLogChangeKeyDefaultChannelIds
 from ._api_audit_log_change_key_default_message_notifications import APIAuditLogChangeKeyDefaultMessageNotifications
 from ._api_audit_log_change_key_default_reaction_emoji import APIAuditLogChangeKeyDefaultReactionEmoji
 from ._api_audit_log_change_key_default_thread_rate_limit_per_user import APIAuditLogChangeKeyDefaultThreadRateLimitPerUser
@@ -47,6 +48,7 @@ from ._api_audit_log_change_key_hoist import APIAuditLogChangeKeyHoist
 from ._api_audit_log_change_key_icon_hash import APIAuditLogChangeKeyIconHash
 from ._api_audit_log_change_key_id import APIAuditLogChangeKeyId
 from ._api_audit_log_change_key_image_hash import APIAuditLogChangeKeyImageHash
+from ._api_audit_log_change_key_in_onboarding import APIAuditLogChangeKeyInOnboarding
 from ._api_audit_log_change_key_inviter_id import APIAuditLogChangeKeyInviterId
 from ._api_audit_log_change_key_location import APIAuditLogChangeKeyLocation
 from ._api_audit_log_change_key_locked import APIAuditLogChangeKeyLocked
@@ -54,6 +56,7 @@ from ._api_audit_log_change_key_mfa_level import APIAuditLogChangeKeyMFALevel
 from ._api_audit_log_change_key_max_age import APIAuditLogChangeKeyMaxAge
 from ._api_audit_log_change_key_max_uses import APIAuditLogChangeKeyMaxUses
 from ._api_audit_log_change_key_mentionable import APIAuditLogChangeKeyMentionable
+from ._api_audit_log_change_key_mode import APIAuditLogChangeKeyMode
 from ._api_audit_log_change_key_mute import APIAuditLogChangeKeyMute
 from ._api_audit_log_change_key_nsfw import APIAuditLogChangeKeyNSFW
 from ._api_audit_log_change_key_name import APIAuditLogChangeKeyName
@@ -70,8 +73,10 @@ from ._api_audit_log_change_key_public_updates_channel_id import APIAuditLogChan
 from ._api_audit_log_change_key_rtc_region import APIAuditLogChangeKeyRTCRegion
 from ._api_audit_log_change_key_rate_limit_per_user import APIAuditLogChangeKeyRateLimitPerUser
 from ._api_audit_log_change_key_region import APIAuditLogChangeKeyRegion
+from ._api_audit_log_change_key_required import APIAuditLogChangeKeyRequired
 from ._api_audit_log_change_key_rules_channel_id import APIAuditLogChangeKeyRulesChannelId
 from ._api_audit_log_change_key_safety_alerts_channel_id import APIAuditLogChangeKeySafetyAlertsChannelId
+from ._api_audit_log_change_key_single_select import APIAuditLogChangeKeySingleSelect
 from ._api_audit_log_change_key_sound_id import APIAuditLogChangeKeySoundId
 from ._api_audit_log_change_key_splash_hash import APIAuditLogChangeKeySplashHash
 from ._api_audit_log_change_key_status import APIAuditLogChangeKeyStatus
@@ -79,6 +84,7 @@ from ._api_audit_log_change_key_system_channel_flags import APIAuditLogChangeKey
 from ._api_audit_log_change_key_system_channel_id import APIAuditLogChangeKeySystemChannelId
 from ._api_audit_log_change_key_tags import APIAuditLogChangeKeyTags
 from ._api_audit_log_change_key_temporary import APIAuditLogChangeKeyTemporary
+from ._api_audit_log_change_key_title import APIAuditLogChangeKeyTitle
 from ._api_audit_log_change_key_topic import APIAuditLogChangeKeyTopic
 from ._api_audit_log_change_key_trigger_metadata import APIAuditLogChangeKeyTriggerMetadata
 from ._api_audit_log_change_key_trigger_type import APIAuditLogChangeKeyTriggerType
@@ -94,6 +100,8 @@ from ._api_audit_log_change_key_widget_channel_id import APIAuditLogChangeKeyWid
 from ._api_audit_log_change_key_widget_enabled import APIAuditLogChangeKeyWidgetEnabled
 from ._api_audit_log_change_key_x24_add_x82_e963_ba7969_e0_e4 import APIAuditLogChangeKeyX24AddX82E963BA7969E0E4
 from ._api_audit_log_change_key_actions import APIAuditLogChangeKeyActions
+from ._api_audit_log_change_key_options import APIAuditLogChangeKeyOptions
+from ._api_audit_log_change_key_prompts import APIAuditLogChangeKeyPrompts
 from ._api_audit_log_change_key_recurrence_rule import APIAuditLogChangeKeyRecurrenceRule
 
 
@@ -120,6 +128,7 @@ class APIAuditLogChange(
         | APIAuditLogChangeKeyCommunicationDisabledUntil
         | APIAuditLogChangeKeyDeaf
         | APIAuditLogChangeKeyDefaultAutoArchiveDuration
+        | APIAuditLogChangeKeyDefaultChannelIds
         | APIAuditLogChangeKeyDefaultMessageNotifications
         | APIAuditLogChangeKeyDefaultReactionEmoji
         | APIAuditLogChangeKeyDefaultThreadRateLimitPerUser
@@ -144,6 +153,7 @@ class APIAuditLogChange(
         | APIAuditLogChangeKeyIconHash
         | APIAuditLogChangeKeyId
         | APIAuditLogChangeKeyImageHash
+        | APIAuditLogChangeKeyInOnboarding
         | APIAuditLogChangeKeyInviterId
         | APIAuditLogChangeKeyLocation
         | APIAuditLogChangeKeyLocked
@@ -151,10 +161,12 @@ class APIAuditLogChange(
         | APIAuditLogChangeKeyMaxAge
         | APIAuditLogChangeKeyMaxUses
         | APIAuditLogChangeKeyMentionable
+        | APIAuditLogChangeKeyMode
         | APIAuditLogChangeKeyMute
         | APIAuditLogChangeKeyNSFW
         | APIAuditLogChangeKeyName
         | APIAuditLogChangeKeyNick
+        | APIAuditLogChangeKeyOptions
         | APIAuditLogChangeKeyOwnerId
         | APIAuditLogChangeKeyPermissionOverwrites
         | APIAuditLogChangeKeyPermissions
@@ -162,14 +174,17 @@ class APIAuditLogChange(
         | APIAuditLogChangeKeyPreferredLocale
         | APIAuditLogChangeKeyPremiumProgressBarEnabled
         | APIAuditLogChangeKeyPrivacyLevel
+        | APIAuditLogChangeKeyPrompts
         | APIAuditLogChangeKeyPruneDeleteDays
         | APIAuditLogChangeKeyPublicUpdatesChannelId
         | APIAuditLogChangeKeyRTCRegion
         | APIAuditLogChangeKeyRateLimitPerUser
         | APIAuditLogChangeKeyRecurrenceRule
         | APIAuditLogChangeKeyRegion
+        | APIAuditLogChangeKeyRequired
         | APIAuditLogChangeKeyRulesChannelId
         | APIAuditLogChangeKeySafetyAlertsChannelId
+        | APIAuditLogChangeKeySingleSelect
         | APIAuditLogChangeKeySoundId
         | APIAuditLogChangeKeySplashHash
         | APIAuditLogChangeKeyStatus
@@ -177,6 +192,7 @@ class APIAuditLogChange(
         | APIAuditLogChangeKeySystemChannelId
         | APIAuditLogChangeKeyTags
         | APIAuditLogChangeKeyTemporary
+        | APIAuditLogChangeKeyTitle
         | APIAuditLogChangeKeyTopic
         | APIAuditLogChangeKeyTriggerMetadata
         | APIAuditLogChangeKeyTriggerType
@@ -213,6 +229,7 @@ class APIAuditLogChange(
         | APIAuditLogChangeKeyCommunicationDisabledUntil
         | APIAuditLogChangeKeyDeaf
         | APIAuditLogChangeKeyDefaultAutoArchiveDuration
+        | APIAuditLogChangeKeyDefaultChannelIds
         | APIAuditLogChangeKeyDefaultMessageNotifications
         | APIAuditLogChangeKeyDefaultReactionEmoji
         | APIAuditLogChangeKeyDefaultThreadRateLimitPerUser
@@ -237,6 +254,7 @@ class APIAuditLogChange(
         | APIAuditLogChangeKeyIconHash
         | APIAuditLogChangeKeyId
         | APIAuditLogChangeKeyImageHash
+        | APIAuditLogChangeKeyInOnboarding
         | APIAuditLogChangeKeyInviterId
         | APIAuditLogChangeKeyLocation
         | APIAuditLogChangeKeyLocked
@@ -244,10 +262,12 @@ class APIAuditLogChange(
         | APIAuditLogChangeKeyMaxAge
         | APIAuditLogChangeKeyMaxUses
         | APIAuditLogChangeKeyMentionable
+        | APIAuditLogChangeKeyMode
         | APIAuditLogChangeKeyMute
         | APIAuditLogChangeKeyNSFW
         | APIAuditLogChangeKeyName
         | APIAuditLogChangeKeyNick
+        | APIAuditLogChangeKeyOptions
         | APIAuditLogChangeKeyOwnerId
         | APIAuditLogChangeKeyPermissionOverwrites
         | APIAuditLogChangeKeyPermissions
@@ -255,14 +275,17 @@ class APIAuditLogChange(
         | APIAuditLogChangeKeyPreferredLocale
         | APIAuditLogChangeKeyPremiumProgressBarEnabled
         | APIAuditLogChangeKeyPrivacyLevel
+        | APIAuditLogChangeKeyPrompts
         | APIAuditLogChangeKeyPruneDeleteDays
         | APIAuditLogChangeKeyPublicUpdatesChannelId
         | APIAuditLogChangeKeyRTCRegion
         | APIAuditLogChangeKeyRateLimitPerUser
         | APIAuditLogChangeKeyRecurrenceRule
         | APIAuditLogChangeKeyRegion
+        | APIAuditLogChangeKeyRequired
         | APIAuditLogChangeKeyRulesChannelId
         | APIAuditLogChangeKeySafetyAlertsChannelId
+        | APIAuditLogChangeKeySingleSelect
         | APIAuditLogChangeKeySoundId
         | APIAuditLogChangeKeySplashHash
         | APIAuditLogChangeKeyStatus
@@ -270,6 +293,7 @@ class APIAuditLogChange(
         | APIAuditLogChangeKeySystemChannelId
         | APIAuditLogChangeKeyTags
         | APIAuditLogChangeKeyTemporary
+        | APIAuditLogChangeKeyTitle
         | APIAuditLogChangeKeyTopic
         | APIAuditLogChangeKeyTriggerMetadata
         | APIAuditLogChangeKeyTriggerType

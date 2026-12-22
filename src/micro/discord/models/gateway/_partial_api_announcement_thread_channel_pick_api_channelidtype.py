@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from ._api_overwrite import APIOverwrite
 from ._api_thread_metadata import APIThreadMetadata
-from ._flags24 import Flags24
+from ._flags25 import Flags25
 from ._api_thread_member import APIThreadMember
 
 
@@ -21,7 +21,7 @@ class PartialAPIAnnouncementThreadChannelPickAPIChannelidtype(BaseModel):
             description='A temporary sub-channel within a Guild Announcement channel'
         ),
     ]
-    flags: Flags24 | None = None
+    flags: Flags25 | None = None
     rate_limit_per_user: Annotated[
         float | None,
         Field(

@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 from ._event_webhooks_status import EventWebhooksStatus
 from ._event_webhooks_type import EventWebhooksType
 from ._api_application_install_params import APIApplicationInstallParams
-from ._flags42 import Flags42
+from ._flags46 import Flags46
 from ._api_partial_guild import APIPartialGuild
 from ._api_application_integration_types_config_map import APIApplicationIntegrationTypesConfigMap
 from ._api_user import APIUser
@@ -73,7 +73,7 @@ class PartialAPIApplication(BaseModel):
     guild_id: Annotated[
         str | None,
         Field(
-            description='If this application is a game sold on Discord, this field will be the guild to which it has been linked'
+            description='Guild associated with the application. For example, a developer support server.'
         ),
     ] = None
     guild: Annotated[
@@ -95,14 +95,17 @@ class PartialAPIApplication(BaseModel):
     cover_image: Annotated[
         str | None,
         Field(
-            description='If this application is a game sold on Discord, this field will be the hash of the image on store embeds'
+            description="The application's default rich presence invite cover image hash"
         ),
     ] = None
     flags: Annotated[
-        Flags42 | None, Field(description="The application's public flags")
+        Flags46 | None, Field(description="The application's legacy public flags")
     ] = None
     flags_new: Annotated[
-        str | None, Field(description="The application's public flags")
+        str | None,
+        Field(
+            description="The application's public flags, as a string-serialized integer containing the full set of flag bits"
+        ),
     ] = None
     approximate_guild_count: Annotated[
         float | None,

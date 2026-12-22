@@ -9,7 +9,7 @@ from ._default_auto_archive_duration import DefaultAutoArchiveDuration
 from ._default_forum_layout import DefaultForumLayout
 from ._api_guild_forum_tag import APIGuildForumTag
 from ._api_guild_forum_default_reaction_emoji import APIGuildForumDefaultReactionEmoji
-from ._flags24 import Flags24
+from ._flags25 import Flags25
 from ._default_sort_order4 import DefaultSortOrder4
 
 
@@ -21,7 +21,7 @@ class PartialAPIGuildForumChannelPickAPIChannelidtype(BaseModel):
     type: Annotated[
         Literal[15], Field(description='A channel that can only contain threads')
     ]
-    flags: Flags24 | None = None
+    flags: Flags25 | None = None
     position: Annotated[
         float | None, Field(description='Sorting position of the channel')
     ] = None

@@ -26,7 +26,7 @@ class APIAutoModerationRuleTriggerMetadata(BaseModel):
     allow_list: Annotated[
         list[str] | None,
         Field(
-            description='Substrings which will be exempt from triggering the preset trigger type (Maximum of 1000)\n\nA allowed-word can be a phrase which contains multiple words. Wildcard symbols can be used to customize how each string will be matched. Each keyword must be 60 characters or less'
+            description='Substrings which will be exempt from triggering the preset trigger type (Maximum of 100 for AutoModerationRuleTriggerType.Keyword and AutoModerationRuleTriggerType.MemberProfile, 1000 for AutoModerationRuleTriggerType.KeywordPreset)\n\nA allowed-word can be a phrase which contains multiple words. Wildcard symbols can be used to customize how each string will be matched. Each keyword must be 60 characters or less'
         ),
     ] = None
     regex_patterns: Annotated[

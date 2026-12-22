@@ -8,13 +8,15 @@ from ._api_text_display_component import APITextDisplayComponent
 from ._api_separator_component import APISeparatorComponent
 from ._api_file_component import APIFileComponent
 from ._api_media_gallery_component import APIMediaGalleryComponent
-from ._api_action_row_component_api_component_in_message_action_row_o1 import APIActionRowComponentAPIComponentInMessageActionRowO1
 from ._api_section_component import APISectionComponent
+from ._api_action_row_component_api_component_in_message_action_row_o2 import APIActionRowComponentAPIComponentInMessageActionRowO2
+from ._api_collapsible_component import APICollapsibleComponent
 
 
 class APIComponentInContainer(
     RootModel[
-        APIActionRowComponentAPIComponentInMessageActionRowO1
+        APIActionRowComponentAPIComponentInMessageActionRowO2
+        | APICollapsibleComponent
         | APIFileComponent
         | APIMediaGalleryComponent
         | APISectionComponent
@@ -22,7 +24,8 @@ class APIComponentInContainer(
         | APITextDisplayComponent | dict[str, Any]
     ]
 ):
-    root: Annotated[Annotated[APIActionRowComponentAPIComponentInMessageActionRowO1
+    root: Annotated[Annotated[APIActionRowComponentAPIComponentInMessageActionRowO2
+        | APICollapsibleComponent
         | APIFileComponent
         | APIMediaGalleryComponent
         | APISectionComponent

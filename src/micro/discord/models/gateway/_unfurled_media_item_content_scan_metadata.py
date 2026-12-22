@@ -4,7 +4,7 @@ from enum import IntEnum, IntFlag, StrEnum
 from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
-from ._flags41 import Flags41
+from ._flags45 import Flags45
 
 
 class UnfurledMediaItemContentScanMetadata(BaseModel):
@@ -12,5 +12,5 @@ class UnfurledMediaItemContentScanMetadata(BaseModel):
         extra='allow',
     )
     flags: Annotated[
-        Flags41, Field(description='Content scan metadata flags combined as a bitfield')
+        Flags45, Field(description='Content scan metadata flags combined as a bitfield')
     ]

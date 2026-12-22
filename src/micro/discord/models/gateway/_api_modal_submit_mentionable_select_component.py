@@ -11,11 +11,6 @@ class APIModalSubmitMentionableSelectComponent(BaseModel):
         extra='allow',
     )
     type: Annotated[Literal[7], Field(description='The type of the component')]
-    id: Annotated[
-        float | None,
-        Field(
-            description="32 bit integer used as an optional identifier for component\n\nThe id field is optional and is used to identify components in the response from an interaction that aren't interactive components. The id must be unique within the message and is generated sequentially if left empty. Generation of ids won't use another id that exists in the message if you have one defined for another component."
-        ),
-    ] = None
+    id: float
     custom_id: str
     values: list[str]

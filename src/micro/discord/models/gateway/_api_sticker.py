@@ -4,7 +4,7 @@ from enum import IntEnum, IntFlag, StrEnum
 from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
-from ._type5 import Type5
+from ._type6 import Type6
 from ._format_type import FormatType
 from ._api_user import APIUser
 
@@ -23,7 +23,7 @@ class APISticker(BaseModel):
     tags: Annotated[
         str,
         Field(
-            description="For guild stickers, the Discord name of a unicode emoji representing the sticker's expression. for standard stickers, a comma-separated list of related expressions."
+            description='Autocomplete/suggestion tags for the sticker (max 200 characters)'
         ),
     ]
     asset: Annotated[
@@ -33,7 +33,7 @@ class APISticker(BaseModel):
             description='Previously the sticker asset hash, now an empty string',
         ),
     ] = None
-    type: Annotated[Type5, Field(description='Type of sticker')]
+    type: Annotated[Type6, Field(description='Type of sticker')]
     format_type: Annotated[FormatType, Field(description='Type of sticker format')]
     available: Annotated[
         bool | None,

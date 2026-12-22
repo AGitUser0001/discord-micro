@@ -5,7 +5,7 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from ._api_overwrite import APIOverwrite
-from ._flags9 import Flags9
+from ._flags10 import Flags10
 
 
 class APIGuildCategoryChannelTypeO1(BaseModel):
@@ -17,7 +17,7 @@ class APIGuildCategoryChannelTypeO1(BaseModel):
         Literal[4],
         Field(description='An organizational category that contains up to 50 channels'),
     ]
-    flags: Flags9 | None = None
+    flags: Flags10 | None = None
     position: Annotated[float, Field(description='Sorting position of the channel')]
     name: Annotated[
         str, Field(description='The name of the channel (1-100 characters)')

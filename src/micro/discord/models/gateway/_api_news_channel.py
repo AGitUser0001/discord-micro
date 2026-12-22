@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from ._api_overwrite import APIOverwrite
 from ._default_auto_archive_duration import DefaultAutoArchiveDuration
-from ._flags43 import Flags43
+from ._flags47 import Flags47
 
 
 class APINewsChannel(BaseModel):
@@ -20,7 +20,7 @@ class APINewsChannel(BaseModel):
             description='A channel that users can follow and crosspost into their own guild'
         ),
     ]
-    flags: Flags43 | None = None
+    flags: Flags47 | None = None
     rate_limit_per_user: Annotated[
         float | None,
         Field(

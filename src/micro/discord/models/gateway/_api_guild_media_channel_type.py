@@ -20,7 +20,7 @@ class APIGuildMediaChannelType(BaseModel):
     type: Annotated[
         Literal[16],
         Field(
-            description='A channel like forum channels but contains media for server subscriptions'
+            description='A channel that can only contain threads, similar to `GuildForum` channels'
         ),
     ]
     flags: Flags | None = None

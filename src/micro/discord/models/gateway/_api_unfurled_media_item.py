@@ -5,6 +5,7 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from ._loading_state import LoadingState
+from ._flags44 import Flags44
 from ._unfurled_media_item_content_scan_metadata import UnfurledMediaItemContentScanMetadata
 
 
@@ -41,7 +42,7 @@ class APIUnfurledMediaItem(BaseModel):
     ] = None
     loading_state: LoadingState | None = None
     flags: Annotated[
-        Literal[1] | None,
+        Flags44 | None,
         Field(description='Unfurled media item flags combined as a bitfield'),
     ] = None
     content_scan_metadata: Annotated[

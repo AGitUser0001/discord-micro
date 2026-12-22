@@ -4,7 +4,7 @@ from enum import IntEnum, IntFlag, StrEnum
 from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
-from ._flags24 import Flags24
+from ._flags25 import Flags25
 from ._api_user import APIUser
 
 
@@ -14,7 +14,7 @@ class PartialAPIDMChannelPickAPIChannelidtype(BaseModel):
     )
     id: Annotated[str, Field(description='The id of the channel')]
     type: Annotated[Literal[1], Field(description='A direct message between users')]
-    flags: Flags24 | None = None
+    flags: Flags25 | None = None
     rate_limit_per_user: Annotated[
         float | None,
         Field(

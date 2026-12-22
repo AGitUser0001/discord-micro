@@ -4,12 +4,12 @@ from enum import IntEnum, IntFlag, StrEnum
 from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
-from ._type13 import Type13
+from ._type14 import Type14
 
 
 class APISelectMenuDefaultValueRoleUser(BaseModel):
     model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
-    type: Type13
+    type: Type14
     id: str

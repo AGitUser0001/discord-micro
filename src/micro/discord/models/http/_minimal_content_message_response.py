@@ -6,6 +6,7 @@ from micro.discord._model import DiscordModel
 from pydantic import AnyUrl, AwareDatetime, ConfigDict, Field, RootModel
 from typing_extensions import TypeAliasType
 
+from ._collapsible_component_response import CollapsibleComponentResponse
 from ._message_type import MessageType
 from ._separator_component_response import SeparatorComponentResponse
 from ._snowflake_type import SnowflakeType
@@ -38,6 +39,7 @@ class MinimalContentMessageResponse(DiscordModel):
     flags: int
     components: list[
         ActionRowComponentResponse
+        | CollapsibleComponentResponse
         | ContainerComponentResponse
         | FileComponentResponse
         | MediaGalleryComponentResponse

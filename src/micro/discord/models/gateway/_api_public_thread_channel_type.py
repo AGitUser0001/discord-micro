@@ -5,7 +5,7 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from ._api_overwrite import APIOverwrite
-from ._flags9 import Flags9
+from ._flags10 import Flags10
 from ._api_thread_metadata import APIThreadMetadata
 from ._api_thread_member import APIThreadMember
 
@@ -21,7 +21,7 @@ class APIPublicThreadChannelType(BaseModel):
             description='A temporary sub-channel within a Guild Text or Guild Forum channel'
         ),
     ]
-    flags: Flags9 | None = None
+    flags: Flags10 | None = None
     rate_limit_per_user: Annotated[
         float | None,
         Field(

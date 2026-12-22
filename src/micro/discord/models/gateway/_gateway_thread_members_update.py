@@ -4,7 +4,7 @@ from enum import IntEnum, IntFlag, StrEnum
 from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
-from ._api_thread_member import APIThreadMember
+from ._gateway_thread_members_update_added_member import GatewayThreadMembersUpdateAddedMember
 
 
 class GatewayThreadMembersUpdate(BaseModel):
@@ -25,7 +25,7 @@ class GatewayThreadMembersUpdate(BaseModel):
         ),
     ]
     added_members: Annotated[
-        list[APIThreadMember] | None,
+        list[GatewayThreadMembersUpdateAddedMember] | None,
         Field(description='The members that were added to the thread'),
     ] = None
     removed_member_ids: Annotated[

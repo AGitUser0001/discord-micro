@@ -24,7 +24,8 @@ class APIButtonComponentWithCustomId(BaseModel):
         None
     )
     label: Annotated[
-        str | None, Field(description='The label to be displayed on the button')
+        str | None,
+        Field(description='The label to be displayed on the button; max 80 characters'),
     ] = None
     emoji: Annotated[
         APIMessageComponentEmoji | None,
@@ -32,5 +33,7 @@ class APIButtonComponentWithCustomId(BaseModel):
     ] = None
     custom_id: Annotated[
         str,
-        Field(description='The custom_id to be sent in the interaction when clicked'),
+        Field(
+            description='The custom_id to be sent in the interaction when clicked; 1-100 characters'
+        ),
     ]

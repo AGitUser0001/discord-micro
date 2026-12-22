@@ -4,6 +4,7 @@ from enum import IntEnum, IntFlag, StrEnum
 from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
+from ._size import Size
 from ._api_unfurled_media_item import APIUnfurledMediaItem
 
 
@@ -19,10 +20,11 @@ class APIThumbnailComponent(BaseModel):
         ),
     ] = None
     media: Annotated[APIUnfurledMediaItem, Field(description='A url or attachment')]
-    description: Annotated[str | None, Field(description='Alt text for the media')] = (
-        None
-    )
+    description: Annotated[
+        str | None, Field(description='Alt text for the media, max 1024 characters')
+    ] = None
     spoiler: Annotated[
         bool | None,
         Field(description='Whether the thumbnail should be a spoiler (or blurred out)'),
     ] = None
+    size: Annotated[Size | None, Field(description='The size of the thumbnail')] = None

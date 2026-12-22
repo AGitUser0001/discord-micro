@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from ._api_overwrite import APIOverwrite
 from ._video_quality_mode import VideoQualityMode
-from ._flags9 import Flags9
+from ._flags10 import Flags10
 
 
 class APIGuildStageVoiceChannelTypeO1(BaseModel):
@@ -18,7 +18,7 @@ class APIGuildStageVoiceChannelTypeO1(BaseModel):
         Literal[13],
         Field(description='A voice channel for hosting events with an audience'),
     ]
-    flags: Flags9 | None = None
+    flags: Flags10 | None = None
     rate_limit_per_user: Annotated[
         float | None,
         Field(

@@ -4,14 +4,14 @@ from enum import IntEnum, IntFlag, StrEnum
 from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
-from ._type11 import Type11
+from ._type12 import Type12
 
 
 class APIMessageReference(BaseModel):
     model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )
-    type: Annotated[Type11 | None, Field(description='Type of reference')] = None
+    type: Annotated[Type12 | None, Field(description='Type of reference')] = None
     message_id: Annotated[
         str | None, Field(description='ID of the originating message')
     ] = None

@@ -31,6 +31,6 @@ class APIContainerComponent(BaseModel):
     components: Annotated[
         list[APIComponentInContainer],
         Field(
-            description='Up to 10 components of the type action row, text display, section, media gallery, separator, or file'
+            description='Child components of the type action row, text display, section, media gallery, separator, file, or collapsible'
         ),
     ]

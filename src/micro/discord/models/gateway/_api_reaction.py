@@ -4,8 +4,8 @@ from enum import IntEnum, IntFlag, StrEnum
 from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
-from ._api_reaction_count_details import APIReactionCountDetails
 from ._api_partial_emoji import APIPartialEmoji
+from ._api_reaction_count_details import APIReactionCountDetails
 
 
 class APIReaction(BaseModel):

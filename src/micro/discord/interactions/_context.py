@@ -20,6 +20,7 @@ from typing import TYPE_CHECKING, Any
 
 from pydantic import JsonValue
 
+from micro.discord.colour import Colour
 from micro.discord.enums import InteractionType
 from micro.discord.objects import Attachment, Channel, Member, Message, Role, User
 from micro.discord.ui import (
@@ -58,10 +59,11 @@ class ResponseType(IntEnum):
   MODAL = 9
 
 
-type InputValue = str | bool | list[str] | None
+type InputValue = str | bool | list[str] | Colour | None
 """What one modal field holds; see `Interaction.inputs`."""
 
 CHECKBOX = 23
+COLOR_PICKER = 28
 _MULTI = frozenset({3, 5, 6, 7, 8, 19, 22})
 """Component types that submit a list: selects, file upload, checkbox group."""
 
@@ -257,7 +259,8 @@ class Submitted:
 
     Text inputs and radio groups give a string (None: nothing chosen), selects,
     checkbox groups and file uploads a list of strings (ids, for the entity selects
-    and uploads: see `users`, `roles`, `channels`, `attachments`), a checkbox a bool.
+    and uploads: see `users`, `roles`, `channels`, `attachments`), a checkbox a bool,
+    a colour picker a `Colour` (None: nothing chosen).
     """
     found: dict[str, InputValue] = {}
     for component in _submitted(self._data.get("components")):
@@ -267,6 +270,9 @@ class Submitted:
         found[key] = [str(item) for item in component.get("values") or []]
       elif kind == CHECKBOX:
         found[key] = bool(component.get("value"))
+      elif kind == COLOR_PICKER:
+        value = component.get("value")
+        found[key] = None if value is None else Colour(value)
       else:
         found[key] = component.get("value")
     return found
@@ -277,7 +283,7 @@ class Submitted:
     return {
       key: value or ""
       for key, value in self.inputs.items()
-      if not isinstance(value, bool | list)
+      if not isinstance(value, bool | list | Colour)
     }
 
   def choices(self, custom_id: str | None = None) -> list[str]:

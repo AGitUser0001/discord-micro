@@ -4,7 +4,7 @@ from enum import IntEnum, IntFlag, StrEnum
 from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
-from ._type12 import Type12
+from ._type13 import Type13
 from ._partial_api_message_interaction_guild_member import PartialAPIMessageInteractionGuildMember
 from ._api_user import APIUser
 
@@ -14,7 +14,7 @@ class APIMessageInteraction(BaseModel):
         extra='allow',
     )
     id: Annotated[str, Field(description='ID of the interaction')]
-    type: Annotated[Type12, Field(description='The type of interaction')]
+    type: Annotated[Type13, Field(description='The type of interaction')]
     name: Annotated[
         str,
         Field(

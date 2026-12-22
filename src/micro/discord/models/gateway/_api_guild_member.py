@@ -5,7 +5,7 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from ._api_avatar_decoration_data import APIAvatarDecorationData
-from ._flags8 import Flags8
+from ._flags9 import Flags9
 from ._api_collectibles import APICollectibles
 from ._api_user import APIUser
 
@@ -40,7 +40,7 @@ class APIGuildMember(BaseModel):
         Field(description="The data for the member's collectibles"),
     ] = None
     flags: Annotated[
-        Flags8, Field(description='Guild member flags represented as a bit set')
+        Flags9, Field(description='Guild member flags represented as a bit set')
     ]
     joined_at: Annotated[
         str | None, Field(description='When the user joined the guild')

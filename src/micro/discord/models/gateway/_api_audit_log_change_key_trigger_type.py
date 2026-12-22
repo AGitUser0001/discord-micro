@@ -4,8 +4,8 @@ from enum import IntEnum, IntFlag, StrEnum
 from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
-from ._new_value10 import NewValue10
-from ._old_value10 import OldValue10
+from ._new_value11 import NewValue11
+from ._old_value11 import OldValue11
 
 
 class APIAuditLogChangeKeyTriggerType(BaseModel):
@@ -14,9 +14,9 @@ class APIAuditLogChangeKeyTriggerType(BaseModel):
     )
     key: Literal['trigger_type']
     new_value: Annotated[
-        NewValue10 | None,
+        NewValue11 | None,
         Field(
             description='The new value\n\nIf `new_value` is not present in the change object, while `old_value` is,\nthat means the property that was changed has been reset, or set to `null`'
         ),
     ] = None
-    old_value: OldValue10 | None = None
+    old_value: OldValue11 | None = None

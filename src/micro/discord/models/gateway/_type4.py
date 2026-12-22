@@ -6,6 +6,6 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 
 
-class Type4(StrEnum):
-    field_0 = '0'
-    field_1 = '1'
+class Type4(IntEnum):
+    integer_0 = 0
+    integer_1 = 1

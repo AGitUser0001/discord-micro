@@ -21,7 +21,7 @@ class APIUserSelectComponent(BaseModel):
     custom_id: Annotated[
         str,
         Field(
-            description='A developer-defined identifier for the select menu, max 100 characters'
+            description='A developer-defined identifier for the select menu, 1-100 characters'
         ),
     ]
     placeholder: Annotated[
@@ -48,6 +48,6 @@ class APIUserSelectComponent(BaseModel):
     default_values: Annotated[
         list[APISelectMenuDefaultValueUser] | None,
         Field(
-            description='List of default values for auto-populated select menu components'
+            description='List of default values for auto-populated select menu components; number of default values must be in the range defined by `min_values` and `max_values`'
         ),
     ] = None

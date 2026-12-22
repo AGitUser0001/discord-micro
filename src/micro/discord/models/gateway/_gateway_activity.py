@@ -4,9 +4,9 @@ from enum import IntEnum, IntFlag, StrEnum
 from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
-from ._type6 import Type6
+from ._type7 import Type7
 from ._status_display_type import StatusDisplayType
-from ._flags21 import Flags21
+from ._flags22 import Flags22
 from ._gateway_activity_timestamps import GatewayActivityTimestamps
 from ._gateway_activity_emoji import GatewayActivityEmoji
 from ._gateway_activity_party import GatewayActivityParty
@@ -21,7 +21,7 @@ class GatewayActivity(BaseModel):
     )
     id: Annotated[str, Field(description="The activity's id")]
     name: Annotated[str, Field(description="The activity's name")]
-    type: Annotated[Type6, Field(description='Activity type')]
+    type: Annotated[Type7, Field(description='Activity type')]
     url: Annotated[
         str | None, Field(description='Stream url, is validated when type is `1`')
     ] = None
@@ -87,7 +87,7 @@ class GatewayActivity(BaseModel):
         Field(description='Whether or not the activity is an instanced game session'),
     ] = None
     flags: Annotated[
-        Flags21 | None,
+        Flags22 | None,
         Field(
             description='Activity flags `OR`d together, describes what the payload includes'
         ),

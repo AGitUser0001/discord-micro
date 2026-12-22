@@ -10,6 +10,7 @@ from ._message_component_types import MessageComponentTypes
 from ._text_display_component_for_message_request import TextDisplayComponentForMessageRequest
 from ._thumbnail_component_for_message_request import ThumbnailComponentForMessageRequest
 from ._button_component_for_message_request import ButtonComponentForMessageRequest
+from ._overflow_menu_component_for_message_request import OverflowMenuComponentForMessageRequest
 
 
 class SectionComponentForMessageRequest(DiscordModel):
@@ -21,4 +22,8 @@ class SectionComponentForMessageRequest(DiscordModel):
     components: Annotated[
         list[TextDisplayComponentForMessageRequest], Field(max_length=3, min_length=1)
     ]
-    accessory: ButtonComponentForMessageRequest | ThumbnailComponentForMessageRequest
+    accessory: (
+        ButtonComponentForMessageRequest
+        | OverflowMenuComponentForMessageRequest
+        | ThumbnailComponentForMessageRequest
+    )

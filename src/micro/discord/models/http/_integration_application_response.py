@@ -24,4 +24,5 @@ class IntegrationApplicationResponse(DiscordModel):
     primary_sku_id: SnowflakeType | None = None
     flags: int
     flags_new: str
+    conjure_project_id: SnowflakeType | None = None
     bot: UserResponse | None = None

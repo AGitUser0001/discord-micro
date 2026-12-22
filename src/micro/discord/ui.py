@@ -2,14 +2,14 @@
 
 Message components
     Button, StringSelect (alias Select), UserSelect, RoleSelect, MentionableSelect,
-    ChannelSelect, ActionRow
+    ChannelSelect, OverflowMenu (MenuGroup, MenuItem), ActionRow
     TextDisplay, Section, Thumbnail, MediaGallery (MediaItem), File, Separator,
-    Container: the "components v2" layout set. Using any of them at the top level of
+    Container, Collapsible (CollapsibleItem): the "components v2" layout set. Using any of them at the top level of
     a message sets the IS_COMPONENTS_V2 flag; such a message carries no `content` or
     `embeds`.
 Modal components
     Modal(custom_id, title, [...]) holds Label (wrapping TextInput, a select,
-    FileUpload, RadioGroup, CheckboxGroup or Checkbox) and TextDisplay.
+    FileUpload, RadioGroup, CheckboxGroup, Checkbox or ColorPicker) and TextDisplay.
 
 Every builder has `to_dict()`, and `validate()` checks a payload against Discord's
 own request models, constraints included. Anything a builder lacks can be passed as
@@ -303,6 +303,9 @@ _MESSAGE_MODELS = {
   13: "FileComponentForMessageRequest",
   14: "SeparatorComponentForMessageRequest",
   17: "ContainerComponentForMessageRequest",
+  24: "CollapsibleComponentForMessageRequest",
+  25: "OverflowMenuComponentForMessageRequest",
+  26: "MenuActionItemComponentForMessageRequest",
 }
 _MODAL_MODELS = {
   1: "ActionRowComponentForModalRequest",
@@ -318,6 +321,7 @@ _MODAL_MODELS = {
   21: "RadioGroupComponentForModalRequest",
   22: "CheckboxGroupComponentForModalRequest",
   23: "CheckboxComponentForModalRequest",
+  28: "ColorPickerComponentForModalRequest",
 }
 
 
@@ -449,7 +453,16 @@ def _tally(item: Any) -> tuple[int, int]:
       1,
       utf16_length(item.get("content") or "") if item.get("type") == 10 else 0,
     )
-    for child in item.get("components") or ():
+    nested = [
+      *(item.get("components") or ()),
+      *(
+        child
+        for holder in [*(item.get("items") or ()), *(item.get("groups") or ())]
+        if isinstance(holder, Mapping)
+        for child in holder.get("components") or ()
+      ),
+    ]
+    for child in nested:
       more, characters = _tally(child)
       components, text = components + more, text + characters
     if item.get("accessory"):
@@ -984,6 +997,145 @@ class Button(Component):
 
 
 @dataclass(frozen=True, slots=True)
+class MenuItem(Component):
+  """One action of an `OverflowMenu`: `custom_id` (an interaction, like a button) or
+  `url` (a link, no interaction)."""
+
+  label: str
+  """The text of the item (up to 80 characters)."""
+  custom_id: str | None = None
+  """What identifies this item when it is clicked (`interaction.custom_id`). Exactly one of `custom_id` and `url`."""
+  url: str | None = None
+  """Makes a link item that opens this address (no interaction is sent)."""
+  danger: bool = False
+  """Show it in red: an action with irreversible consequences (not for a link)."""
+  description: str | None = None
+  """Text below the label (up to 100 characters)."""
+  emoji: Emoji | None = None
+  """An `Emoji` shown before the label."""
+  disabled: bool = False
+  """Show it greyed out and unclickable."""
+  id: int | None = None
+  """A number you give it to find it in a layout message later."""
+
+  def __post_init__(self) -> None:
+    if (self.custom_id is None) == (self.url is None):
+      raise ValueError("A menu item needs exactly one of custom_id or url.")
+    if self.danger and self.url is not None:
+      raise ValueError("A link menu item cannot be a danger item.")
+
+  def to_dict(self) -> Json:
+    """This component as the JSON object Discord expects."""
+    style = 3 if self.url is not None else 2 if self.danger else 1
+    value: Json = {
+      "type": 26,
+      "label": self.label,
+      "style": style,
+      "disabled": self.disabled,
+    }
+    return _put(
+      value,
+      id=self.id,
+      custom_id=self.custom_id,
+      url=self.url,
+      description=self.description,
+      emoji=_emoji(self.emoji),
+    )
+
+  code = 26
+  main = "label"
+
+  def _main(self) -> int:
+    return utf16_length(self.label)
+
+  def _counts(self) -> Mapping[str, int]:
+    return _lengths(
+      label=self.label,
+      custom_id=self.custom_id,
+      url=self.url,
+      description=self.description,
+    )
+
+
+MAX_MENU_ITEMS = 8
+"""The most `MenuItem`s an `OverflowMenu` holds across all its groups."""
+
+
+@dataclass(frozen=True, slots=True)
+class MenuGroup(metaclass=_Hooked):
+  """Items of an `OverflowMenu` under an optional header."""
+
+  items: Sequence[MenuItem]
+  label: str | None = None
+  """The header shown above the group (up to 80 characters)."""
+
+  def __init__(self, *items: MenuItem, label: str | None = None) -> None:
+    object.__setattr__(self, "items", tuple(items))
+    object.__setattr__(self, "label", label)
+
+  def to_dict(self) -> Json:
+    """This group as the JSON object Discord expects."""
+    return _put({"components": [i.to_dict() for i in self.items]}, label=self.label)
+
+
+@dataclass(frozen=True, slots=True)
+class OverflowMenu(Component):
+  """A "more" button that opens a menu of `MenuItem`s, in `MenuGroup`s.
+
+  Goes in an `ActionRow` (counting as one of its five, beside buttons) or as a
+  `Section` accessory. Loose items given in a row form one group without a header.
+  """
+
+  groups: Sequence[MenuGroup]
+  id: int | None = None
+
+  def __init__(self, *groups: MenuGroup | MenuItem, id: int | None = None) -> None:
+    laid_out: list[MenuGroup] = []
+    loose: list[MenuItem] = []
+    for group in groups:
+      if isinstance(group, MenuItem):
+        loose.append(group)
+        continue
+      if loose:
+        laid_out.append(MenuGroup(*loose))
+        loose = []
+      laid_out.append(group)
+    if loose:
+      laid_out.append(MenuGroup(*loose))
+    object.__setattr__(self, "groups", tuple(laid_out))
+    object.__setattr__(self, "id", id)
+
+  @property
+  def items(self) -> tuple[MenuItem, ...]:
+    """Every item, in order, across the groups."""
+    return tuple(item for group in self.groups for item in group.items)
+
+  def to_dict(self) -> Json:
+    """This component as the JSON object Discord expects."""
+    return _put({"type": 25, "groups": [g.to_dict() for g in self.groups]}, id=self.id)
+
+  code = 25
+  main = MAX_MENU_ITEMS
+
+  def _main(self) -> int:
+    return len(self.items)
+
+  def _children(self) -> Iterable[Any]:
+    return self.items
+
+  def _counts(self) -> Mapping[str, int]:
+    return {"groups": len(self.groups)}
+
+  @property
+  def measures(self) -> tuple[Measure, ...]:
+    """Every count this menu has, with its limit; its items across all groups too."""
+    return (
+      *Component.measures.fget(self),  # type: ignore[union-attr]
+      Measure("items", len(self.items), MAX_MENU_ITEMS, 1),
+    )
+
+
+@dataclass(frozen=True, slots=True)
 class SelectOption(metaclass=_Hooked):
   """One option of a string select. Its `value` (what a submission reports) is its
   `label` unless you give one."""
@@ -1281,13 +1433,13 @@ type Select_ = (
   StringSelect | UserSelect | RoleSelect | MentionableSelect | ChannelSelect
 )
 _SELECTS = (StringSelect, UserSelect, RoleSelect, MentionableSelect, ChannelSelect)
-type Interactive = Button | Select_
-"""What goes in an action row: a button or a select menu."""
+type Interactive = Button | OverflowMenu | Select_
+"""What goes in an action row: buttons and overflow menus, or a select menu."""
 
 
 @dataclass(frozen=True, slots=True)
 class ActionRow(Component):
-  """Up to five buttons, or one select."""
+  """Up to five buttons and overflow menus, or one select."""
 
   components: Sequence[Interactive]
   id: int | None = None
@@ -1382,19 +1534,19 @@ class Thumbnail(Component):
 
 @dataclass(frozen=True, slots=True)
 class Section(Component):
-  """One to three texts with a `Button` or `Thumbnail` beside them."""
+  """One to three texts with a `Button`, `OverflowMenu` or `Thumbnail` beside them."""
 
   texts: Sequence[TextDisplay]
   """One to three `TextDisplay`s."""
-  accessory: Button | Thumbnail
-  """A `Button` or `Thumbnail` shown beside the texts."""
+  accessory: Button | OverflowMenu | Thumbnail
+  """A `Button`, `OverflowMenu` or `Thumbnail` shown beside the texts."""
   id: int | None = None
   """A number you give it to find it in a layout later."""
 
   def __init__(
     self,
     *texts: TextDisplay,
-    accessory: Button | Thumbnail,
+    accessory: Button | OverflowMenu | Thumbnail,
     id: int | None = None,
   ) -> None:
     object.__setattr__(self, "texts", tuple(texts))
@@ -1533,6 +1685,7 @@ type ContainerChild = (
   | MediaGallery
   | File
   | Separator
+  | Collapsible
   | Mapping[str, JsonValue]
 )
 """Anything that can sit inside a `Container`; a plain dict is passed through."""
@@ -1592,18 +1745,106 @@ class Container(Component):
     return {"components": len(self.components)}
 
 
-_LAYOUT = (TextDisplay, Section, Thumbnail, MediaGallery, File, Separator, Container)
+type CollapsibleChild = (
+  Interactive
+  | ActionRow
+  | TextDisplay
+  | Section
+  | MediaGallery
+  | File
+  | Separator
+  | Mapping[str, JsonValue]
+)
+"""Anything that can sit in a `CollapsibleItem`; loose buttons and selects get rows."""
+
+
+@dataclass(frozen=True, slots=True)
+class CollapsibleItem(metaclass=_Hooked):
+  """One part of a `Collapsible`: a label (and description) that shows or hides its
+  components when clicked. The label and description are plain text, not markdown."""
+
+  label: str
+  """The text of the item (up to 100 characters)."""
+  components: Sequence[CollapsibleChild]
+  description: str | None = None
+  """Text below the label (up to 100 characters)."""
+  expanded: bool = False
+  """Shown open when the message is first displayed."""
+
+  def __init__(
+    self,
+    label: str,
+    *components: CollapsibleChild,
+    description: str | None = None,
+    expanded: bool = False,
+  ) -> None:
+    set_ = object.__setattr__
+    set_(self, "label", label)
+    set_(self, "components", tuple(components))
+    set_(self, "description", description)
+    set_(self, "expanded", expanded)
+
+  def to_dict(self) -> Json:
+    """This item as the JSON object Discord expects."""
+    value: Json = {
+      "label": self.label,
+      "expanded": self.expanded,
+      "components": list(rows(self.components)),
+    }
+    return _put(value, description=self.description)
+
+
+@dataclass(frozen=True, slots=True)
+class Collapsible(Component):
+  """Items that each show or hide their components when clicked (on the user's own
+  client: no interaction is sent). At the top of a message or in a `Container`."""
+
+  items: Sequence[CollapsibleItem]
+  id: int | None = None
+
+  def __init__(self, *items: CollapsibleItem, id: int | None = None) -> None:
+    object.__setattr__(self, "items", tuple(items))
+    object.__setattr__(self, "id", id)
+
+  def to_dict(self) -> Json:
+    """This component as the JSON object Discord expects."""
+    return _put({"type": 24, "items": [i.to_dict() for i in self.items]}, id=self.id)
+
+  code = 24
+  main = "items"
+
+  def _main(self) -> int:
+    return len(self.items)
+
+  def _children(self) -> Iterable[Any]:
+    return (child for item in self.items for child in item.components)
+
+  def _counts(self) -> Mapping[str, int]:
+    return {"items": len(self.items)}
+
+
+_LAYOUT = (
+  TextDisplay,
+  Section,
+  Thumbnail,
+  MediaGallery,
+  File,
+  Separator,
+  Container,
+  Collapsible,
+)
 type Buildable = ContainerChild | Container
 """Anything that can be a top-level component of a message."""
 
 
 def rows(components: Sequence[Buildable]) -> list[Json]:
-  """Lay out components: loose buttons fill rows of five, loose selects get a row.
+  """Lay out components: loose buttons and overflow menus fill rows of five, loose
+  selects get a row.
 
   Rows and layout components stay as they are; a plain dict passes through.
   """
   laid_out: list[Json] = []
-  buttons: list[Button] = []
+  buttons: list[Button | OverflowMenu] = []
 
   def flush() -> None:
     while buttons:
@@ -1611,7 +1852,7 @@ def rows(components: Sequence[Buildable]) -> list[Json]:
       del buttons[:5]
 
   for item in components:
-    if isinstance(item, Button):
+    if isinstance(item, Button | OverflowMenu):
       buttons.append(item)
       continue
     flush()
@@ -1629,7 +1870,9 @@ def is_v2(components: Sequence[Buildable] | None) -> bool:
   """Whether a message's components use the layout set (so it is a v2 message)."""
   return any(
     isinstance(item, _LAYOUT)
-    or (isinstance(item, Mapping) and item.get("type") in (9, 10, 11, 12, 13, 14, 17))
+    or (
+      isinstance(item, Mapping) and item.get("type") in (9, 10, 11, 12, 13, 14, 17, 24)
+    )
     for item in components or ()
   )
 
@@ -1812,6 +2055,46 @@ class Checkbox(Component):
 
 
 @dataclass(frozen=True, slots=True)
+class ColorPicker(Component):
+  """Ask for a colour; the submission gives a `Colour` (None if none was picked)."""
+
+  custom_id: str
+  default: Colour | None = None
+  """The colour picked when the modal opens."""
+  required: bool | None = None
+  """Whether a colour must be picked (Discord's default: yes)."""
+  id: int | None = None
+
+  def __init__(
+    self,
+    custom_id: str,
+    default: ColourLike | None = None,
+    required: bool | None = None,
+    id: int | None = None,
+  ) -> None:
+    set_ = object.__setattr__
+    set_(self, "custom_id", custom_id)
+    set_(self, "default", None if default is None else Colour.parse(default))
+    set_(self, "required", required)
+    set_(self, "id", id)
+
+  def to_dict(self) -> Json:
+    """This component as the JSON object Discord expects."""
+    return _put(
+      {"type": 28, "custom_id": self.custom_id},
+      id=self.id,
+      required=self.required,
+      default=None if self.default is None else int(self.default),
+    )
+
+  code = 28
+  main = None
+
+  def _counts(self) -> Mapping[str, int]:
+    return _lengths(custom_id=self.custom_id)
+
+
+@dataclass(frozen=True, slots=True)
 class FileUpload(Component):
   """Ask for files; read them with `interaction.attachments` after the submission."""
 
@@ -1842,7 +2125,7 @@ class FileUpload(Component):
 
 
 type ModalInput = (
-  TextInput | Select_ | RadioGroup | CheckboxGroup | Checkbox | FileUpload
+  TextInput | Select_ | RadioGroup | CheckboxGroup | Checkbox | ColorPicker | FileUpload
 )
 
 

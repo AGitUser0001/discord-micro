@@ -57,6 +57,7 @@ if TYPE_CHECKING:
   from ._api_audit_log_change_key_communication_disabled_until import APIAuditLogChangeKeyCommunicationDisabledUntil as APIAuditLogChangeKeyCommunicationDisabledUntil
   from ._api_audit_log_change_key_deaf import APIAuditLogChangeKeyDeaf as APIAuditLogChangeKeyDeaf
   from ._api_audit_log_change_key_default_auto_archive_duration import APIAuditLogChangeKeyDefaultAutoArchiveDuration as APIAuditLogChangeKeyDefaultAutoArchiveDuration
+  from ._api_audit_log_change_key_default_channel_ids import APIAuditLogChangeKeyDefaultChannelIds as APIAuditLogChangeKeyDefaultChannelIds
   from ._new_value import NewValue as NewValue
   from ._old_value import OldValue as OldValue
   from ._api_audit_log_change_key_default_message_notifications import APIAuditLogChangeKeyDefaultMessageNotifications as APIAuditLogChangeKeyDefaultMessageNotifications
@@ -93,6 +94,7 @@ if TYPE_CHECKING:
   from ._api_audit_log_change_key_icon_hash import APIAuditLogChangeKeyIconHash as APIAuditLogChangeKeyIconHash
   from ._api_audit_log_change_key_id import APIAuditLogChangeKeyId as APIAuditLogChangeKeyId
   from ._api_audit_log_change_key_image_hash import APIAuditLogChangeKeyImageHash as APIAuditLogChangeKeyImageHash
+  from ._api_audit_log_change_key_in_onboarding import APIAuditLogChangeKeyInOnboarding as APIAuditLogChangeKeyInOnboarding
   from ._api_audit_log_change_key_inviter_id import APIAuditLogChangeKeyInviterId as APIAuditLogChangeKeyInviterId
   from ._api_audit_log_change_key_location import APIAuditLogChangeKeyLocation as APIAuditLogChangeKeyLocation
   from ._api_audit_log_change_key_locked import APIAuditLogChangeKeyLocked as APIAuditLogChangeKeyLocked
@@ -102,19 +104,24 @@ if TYPE_CHECKING:
   from ._api_audit_log_change_key_max_age import APIAuditLogChangeKeyMaxAge as APIAuditLogChangeKeyMaxAge
   from ._api_audit_log_change_key_max_uses import APIAuditLogChangeKeyMaxUses as APIAuditLogChangeKeyMaxUses
   from ._api_audit_log_change_key_mentionable import APIAuditLogChangeKeyMentionable as APIAuditLogChangeKeyMentionable
+  from ._new_value7 import NewValue7 as NewValue7
+  from ._old_value7 import OldValue7 as OldValue7
+  from ._api_audit_log_change_key_mode import APIAuditLogChangeKeyMode as APIAuditLogChangeKeyMode
   from ._api_audit_log_change_key_mute import APIAuditLogChangeKeyMute as APIAuditLogChangeKeyMute
   from ._api_audit_log_change_key_nsfw import APIAuditLogChangeKeyNSFW as APIAuditLogChangeKeyNSFW
   from ._api_audit_log_change_key_name import APIAuditLogChangeKeyName as APIAuditLogChangeKeyName
   from ._api_audit_log_change_key_nick import APIAuditLogChangeKeyNick as APIAuditLogChangeKeyNick
+  from ._api_partial_emoji import APIPartialEmoji as APIPartialEmoji
   from ._api_audit_log_change_key_owner_id import APIAuditLogChangeKeyOwnerId as APIAuditLogChangeKeyOwnerId
   from ._api_audit_log_change_key_permission_overwrites import APIAuditLogChangeKeyPermissionOverwrites as APIAuditLogChangeKeyPermissionOverwrites
   from ._api_audit_log_change_key_permissions import APIAuditLogChangeKeyPermissions as APIAuditLogChangeKeyPermissions
   from ._api_audit_log_change_key_position import APIAuditLogChangeKeyPosition as APIAuditLogChangeKeyPosition
   from ._api_audit_log_change_key_preferred_locale import APIAuditLogChangeKeyPreferredLocale as APIAuditLogChangeKeyPreferredLocale
   from ._api_audit_log_change_key_premium_progress_bar_enabled import APIAuditLogChangeKeyPremiumProgressBarEnabled as APIAuditLogChangeKeyPremiumProgressBarEnabled
-  from ._new_value7 import NewValue7 as NewValue7
-  from ._old_value7 import OldValue7 as OldValue7
+  from ._new_value8 import NewValue8 as NewValue8
+  from ._old_value8 import OldValue8 as OldValue8
   from ._api_audit_log_change_key_privacy_level import APIAuditLogChangeKeyPrivacyLevel as APIAuditLogChangeKeyPrivacyLevel
+  from ._type4 import Type4 as Type4
   from ._api_audit_log_change_key_prune_delete_days import APIAuditLogChangeKeyPruneDeleteDays as APIAuditLogChangeKeyPruneDeleteDays
   from ._api_audit_log_change_key_public_updates_channel_id import APIAuditLogChangeKeyPublicUpdatesChannelId as APIAuditLogChangeKeyPublicUpdatesChannelId
   from ._api_audit_log_change_key_rtc_region import APIAuditLogChangeKeyRTCRegion as APIAuditLogChangeKeyRTCRegion
@@ -126,40 +133,43 @@ if TYPE_CHECKING:
   from ._day import Day as Day
   from ._api_guild_scheduled_event_recurrence_rule_n_weekday import APIGuildScheduledEventRecurrenceRuleNWeekday as APIGuildScheduledEventRecurrenceRuleNWeekday
   from ._api_audit_log_change_key_region import APIAuditLogChangeKeyRegion as APIAuditLogChangeKeyRegion
+  from ._api_audit_log_change_key_required import APIAuditLogChangeKeyRequired as APIAuditLogChangeKeyRequired
   from ._api_audit_log_change_key_rules_channel_id import APIAuditLogChangeKeyRulesChannelId as APIAuditLogChangeKeyRulesChannelId
   from ._api_audit_log_change_key_safety_alerts_channel_id import APIAuditLogChangeKeySafetyAlertsChannelId as APIAuditLogChangeKeySafetyAlertsChannelId
+  from ._api_audit_log_change_key_single_select import APIAuditLogChangeKeySingleSelect as APIAuditLogChangeKeySingleSelect
   from ._api_audit_log_change_key_sound_id import APIAuditLogChangeKeySoundId as APIAuditLogChangeKeySoundId
   from ._api_audit_log_change_key_splash_hash import APIAuditLogChangeKeySplashHash as APIAuditLogChangeKeySplashHash
-  from ._new_value8 import NewValue8 as NewValue8
-  from ._old_value8 import OldValue8 as OldValue8
-  from ._api_audit_log_change_key_status import APIAuditLogChangeKeyStatus as APIAuditLogChangeKeyStatus
   from ._new_value9 import NewValue9 as NewValue9
   from ._old_value9 import OldValue9 as OldValue9
+  from ._api_audit_log_change_key_status import APIAuditLogChangeKeyStatus as APIAuditLogChangeKeyStatus
+  from ._new_value10 import NewValue10 as NewValue10
+  from ._old_value10 import OldValue10 as OldValue10
   from ._api_audit_log_change_key_system_channel_flags import APIAuditLogChangeKeySystemChannelFlags as APIAuditLogChangeKeySystemChannelFlags
   from ._api_audit_log_change_key_system_channel_id import APIAuditLogChangeKeySystemChannelId as APIAuditLogChangeKeySystemChannelId
   from ._api_audit_log_change_key_tags import APIAuditLogChangeKeyTags as APIAuditLogChangeKeyTags
   from ._api_audit_log_change_key_temporary import APIAuditLogChangeKeyTemporary as APIAuditLogChangeKeyTemporary
+  from ._api_audit_log_change_key_title import APIAuditLogChangeKeyTitle as APIAuditLogChangeKeyTitle
   from ._api_audit_log_change_key_topic import APIAuditLogChangeKeyTopic as APIAuditLogChangeKeyTopic
   from ._api_audit_log_change_key_trigger_metadata import APIAuditLogChangeKeyTriggerMetadata as APIAuditLogChangeKeyTriggerMetadata
-  from ._new_value10 import NewValue10 as NewValue10
-  from ._old_value10 import OldValue10 as OldValue10
+  from ._new_value11 import NewValue11 as NewValue11
+  from ._old_value11 import OldValue11 as OldValue11
   from ._api_audit_log_change_key_trigger_type import APIAuditLogChangeKeyTriggerType as APIAuditLogChangeKeyTriggerType
   from ._api_audit_log_change_key_type import APIAuditLogChangeKeyType as APIAuditLogChangeKeyType
   from ._api_audit_log_change_key_user_id import APIAuditLogChangeKeyUserId as APIAuditLogChangeKeyUserId
   from ._api_audit_log_change_key_user_limit import APIAuditLogChangeKeyUserLimit as APIAuditLogChangeKeyUserLimit
   from ._api_audit_log_change_key_uses import APIAuditLogChangeKeyUses as APIAuditLogChangeKeyUses
   from ._api_audit_log_change_key_vanity_url_code import APIAuditLogChangeKeyVanityURLCode as APIAuditLogChangeKeyVanityURLCode
-  from ._new_value11 import NewValue11 as NewValue11
-  from ._old_value11 import OldValue11 as OldValue11
-  from ._api_audit_log_change_key_verification_level import APIAuditLogChangeKeyVerificationLevel as APIAuditLogChangeKeyVerificationLevel
   from ._new_value12 import NewValue12 as NewValue12
   from ._old_value12 import OldValue12 as OldValue12
+  from ._api_audit_log_change_key_verification_level import APIAuditLogChangeKeyVerificationLevel as APIAuditLogChangeKeyVerificationLevel
+  from ._new_value13 import NewValue13 as NewValue13
+  from ._old_value13 import OldValue13 as OldValue13
   from ._api_audit_log_change_key_video_quality_mode import APIAuditLogChangeKeyVideoQualityMode as APIAuditLogChangeKeyVideoQualityMode
   from ._api_audit_log_change_key_volume import APIAuditLogChangeKeyVolume as APIAuditLogChangeKeyVolume
   from ._api_audit_log_change_key_widget_channel_id import APIAuditLogChangeKeyWidgetChannelId as APIAuditLogChangeKeyWidgetChannelId
   from ._api_audit_log_change_key_widget_enabled import APIAuditLogChangeKeyWidgetEnabled as APIAuditLogChangeKeyWidgetEnabled
   from ._auto_moderation_rule_trigger_type import AutoModerationRuleTriggerType as AutoModerationRuleTriggerType
-  from ._type4 import Type4 as Type4
+  from ._type5 import Type5 as Type5
   from ._integration_type import IntegrationType as IntegrationType
   from ._api_audit_log_options import APIAuditLogOptions as APIAuditLogOptions
   from ._flags7 import Flags7 as Flags7
@@ -182,13 +192,14 @@ if TYPE_CHECKING:
   from ._hub_type_enum import HubTypeEnum as HubTypeEnum
   from ._hub_type import HubType as HubType
   from ._api_guild_welcome_screen_channel import APIGuildWelcomeScreenChannel as APIGuildWelcomeScreenChannel
+  from ._flags8 import Flags8 as Flags8
   from ._api_role_colors import APIRoleColors as APIRoleColors
   from ._api_role_tags import APIRoleTags as APIRoleTags
-  from ._type5 import Type5 as Type5
+  from ._type6 import Type6 as Type6
   from ._format_type import FormatType as FormatType
   from ._api_incidents_data import APIIncidentsData as APIIncidentsData
-  from ._flags8 import Flags8 as Flags8
   from ._flags9 import Flags9 as Flags9
+  from ._flags10 import Flags10 as Flags10
   from ._api_guild_category_channel_type_o1 import APIGuildCategoryChannelTypeO1 as APIGuildCategoryChannelTypeO1
   from ._default_sort_order2_enum import DefaultSortOrder2Enum as DefaultSortOrder2Enum
   from ._default_sort_order2 import DefaultSortOrder2 as DefaultSortOrder2
@@ -200,16 +211,16 @@ if TYPE_CHECKING:
   from ._api_guild_stage_voice_channel_type_o1 import APIGuildStageVoiceChannelTypeO1 as APIGuildStageVoiceChannelTypeO1
   from ._api_text_channel_type_o1 import APITextChannelTypeO1 as APITextChannelTypeO1
   from ._api_news_channel_type_o1 import APINewsChannelTypeO1 as APINewsChannelTypeO1
-  from ._flags17 import Flags17 as Flags17
+  from ._flags18 import Flags18 as Flags18
   from ._auto_archive_duration import AutoArchiveDuration as AutoArchiveDuration
   from ._api_thread_metadata import APIThreadMetadata as APIThreadMetadata
-  from ._flags18 import Flags18 as Flags18
+  from ._flags19 import Flags19 as Flags19
   from ._status import Status as Status
-  from ._flags20 import Flags20 as Flags20
-  from ._type6 import Type6 as Type6
+  from ._flags21 import Flags21 as Flags21
+  from ._type7 import Type7 as Type7
   from ._status_display_type_enum import StatusDisplayTypeEnum as StatusDisplayTypeEnum
   from ._status_display_type import StatusDisplayType as StatusDisplayType
-  from ._flags21 import Flags21 as Flags21
+  from ._flags22 import Flags22 as Flags22
   from ._gateway_activity_timestamps import GatewayActivityTimestamps as GatewayActivityTimestamps
   from ._gateway_activity_emoji import GatewayActivityEmoji as GatewayActivityEmoji
   from ._gateway_activity_party import GatewayActivityParty as GatewayActivityParty
@@ -227,7 +238,7 @@ if TYPE_CHECKING:
   from ._required_api_guild_scheduled_event_entity_metadata import RequiredAPIGuildScheduledEventEntityMetadata as RequiredAPIGuildScheduledEventEntityMetadata
   from ._gateway_guild_delete_dispatch_data import GatewayGuildDeleteDispatchData as GatewayGuildDeleteDispatchData
   from ._gateway_guild_integrations_update_dispatch_data import GatewayGuildIntegrationsUpdateDispatchData as GatewayGuildIntegrationsUpdateDispatchData
-  from ._flags22 import Flags22 as Flags22
+  from ._flags23 import Flags23 as Flags23
   from ._status4 import Status4 as Status4
   from ._hub_type1_enum import HubType1Enum as HubType1Enum
   from ._hub_type1 import HubType1 as HubType1
@@ -244,7 +255,7 @@ if TYPE_CHECKING:
   from ._context import Context as Context
   from ._locale import Locale as Locale
   from ._api_partial_interaction_guild import APIPartialInteractionGuild as APIPartialInteractionGuild
-  from ._flags24 import Flags24 as Flags24
+  from ._flags25 import Flags25 as Flags25
   from ._partial_api_guild_category_channel_pick_api_channelidtype import PartialAPIGuildCategoryChannelPickAPIChannelidtype as PartialAPIGuildCategoryChannelPickAPIChannelidtype
   from ._default_sort_order4_enum import DefaultSortOrder4Enum as DefaultSortOrder4Enum
   from ._default_sort_order4 import DefaultSortOrder4 as DefaultSortOrder4
@@ -256,46 +267,49 @@ if TYPE_CHECKING:
   from ._partial_api_guild_stage_voice_channel_pick_api_channelidtype import PartialAPIGuildStageVoiceChannelPickAPIChannelidtype as PartialAPIGuildStageVoiceChannelPickAPIChannelidtype
   from ._partial_api_news_channel_pick_api_channelidtype import PartialAPINewsChannelPickAPIChannelidtype as PartialAPINewsChannelPickAPIChannelidtype
   from ._partial_api_text_channel_pick_api_channelidtype import PartialAPITextChannelPickAPIChannelidtype as PartialAPITextChannelPickAPIChannelidtype
-  from ._flags36 import Flags36 as Flags36
-  from ._type7 import Type7 as Type7
   from ._flags37 import Flags37 as Flags37
   from ._type8 import Type8 as Type8
-  from ._api_channel_mention import APIChannelMention as APIChannelMention
   from ._flags38 import Flags38 as Flags38
+  from ._type9 import Type9 as Type9
+  from ._api_channel_mention import APIChannelMention as APIChannelMention
   from ._flags39 import Flags39 as Flags39
+  from ._flags40 import Flags40 as Flags40
   from ._event_webhooks_status import EventWebhooksStatus as EventWebhooksStatus
   from ._event_webhooks_type import EventWebhooksType as EventWebhooksType
   from ._membership_state import MembershipState as MembershipState
   from ._role import Role as Role
   from ._api_application_install_params import APIApplicationInstallParams as APIApplicationInstallParams
   from ._api_application_integration_type_configuration import APIApplicationIntegrationTypeConfiguration as APIApplicationIntegrationTypeConfiguration
-  from ._type9 import Type9 as Type9
-  from ._flags40 import Flags40 as Flags40
+  from ._type10 import Type10 as Type10
+  from ._flags41 import Flags41 as Flags41
   from ._api_embed_footer import APIEmbedFooter as APIEmbedFooter
+  from ._flags42 import Flags42 as Flags42
   from ._api_embed_image import APIEmbedImage as APIEmbedImage
   from ._api_embed_video import APIEmbedVideo as APIEmbedVideo
+  from ._api_embed_audio import APIEmbedAudio as APIEmbedAudio
   from ._api_embed_provider import APIEmbedProvider as APIEmbedProvider
   from ._api_embed_author import APIEmbedAuthor as APIEmbedAuthor
   from ._api_embed_field import APIEmbedField as APIEmbedField
   from ._api_message_component_emoji import APIMessageComponentEmoji as APIMessageComponentEmoji
   from ._api_button_component_with_url_type_o1 import APIButtonComponentWithURLTypeO1 as APIButtonComponentWithURLTypeO1
+  from ._size import Size as Size
   from ._loading_state import LoadingState as LoadingState
-  from ._flags41 import Flags41 as Flags41
+  from ._flags44 import Flags44 as Flags44
+  from ._flags45 import Flags45 as Flags45
   from ._unfurled_media_item_content_scan_metadata import UnfurledMediaItemContentScanMetadata as UnfurledMediaItemContentScanMetadata
   from ._api_text_display_component import APITextDisplayComponent as APITextDisplayComponent
   from ._spacing import Spacing as Spacing
   from ._api_separator_component import APISeparatorComponent as APISeparatorComponent
   from ._api_reaction_count_details import APIReactionCountDetails as APIReactionCountDetails
-  from ._api_partial_emoji import APIPartialEmoji as APIPartialEmoji
-  from ._type10 import Type10 as Type10
-  from ._api_message_activity import APIMessageActivity as APIMessageActivity
-  from ._flags42 import Flags42 as Flags42
   from ._type11 import Type11 as Type11
+  from ._api_message_activity import APIMessageActivity as APIMessageActivity
+  from ._flags46 import Flags46 as Flags46
+  from ._type12 import Type12 as Type12
   from ._api_message_reference import APIMessageReference as APIMessageReference
   from ._api_authorizing_integration_owners_map import APIAuthorizingIntegrationOwnersMap as APIAuthorizingIntegrationOwnersMap
-  from ._type12 import Type12 as Type12
+  from ._type13 import Type13 as Type13
   from ._partial_api_message_interaction_guild_member import PartialAPIMessageInteractionGuildMember as PartialAPIMessageInteractionGuildMember
-  from ._flags43 import Flags43 as Flags43
+  from ._flags47 import Flags47 as Flags47
   from ._api_guild_category_channel import APIGuildCategoryChannel as APIGuildCategoryChannel
   from ._default_sort_order6_enum import DefaultSortOrder6Enum as DefaultSortOrder6Enum
   from ._default_sort_order6 import DefaultSortOrder6 as DefaultSortOrder6
@@ -313,22 +327,25 @@ if TYPE_CHECKING:
   from ._api_button_component_with_url import APIButtonComponentWithURL as APIButtonComponentWithURL
   from ._channel_type import ChannelType as ChannelType
   from ._api_select_menu_default_value_channel import APISelectMenuDefaultValueChannel as APISelectMenuDefaultValueChannel
+  from ._style1 import Style1 as Style1
+  from ._api_menu_action_item_component_with_custom_id import APIMenuActionItemComponentWithCustomId as APIMenuActionItemComponentWithCustomId
+  from ._api_menu_action_item_component_with_url import APIMenuActionItemComponentWithURL as APIMenuActionItemComponentWithURL
   from ._api_select_menu_option import APISelectMenuOption as APISelectMenuOption
-  from ._type13 import Type13 as Type13
+  from ._type14 import Type14 as Type14
   from ._api_select_menu_default_value_role_user import APISelectMenuDefaultValueRoleUser as APISelectMenuDefaultValueRoleUser
   from ._api_select_menu_default_value_role import APISelectMenuDefaultValueRole as APISelectMenuDefaultValueRole
   from ._api_select_menu_default_value_user import APISelectMenuDefaultValueUser as APISelectMenuDefaultValueUser
   from ._api_sticker_item import APIStickerItem as APIStickerItem
   from ._api_message_role_subscription_data import APIMessageRoleSubscriptionData as APIMessageRoleSubscriptionData
-  from ._flags55 import Flags55 as Flags55
-  from ._type14 import Type14 as Type14
+  from ._flags59 import Flags59 as Flags59
+  from ._type15 import Type15 as Type15
   from ._api_interaction_data_resolved_channel_base_guild_text_dm_guild_voice_group_dm_guild_category_guild_announcement_guild_stage_voice_guild_directory_guild_forum_guild_media import APIInteractionDataResolvedChannelBaseGuildTextDMGuildVoiceGroupDMGuildCategoryGuildAnnouncementGuildStageVoiceGuildDirectoryGuildForumGuildMedia as APIInteractionDataResolvedChannelBaseGuildTextDMGuildVoiceGroupDMGuildCategoryGuildAnnouncementGuildStageVoiceGuildDirectoryGuildForumGuildMedia
   from ._thread_channel_type import ThreadChannelType as ThreadChannelType
   from ._api_poll_media import APIPollMedia as APIPollMedia
   from ._api_poll_answer import APIPollAnswer as APIPollAnswer
   from ._api_poll_answer_count import APIPollAnswerCount as APIPollAnswerCount
-  from ._type15 import Type15 as Type15
-  from ._flags56 import Flags56 as Flags56
+  from ._type16 import Type16 as Type16
+  from ._flags60 import Flags60 as Flags60
   from ._api_message_call import APIMessageCall as APIMessageCall
   from ._base_theme_enum import BaseThemeEnum as BaseThemeEnum
   from ._base_theme import BaseTheme as BaseTheme
@@ -479,10 +496,12 @@ if TYPE_CHECKING:
   from ._partial_api_announcement_thread_channel_pick_api_channelidtype_partial_apidm_channel import PartialAPIAnnouncementThreadChannelPickAPIChannelidtypePartialAPIDMChannel as PartialAPIAnnouncementThreadChannelPickAPIChannelidtypePartialAPIDMChannel
   from ._api_message_string_select_interaction_data import APIMessageStringSelectInteractionData as APIMessageStringSelectInteractionData
   from ._api_message_button_interaction_data import APIMessageButtonInteractionData as APIMessageButtonInteractionData
+  from ._api_message_menu_action_item_interaction_data import APIMessageMenuActionItemInteractionData as APIMessageMenuActionItemInteractionData
   from ._api_modal_submit_text_input_component import APIModalSubmitTextInputComponent as APIModalSubmitTextInputComponent
   from ._api_modal_submit_channel_select_component import APIModalSubmitChannelSelectComponent as APIModalSubmitChannelSelectComponent
   from ._api_modal_submit_checkbox_component import APIModalSubmitCheckboxComponent as APIModalSubmitCheckboxComponent
   from ._api_modal_submit_checkbox_group_component import APIModalSubmitCheckboxGroupComponent as APIModalSubmitCheckboxGroupComponent
+  from ._api_modal_submit_color_picker_component import APIModalSubmitColorPickerComponent as APIModalSubmitColorPickerComponent
   from ._api_modal_submit_file_upload_component import APIModalSubmitFileUploadComponent as APIModalSubmitFileUploadComponent
   from ._api_modal_submit_mentionable_select_component import APIModalSubmitMentionableSelectComponent as APIModalSubmitMentionableSelectComponent
   from ._api_modal_submit_radio_group_component import APIModalSubmitRadioGroupComponent as APIModalSubmitRadioGroupComponent
@@ -494,19 +513,19 @@ if TYPE_CHECKING:
   from ._target_type import TargetType as TargetType
   from ._gateway_invite_delete_dispatch_data import GatewayInviteDeleteDispatchData as GatewayInviteDeleteDispatchData
   from ._channel_type1 import ChannelType1 as ChannelType1
-  from ._flags58 import Flags58 as Flags58
-  from ._flags59 import Flags59 as Flags59
+  from ._flags62 import Flags62 as Flags62
+  from ._flags63 import Flags63 as Flags63
   from ._gateway_message_delete_bulk_dispatch_data import GatewayMessageDeleteBulkDispatchData as GatewayMessageDeleteBulkDispatchData
   from ._gateway_message_delete_dispatch_data import GatewayMessageDeleteDispatchData as GatewayMessageDeleteDispatchData
   from ._gateway_message_poll_vote_dispatch_data import GatewayMessagePollVoteDispatchData as GatewayMessagePollVoteDispatchData
   from ._gateway_message_poll_vote_remove_dispatch import GatewayMessagePollVoteRemoveDispatch as GatewayMessagePollVoteRemoveDispatch
-  from ._type17 import Type17 as Type17
+  from ._type18 import Type18 as Type18
   from ._gateway_message_reaction_remove_data import GatewayMessageReactionRemoveData as GatewayMessageReactionRemoveData
-  from ._type19 import Type19 as Type19
-  from ._flags60 import Flags60 as Flags60
+  from ._type20 import Type20 as Type20
+  from ._flags64 import Flags64 as Flags64
   from ._gateway_request_guild_member_rate_limit_metadata import GatewayRequestGuildMemberRateLimitMetadata as GatewayRequestGuildMemberRateLimitMetadata
   from ._api_unavailable_guild import APIUnavailableGuild as APIUnavailableGuild
-  from ._flags61 import Flags61 as Flags61
+  from ._flags65 import Flags65 as Flags65
   from ._pick_api_applicationflagsflags_newid import PickAPIApplicationflagsflagsNewid as PickAPIApplicationflagsflagsNewid
   from ._gateway_resumed_dispatch import GatewayResumedDispatch as GatewayResumedDispatch
   from ._gateway_stage_instance_create_dispatch import GatewayStageInstanceCreateDispatch as GatewayStageInstanceCreateDispatch
@@ -516,11 +535,11 @@ if TYPE_CHECKING:
   from ._api_subscription import APISubscription as APISubscription
   from ._gateway_subscription_delete_dispatch import GatewaySubscriptionDeleteDispatch as GatewaySubscriptionDeleteDispatch
   from ._gateway_subscription_update_dispatch import GatewaySubscriptionUpdateDispatch as GatewaySubscriptionUpdateDispatch
-  from ._flags62 import Flags62 as Flags62
-  from ._type20 import Type20 as Type20
+  from ._flags66 import Flags66 as Flags66
+  from ._type21 import Type21 as Type21
   from ._gateway_thread_delete_dispatch_data import GatewayThreadDeleteDispatchData as GatewayThreadDeleteDispatchData
-  from ._flags64 import Flags64 as Flags64
-  from ._flags65 import Flags65 as Flags65
+  from ._flags68 import Flags68 as Flags68
+  from ._flags70 import Flags70 as Flags70
   from ._animation_type_enum import AnimationTypeEnum as AnimationTypeEnum
   from ._animation_type import AnimationType as AnimationType
   from ._gateway_voice_channel_start_time_update_dispatch_data import GatewayVoiceChannelStartTimeUpdateDispatchData as GatewayVoiceChannelStartTimeUpdateDispatchData
@@ -535,7 +554,7 @@ if TYPE_CHECKING:
   from ._gateway_heartbeat_data import GatewayHeartbeatData as GatewayHeartbeatData
   from ._gateway_identify_properties import GatewayIdentifyProperties as GatewayIdentifyProperties
   from ._status6 import Status6 as Status6
-  from ._type21 import Type21 as Type21
+  from ._type22 import Type22 as Type22
   from ._gateway_activity_update_data import GatewayActivityUpdateData as GatewayActivityUpdateData
   from ._gateway_request_channel_info_data import GatewayRequestChannelInfoData as GatewayRequestChannelInfoData
   from ._gateway_request_guild_members_data_with_query import GatewayRequestGuildMembersDataWithQuery as GatewayRequestGuildMembersDataWithQuery
@@ -555,6 +574,8 @@ if TYPE_CHECKING:
   from ._gateway_entitlement_create_dispatch import GatewayEntitlementCreateDispatch as GatewayEntitlementCreateDispatch
   from ._api_audit_log_change_key_x24_add_x82_e963_ba7969_e0_e4 import APIAuditLogChangeKeyX24AddX82E963BA7969E0E4 as APIAuditLogChangeKeyX24AddX82E963BA7969E0E4
   from ._api_audit_log_change_key_actions import APIAuditLogChangeKeyActions as APIAuditLogChangeKeyActions
+  from ._api_guild_onboarding_prompt_option import APIGuildOnboardingPromptOption as APIGuildOnboardingPromptOption
+  from ._api_guild_onboarding_prompt import APIGuildOnboardingPrompt as APIGuildOnboardingPrompt
   from ._api_guild_scheduled_event_recurrence_rule import APIGuildScheduledEventRecurrenceRule as APIGuildScheduledEventRecurrenceRule
   from ._api_collectibles import APICollectibles as APICollectibles
   from ._channels import Channels as Channels
@@ -579,6 +600,7 @@ if TYPE_CHECKING:
   from ._api_media_gallery_item import APIMediaGalleryItem as APIMediaGalleryItem
   from ._api_reaction import APIReaction as APIReaction
   from ._api_channel_select_component import APIChannelSelectComponent as APIChannelSelectComponent
+  from ._api_menu_action_item_component import APIMenuActionItemComponent as APIMenuActionItemComponent
   from ._api_string_select_component import APIStringSelectComponent as APIStringSelectComponent
   from ._api_mentionable_select_component import APIMentionableSelectComponent as APIMentionableSelectComponent
   from ._api_role_select_component import APIRoleSelectComponent as APIRoleSelectComponent
@@ -623,6 +645,8 @@ if TYPE_CHECKING:
   from ._gateway_channel_delete_dispatch import GatewayChannelDeleteDispatch as GatewayChannelDeleteDispatch
   from ._gateway_channel_info_dispatch import GatewayChannelInfoDispatch as GatewayChannelInfoDispatch
   from ._gateway_channel_update_dispatch import GatewayChannelUpdateDispatch as GatewayChannelUpdateDispatch
+  from ._api_audit_log_change_key_options import APIAuditLogChangeKeyOptions as APIAuditLogChangeKeyOptions
+  from ._api_audit_log_change_key_prompts import APIAuditLogChangeKeyPrompts as APIAuditLogChangeKeyPrompts
   from ._api_audit_log_change_key_recurrence_rule import APIAuditLogChangeKeyRecurrenceRule as APIAuditLogChangeKeyRecurrenceRule
   from ._api_user import APIUser as APIUser
   from ._api_emoji import APIEmoji as APIEmoji
@@ -668,9 +692,7 @@ if TYPE_CHECKING:
   from ._api_announcement_thread_channel import APIAnnouncementThreadChannel as APIAnnouncementThreadChannel
   from ._api_private_thread_channel import APIPrivateThreadChannel as APIPrivateThreadChannel
   from ._api_public_thread_channel import APIPublicThreadChannel as APIPublicThreadChannel
-  from ._api_component_in_message_action_row import APIComponentInMessageActionRow as APIComponentInMessageActionRow
-  from ._api_action_row_component_api_component_in_message_action_row_o1 import APIActionRowComponentAPIComponentInMessageActionRowO1 as APIActionRowComponentAPIComponentInMessageActionRowO1
-  from ._api_section_accessory_component import APISectionAccessoryComponent as APISectionAccessoryComponent
+  from ._api_overflow_menu_group import APIOverflowMenuGroup as APIOverflowMenuGroup
   from ._recordstring_api_user import RecordstringAPIUser as RecordstringAPIUser
   from ._recordstring_api_interaction_data_resolved_guild_member import RecordstringAPIInteractionDataResolvedGuildMember as RecordstringAPIInteractionDataResolvedGuildMember
   from ._api_interaction_data_resolved_channel import APIInteractionDataResolvedChannel as APIInteractionDataResolvedChannel
@@ -692,7 +714,7 @@ if TYPE_CHECKING:
   from ._gateway_thread_create_dispatch_data import GatewayThreadCreateDispatchData as GatewayThreadCreateDispatchData
   from ._api_thread_channel_thread_channel_type import APIThreadChannelThreadChannelType as APIThreadChannelThreadChannelType
   from ._gateway_thread_member_update_dispatch_data import GatewayThreadMemberUpdateDispatchData as GatewayThreadMemberUpdateDispatchData
-  from ._gateway_thread_members_update import GatewayThreadMembersUpdate as GatewayThreadMembersUpdate
+  from ._gateway_thread_members_update_added_member import GatewayThreadMembersUpdateAddedMember as GatewayThreadMembersUpdateAddedMember
   from ._gateway_thread_update_dispatch_data import GatewayThreadUpdateDispatchData as GatewayThreadUpdateDispatchData
   from ._gateway_typing_start_dispatch_data import GatewayTypingStartDispatchData as GatewayTypingStartDispatchData
   from ._gateway_user_update_dispatch import GatewayUserUpdateDispatch as GatewayUserUpdateDispatch
@@ -726,8 +748,8 @@ if TYPE_CHECKING:
   from ._api_action_row_component_api_component_embed_button import APIActionRowComponentAPIComponentEmbedButton as APIActionRowComponentAPIComponentEmbedButton
   from ._api_component_embed_section import APIComponentEmbedSection as APIComponentEmbedSection
   from ._partial_api_application import PartialAPIApplication as PartialAPIApplication
-  from ._api_action_row_component_api_component_in_message_action_row import APIActionRowComponentAPIComponentInMessageActionRow as APIActionRowComponentAPIComponentInMessageActionRow
-  from ._api_section_component import APISectionComponent as APISectionComponent
+  from ._api_overflow_menu_component import APIOverflowMenuComponent as APIOverflowMenuComponent
+  from ._api_section_accessory_component import APISectionAccessoryComponent as APISectionAccessoryComponent
   from ._recordstring_api_interaction_data_resolved_channel import RecordstringAPIInteractionDataResolvedChannel as RecordstringAPIInteractionDataResolvedChannel
   from ._api_application_command_interaction_data_subcommand_group_option_application_command_autocomplete import APIApplicationCommandInteractionDataSubcommandGroupOptionApplicationCommandAutocomplete as APIApplicationCommandInteractionDataSubcommandGroupOptionApplicationCommandAutocomplete
   from ._api_application_command_interaction_data_option_interaction_type_application_command import APIApplicationCommandInteractionDataOptionInteractionTypeApplicationCommand as APIApplicationCommandInteractionDataOptionInteractionTypeApplicationCommand
@@ -744,7 +766,7 @@ if TYPE_CHECKING:
   from ._gateway_thread_create_dispatch import GatewayThreadCreateDispatch as GatewayThreadCreateDispatch
   from ._gateway_thread_list_sync import GatewayThreadListSync as GatewayThreadListSync
   from ._gateway_thread_member_update_dispatch import GatewayThreadMemberUpdateDispatch as GatewayThreadMemberUpdateDispatch
-  from ._gateway_thread_members_update_dispatch import GatewayThreadMembersUpdateDispatch as GatewayThreadMembersUpdateDispatch
+  from ._gateway_thread_members_update import GatewayThreadMembersUpdate as GatewayThreadMembersUpdate
   from ._gateway_thread_update_dispatch import GatewayThreadUpdateDispatch as GatewayThreadUpdateDispatch
   from ._gateway_typing_start_dispatch import GatewayTypingStartDispatch as GatewayTypingStartDispatch
   from ._gateway_voice_channel_effect_send_dispatch import GatewayVoiceChannelEffectSendDispatch as GatewayVoiceChannelEffectSendDispatch
@@ -757,25 +779,34 @@ if TYPE_CHECKING:
   from ._gateway_integration_create_dispatch import GatewayIntegrationCreateDispatch as GatewayIntegrationCreateDispatch
   from ._api_application import APIApplication as APIApplication
   from ._api_component_in_embed_container import APIComponentInEmbedContainer as APIComponentInEmbedContainer
-  from ._api_component_in_container import APIComponentInContainer as APIComponentInContainer
+  from ._api_component_in_message_action_row import APIComponentInMessageActionRow as APIComponentInMessageActionRow
+  from ._api_action_row_component_api_component_in_message_action_row_o1 import APIActionRowComponentAPIComponentInMessageActionRowO1 as APIActionRowComponentAPIComponentInMessageActionRowO1
+  from ._api_section_component import APISectionComponent as APISectionComponent
+  from ._api_action_row_component_api_component_in_message_action_row_o2 import APIActionRowComponentAPIComponentInMessageActionRowO2 as APIActionRowComponentAPIComponentInMessageActionRowO2
   from ._api_application_command_interaction_data_option_interaction_type_application_command_autocomplete import APIApplicationCommandInteractionDataOptionInteractionTypeApplicationCommandAutocomplete as APIApplicationCommandInteractionDataOptionInteractionTypeApplicationCommandAutocomplete
   from ._api_message_channel_select_interaction_data import APIMessageChannelSelectInteractionData as APIMessageChannelSelectInteractionData
   from ._gateway_invite_create_dispatch import GatewayInviteCreateDispatch as GatewayInviteCreateDispatch
   from ._gateway_thread_list_sync_dispatch import GatewayThreadListSyncDispatch as GatewayThreadListSyncDispatch
+  from ._gateway_thread_members_update_dispatch import GatewayThreadMembersUpdateDispatch as GatewayThreadMembersUpdateDispatch
   from ._gateway_send_payload import GatewaySendPayload as GatewaySendPayload
   from ._gateway_guild_audit_log_entry_create_dispatch import GatewayGuildAuditLogEntryCreateDispatch as GatewayGuildAuditLogEntryCreateDispatch
   from ._gateway_guild_create_dispatch import GatewayGuildCreateDispatch as GatewayGuildCreateDispatch
   from ._api_attachment import APIAttachment as APIAttachment
   from ._api_component_embed_container import APIComponentEmbedContainer as APIComponentEmbedContainer
-  from ._api_container_component import APIContainerComponent as APIContainerComponent
+  from ._api_action_row_component_api_component_in_message_action_row import APIActionRowComponentAPIComponentInMessageActionRow as APIActionRowComponentAPIComponentInMessageActionRow
+  from ._api_component_in_collapsible_item import APIComponentInCollapsibleItem as APIComponentInCollapsibleItem
   from ._recordstring_api_attachment import RecordstringAPIAttachment as RecordstringAPIAttachment
   from ._api_embed import APIEmbed as APIEmbed
-  from ._api_message_top_level_component import APIMessageTopLevelComponent as APIMessageTopLevelComponent
+  from ._api_collapsible_item import APICollapsibleItem as APICollapsibleItem
   from ._api_interaction_data_resolved import APIInteractionDataResolved as APIInteractionDataResolved
-  from ._api_message_snapshot_fields import APIMessageSnapshotFields as APIMessageSnapshotFields
   from ._api_autocomplete_application_command_interaction_data_required_pick_api_autocomplete_application_command_interaction_dataoptions import APIAutocompleteApplicationCommandInteractionDataRequiredPickAPIAutocompleteApplicationCommandInteractionDataoptions as APIAutocompleteApplicationCommandInteractionDataRequiredPickAPIAutocompleteApplicationCommandInteractionDataoptions
   from ._api_chat_input_application_command_interaction_data import APIChatInputApplicationCommandInteractionData as APIChatInputApplicationCommandInteractionData
   from ._api_modal_submission import APIModalSubmission as APIModalSubmission
+  from ._api_collapsible_component import APICollapsibleComponent as APICollapsibleComponent
+  from ._api_component_in_container import APIComponentInContainer as APIComponentInContainer
+  from ._api_container_component import APIContainerComponent as APIContainerComponent
+  from ._api_message_top_level_component import APIMessageTopLevelComponent as APIMessageTopLevelComponent
+  from ._api_message_snapshot_fields import APIMessageSnapshotFields as APIMessageSnapshotFields
   from ._api_message_snapshot import APIMessageSnapshot as APIMessageSnapshot
   from ._api_message import APIMessage as APIMessage
   from ._api_application_command_autocomplete_interaction import APIApplicationCommandAutocompleteInteraction as APIApplicationCommandAutocompleteInteraction
@@ -855,6 +886,7 @@ else:
     "APIAuditLogChangeKeyCommunicationDisabledUntil": "_api_audit_log_change_key_communication_disabled_until",
     "APIAuditLogChangeKeyDeaf": "_api_audit_log_change_key_deaf",
     "APIAuditLogChangeKeyDefaultAutoArchiveDuration": "_api_audit_log_change_key_default_auto_archive_duration",
+    "APIAuditLogChangeKeyDefaultChannelIds": "_api_audit_log_change_key_default_channel_ids",
     "NewValue": "_new_value",
     "OldValue": "_old_value",
     "APIAuditLogChangeKeyDefaultMessageNotifications": "_api_audit_log_change_key_default_message_notifications",
@@ -891,6 +923,7 @@ else:
     "APIAuditLogChangeKeyIconHash": "_api_audit_log_change_key_icon_hash",
     "APIAuditLogChangeKeyId": "_api_audit_log_change_key_id",
     "APIAuditLogChangeKeyImageHash": "_api_audit_log_change_key_image_hash",
+    "APIAuditLogChangeKeyInOnboarding": "_api_audit_log_change_key_in_onboarding",
     "APIAuditLogChangeKeyInviterId": "_api_audit_log_change_key_inviter_id",
     "APIAuditLogChangeKeyLocation": "_api_audit_log_change_key_location",
     "APIAuditLogChangeKeyLocked": "_api_audit_log_change_key_locked",
@@ -900,19 +933,24 @@ else:
     "APIAuditLogChangeKeyMaxAge": "_api_audit_log_change_key_max_age",
     "APIAuditLogChangeKeyMaxUses": "_api_audit_log_change_key_max_uses",
     "APIAuditLogChangeKeyMentionable": "_api_audit_log_change_key_mentionable",
+    "NewValue7": "_new_value7",
+    "OldValue7": "_old_value7",
+    "APIAuditLogChangeKeyMode": "_api_audit_log_change_key_mode",
     "APIAuditLogChangeKeyMute": "_api_audit_log_change_key_mute",
     "APIAuditLogChangeKeyNSFW": "_api_audit_log_change_key_nsfw",
     "APIAuditLogChangeKeyName": "_api_audit_log_change_key_name",
     "APIAuditLogChangeKeyNick": "_api_audit_log_change_key_nick",
+    "APIPartialEmoji": "_api_partial_emoji",
     "APIAuditLogChangeKeyOwnerId": "_api_audit_log_change_key_owner_id",
     "APIAuditLogChangeKeyPermissionOverwrites": "_api_audit_log_change_key_permission_overwrites",
     "APIAuditLogChangeKeyPermissions": "_api_audit_log_change_key_permissions",
     "APIAuditLogChangeKeyPosition": "_api_audit_log_change_key_position",
     "APIAuditLogChangeKeyPreferredLocale": "_api_audit_log_change_key_preferred_locale",
     "APIAuditLogChangeKeyPremiumProgressBarEnabled": "_api_audit_log_change_key_premium_progress_bar_enabled",
-    "NewValue7": "_new_value7",
-    "OldValue7": "_old_value7",
+    "NewValue8": "_new_value8",
+    "OldValue8": "_old_value8",
     "APIAuditLogChangeKeyPrivacyLevel": "_api_audit_log_change_key_privacy_level",
+    "Type4": "_type4",
     "APIAuditLogChangeKeyPruneDeleteDays": "_api_audit_log_change_key_prune_delete_days",
     "APIAuditLogChangeKeyPublicUpdatesChannelId": "_api_audit_log_change_key_public_updates_channel_id",
     "APIAuditLogChangeKeyRTCRegion": "_api_audit_log_change_key_rtc_region",
@@ -924,40 +962,43 @@ else:
     "Day": "_day",
     "APIGuildScheduledEventRecurrenceRuleNWeekday": "_api_guild_scheduled_event_recurrence_rule_n_weekday",
     "APIAuditLogChangeKeyRegion": "_api_audit_log_change_key_region",
+    "APIAuditLogChangeKeyRequired": "_api_audit_log_change_key_required",
     "APIAuditLogChangeKeyRulesChannelId": "_api_audit_log_change_key_rules_channel_id",
     "APIAuditLogChangeKeySafetyAlertsChannelId": "_api_audit_log_change_key_safety_alerts_channel_id",
+    "APIAuditLogChangeKeySingleSelect": "_api_audit_log_change_key_single_select",
     "APIAuditLogChangeKeySoundId": "_api_audit_log_change_key_sound_id",
     "APIAuditLogChangeKeySplashHash": "_api_audit_log_change_key_splash_hash",
-    "NewValue8": "_new_value8",
-    "OldValue8": "_old_value8",
-    "APIAuditLogChangeKeyStatus": "_api_audit_log_change_key_status",
     "NewValue9": "_new_value9",
     "OldValue9": "_old_value9",
+    "APIAuditLogChangeKeyStatus": "_api_audit_log_change_key_status",
+    "NewValue10": "_new_value10",
+    "OldValue10": "_old_value10",
     "APIAuditLogChangeKeySystemChannelFlags": "_api_audit_log_change_key_system_channel_flags",
     "APIAuditLogChangeKeySystemChannelId": "_api_audit_log_change_key_system_channel_id",
     "APIAuditLogChangeKeyTags": "_api_audit_log_change_key_tags",
     "APIAuditLogChangeKeyTemporary": "_api_audit_log_change_key_temporary",
+    "APIAuditLogChangeKeyTitle": "_api_audit_log_change_key_title",
     "APIAuditLogChangeKeyTopic": "_api_audit_log_change_key_topic",
     "APIAuditLogChangeKeyTriggerMetadata": "_api_audit_log_change_key_trigger_metadata",
-    "NewValue10": "_new_value10",
-    "OldValue10": "_old_value10",
+    "NewValue11": "_new_value11",
+    "OldValue11": "_old_value11",
     "APIAuditLogChangeKeyTriggerType": "_api_audit_log_change_key_trigger_type",
     "APIAuditLogChangeKeyType": "_api_audit_log_change_key_type",
     "APIAuditLogChangeKeyUserId": "_api_audit_log_change_key_user_id",
     "APIAuditLogChangeKeyUserLimit": "_api_audit_log_change_key_user_limit",
     "APIAuditLogChangeKeyUses": "_api_audit_log_change_key_uses",
     "APIAuditLogChangeKeyVanityURLCode": "_api_audit_log_change_key_vanity_url_code",
-    "NewValue11": "_new_value11",
-    "OldValue11": "_old_value11",
-    "APIAuditLogChangeKeyVerificationLevel": "_api_audit_log_change_key_verification_level",
     "NewValue12": "_new_value12",
     "OldValue12": "_old_value12",
+    "APIAuditLogChangeKeyVerificationLevel": "_api_audit_log_change_key_verification_level",
+    "NewValue13": "_new_value13",
+    "OldValue13": "_old_value13",
     "APIAuditLogChangeKeyVideoQualityMode": "_api_audit_log_change_key_video_quality_mode",
     "APIAuditLogChangeKeyVolume": "_api_audit_log_change_key_volume",
     "APIAuditLogChangeKeyWidgetChannelId": "_api_audit_log_change_key_widget_channel_id",
     "APIAuditLogChangeKeyWidgetEnabled": "_api_audit_log_change_key_widget_enabled",
     "AutoModerationRuleTriggerType": "_auto_moderation_rule_trigger_type",
-    "Type4": "_type4",
+    "Type5": "_type5",
     "IntegrationType": "_integration_type",
     "APIAuditLogOptions": "_api_audit_log_options",
     "Flags7": "_flags7",
@@ -980,13 +1021,14 @@ else:
     "HubTypeEnum": "_hub_type_enum",
     "HubType": "_hub_type",
     "APIGuildWelcomeScreenChannel": "_api_guild_welcome_screen_channel",
+    "Flags8": "_flags8",
     "APIRoleColors": "_api_role_colors",
     "APIRoleTags": "_api_role_tags",
-    "Type5": "_type5",
+    "Type6": "_type6",
     "FormatType": "_format_type",
     "APIIncidentsData": "_api_incidents_data",
-    "Flags8": "_flags8",
     "Flags9": "_flags9",
+    "Flags10": "_flags10",
     "APIGuildCategoryChannelTypeO1": "_api_guild_category_channel_type_o1",
     "DefaultSortOrder2Enum": "_default_sort_order2_enum",
     "DefaultSortOrder2": "_default_sort_order2",
@@ -998,16 +1040,16 @@ else:
     "APIGuildStageVoiceChannelTypeO1": "_api_guild_stage_voice_channel_type_o1",
     "APITextChannelTypeO1": "_api_text_channel_type_o1",
     "APINewsChannelTypeO1": "_api_news_channel_type_o1",
-    "Flags17": "_flags17",
+    "Flags18": "_flags18",
     "AutoArchiveDuration": "_auto_archive_duration",
     "APIThreadMetadata": "_api_thread_metadata",
-    "Flags18": "_flags18",
+    "Flags19": "_flags19",
     "Status": "_status",
-    "Flags20": "_flags20",
-    "Type6": "_type6",
+    "Flags21": "_flags21",
+    "Type7": "_type7",
     "StatusDisplayTypeEnum": "_status_display_type_enum",
     "StatusDisplayType": "_status_display_type",
-    "Flags21": "_flags21",
+    "Flags22": "_flags22",
     "GatewayActivityTimestamps": "_gateway_activity_timestamps",
     "GatewayActivityEmoji": "_gateway_activity_emoji",
     "GatewayActivityParty": "_gateway_activity_party",
@@ -1025,7 +1067,7 @@ else:
     "RequiredAPIGuildScheduledEventEntityMetadata": "_required_api_guild_scheduled_event_entity_metadata",
     "GatewayGuildDeleteDispatchData": "_gateway_guild_delete_dispatch_data",
     "GatewayGuildIntegrationsUpdateDispatchData": "_gateway_guild_integrations_update_dispatch_data",
-    "Flags22": "_flags22",
+    "Flags23": "_flags23",
     "Status4": "_status4",
     "HubType1Enum": "_hub_type1_enum",
     "HubType1": "_hub_type1",
@@ -1042,7 +1084,7 @@ else:
     "Context": "_context",
     "Locale": "_locale",
     "APIPartialInteractionGuild": "_api_partial_interaction_guild",
-    "Flags24": "_flags24",
+    "Flags25": "_flags25",
     "PartialAPIGuildCategoryChannelPickAPIChannelidtype": "_partial_api_guild_category_channel_pick_api_channelidtype",
     "DefaultSortOrder4Enum": "_default_sort_order4_enum",
     "DefaultSortOrder4": "_default_sort_order4",
@@ -1054,46 +1096,49 @@ else:
     "PartialAPIGuildStageVoiceChannelPickAPIChannelidtype": "_partial_api_guild_stage_voice_channel_pick_api_channelidtype",
     "PartialAPINewsChannelPickAPIChannelidtype": "_partial_api_news_channel_pick_api_channelidtype",
     "PartialAPITextChannelPickAPIChannelidtype": "_partial_api_text_channel_pick_api_channelidtype",
-    "Flags36": "_flags36",
-    "Type7": "_type7",
     "Flags37": "_flags37",
     "Type8": "_type8",
-    "APIChannelMention": "_api_channel_mention",
     "Flags38": "_flags38",
+    "Type9": "_type9",
+    "APIChannelMention": "_api_channel_mention",
     "Flags39": "_flags39",
+    "Flags40": "_flags40",
     "EventWebhooksStatus": "_event_webhooks_status",
     "EventWebhooksType": "_event_webhooks_type",
     "MembershipState": "_membership_state",
     "Role": "_role",
     "APIApplicationInstallParams": "_api_application_install_params",
     "APIApplicationIntegrationTypeConfiguration": "_api_application_integration_type_configuration",
-    "Type9": "_type9",
-    "Flags40": "_flags40",
+    "Type10": "_type10",
+    "Flags41": "_flags41",
     "APIEmbedFooter": "_api_embed_footer",
+    "Flags42": "_flags42",
     "APIEmbedImage": "_api_embed_image",
     "APIEmbedVideo": "_api_embed_video",
+    "APIEmbedAudio": "_api_embed_audio",
     "APIEmbedProvider": "_api_embed_provider",
     "APIEmbedAuthor": "_api_embed_author",
     "APIEmbedField": "_api_embed_field",
     "APIMessageComponentEmoji": "_api_message_component_emoji",
     "APIButtonComponentWithURLTypeO1": "_api_button_component_with_url_type_o1",
+    "Size": "_size",
     "LoadingState": "_loading_state",
-    "Flags41": "_flags41",
+    "Flags44": "_flags44",
+    "Flags45": "_flags45",
     "UnfurledMediaItemContentScanMetadata": "_unfurled_media_item_content_scan_metadata",
     "APITextDisplayComponent": "_api_text_display_component",
     "Spacing": "_spacing",
     "APISeparatorComponent": "_api_separator_component",
     "APIReactionCountDetails": "_api_reaction_count_details",
-    "APIPartialEmoji": "_api_partial_emoji",
-    "Type10": "_type10",
-    "APIMessageActivity": "_api_message_activity",
-    "Flags42": "_flags42",
     "Type11": "_type11",
+    "APIMessageActivity": "_api_message_activity",
+    "Flags46": "_flags46",
+    "Type12": "_type12",
     "APIMessageReference": "_api_message_reference",
     "APIAuthorizingIntegrationOwnersMap": "_api_authorizing_integration_owners_map",
-    "Type12": "_type12",
+    "Type13": "_type13",
     "PartialAPIMessageInteractionGuildMember": "_partial_api_message_interaction_guild_member",
-    "Flags43": "_flags43",
+    "Flags47": "_flags47",
     "APIGuildCategoryChannel": "_api_guild_category_channel",
     "DefaultSortOrder6Enum": "_default_sort_order6_enum",
     "DefaultSortOrder6": "_default_sort_order6",
@@ -1111,22 +1156,25 @@ else:
     "APIButtonComponentWithURL": "_api_button_component_with_url",
     "ChannelType": "_channel_type",
     "APISelectMenuDefaultValueChannel": "_api_select_menu_default_value_channel",
+    "Style1": "_style1",
+    "APIMenuActionItemComponentWithCustomId": "_api_menu_action_item_component_with_custom_id",
+    "APIMenuActionItemComponentWithURL": "_api_menu_action_item_component_with_url",
     "APISelectMenuOption": "_api_select_menu_option",
-    "Type13": "_type13",
+    "Type14": "_type14",
     "APISelectMenuDefaultValueRoleUser": "_api_select_menu_default_value_role_user",
     "APISelectMenuDefaultValueRole": "_api_select_menu_default_value_role",
     "APISelectMenuDefaultValueUser": "_api_select_menu_default_value_user",
     "APIStickerItem": "_api_sticker_item",
     "APIMessageRoleSubscriptionData": "_api_message_role_subscription_data",
-    "Flags55": "_flags55",
-    "Type14": "_type14",
+    "Flags59": "_flags59",
+    "Type15": "_type15",
     "APIInteractionDataResolvedChannelBaseGuildTextDMGuildVoiceGroupDMGuildCategoryGuildAnnouncementGuildStageVoiceGuildDirectoryGuildForumGuildMedia": "_api_interaction_data_resolved_channel_base_guild_text_dm_guild_voice_group_dm_guild_category_guild_announcement_guild_stage_voice_guild_directory_guild_forum_guild_media",
     "ThreadChannelType": "_thread_channel_type",
     "APIPollMedia": "_api_poll_media",
     "APIPollAnswer": "_api_poll_answer",
     "APIPollAnswerCount": "_api_poll_answer_count",
-    "Type15": "_type15",
-    "Flags56": "_flags56",
+    "Type16": "_type16",
+    "Flags60": "_flags60",
     "APIMessageCall": "_api_message_call",
     "BaseThemeEnum": "_base_theme_enum",
     "BaseTheme": "_base_theme",
@@ -1277,10 +1325,12 @@ else:
     "PartialAPIAnnouncementThreadChannelPickAPIChannelidtypePartialAPIDMChannel": "_partial_api_announcement_thread_channel_pick_api_channelidtype_partial_apidm_channel",
     "APIMessageStringSelectInteractionData": "_api_message_string_select_interaction_data",
     "APIMessageButtonInteractionData": "_api_message_button_interaction_data",
+    "APIMessageMenuActionItemInteractionData": "_api_message_menu_action_item_interaction_data",
     "APIModalSubmitTextInputComponent": "_api_modal_submit_text_input_component",
     "APIModalSubmitChannelSelectComponent": "_api_modal_submit_channel_select_component",
     "APIModalSubmitCheckboxComponent": "_api_modal_submit_checkbox_component",
     "APIModalSubmitCheckboxGroupComponent": "_api_modal_submit_checkbox_group_component",
+    "APIModalSubmitColorPickerComponent": "_api_modal_submit_color_picker_component",
     "APIModalSubmitFileUploadComponent": "_api_modal_submit_file_upload_component",
     "APIModalSubmitMentionableSelectComponent": "_api_modal_submit_mentionable_select_component",
     "APIModalSubmitRadioGroupComponent": "_api_modal_submit_radio_group_component",
@@ -1292,19 +1342,19 @@ else:
     "TargetType": "_target_type",
     "GatewayInviteDeleteDispatchData": "_gateway_invite_delete_dispatch_data",
     "ChannelType1": "_channel_type1",
-    "Flags58": "_flags58",
-    "Flags59": "_flags59",
+    "Flags62": "_flags62",
+    "Flags63": "_flags63",
     "GatewayMessageDeleteBulkDispatchData": "_gateway_message_delete_bulk_dispatch_data",
     "GatewayMessageDeleteDispatchData": "_gateway_message_delete_dispatch_data",
     "GatewayMessagePollVoteDispatchData": "_gateway_message_poll_vote_dispatch_data",
     "GatewayMessagePollVoteRemoveDispatch": "_gateway_message_poll_vote_remove_dispatch",
-    "Type17": "_type17",
+    "Type18": "_type18",
     "GatewayMessageReactionRemoveData": "_gateway_message_reaction_remove_data",
-    "Type19": "_type19",
-    "Flags60": "_flags60",
+    "Type20": "_type20",
+    "Flags64": "_flags64",
     "GatewayRequestGuildMemberRateLimitMetadata": "_gateway_request_guild_member_rate_limit_metadata",
     "APIUnavailableGuild": "_api_unavailable_guild",
-    "Flags61": "_flags61",
+    "Flags65": "_flags65",
     "PickAPIApplicationflagsflagsNewid": "_pick_api_applicationflagsflags_newid",
     "GatewayResumedDispatch": "_gateway_resumed_dispatch",
     "GatewayStageInstanceCreateDispatch": "_gateway_stage_instance_create_dispatch",
@@ -1314,11 +1364,11 @@ else:
     "APISubscription": "_api_subscription",
     "GatewaySubscriptionDeleteDispatch": "_gateway_subscription_delete_dispatch",
     "GatewaySubscriptionUpdateDispatch": "_gateway_subscription_update_dispatch",
-    "Flags62": "_flags62",
-    "Type20": "_type20",
+    "Flags66": "_flags66",
+    "Type21": "_type21",
     "GatewayThreadDeleteDispatchData": "_gateway_thread_delete_dispatch_data",
-    "Flags64": "_flags64",
-    "Flags65": "_flags65",
+    "Flags68": "_flags68",
+    "Flags70": "_flags70",
     "AnimationTypeEnum": "_animation_type_enum",
     "AnimationType": "_animation_type",
     "GatewayVoiceChannelStartTimeUpdateDispatchData": "_gateway_voice_channel_start_time_update_dispatch_data",
@@ -1333,7 +1383,7 @@ else:
     "GatewayHeartbeatData": "_gateway_heartbeat_data",
     "GatewayIdentifyProperties": "_gateway_identify_properties",
     "Status6": "_status6",
-    "Type21": "_type21",
+    "Type22": "_type22",
     "GatewayActivityUpdateData": "_gateway_activity_update_data",
     "GatewayRequestChannelInfoData": "_gateway_request_channel_info_data",
     "GatewayRequestGuildMembersDataWithQuery": "_gateway_request_guild_members_data_with_query",
@@ -1353,6 +1403,8 @@ else:
     "GatewayEntitlementCreateDispatch": "_gateway_entitlement_create_dispatch",
     "APIAuditLogChangeKeyX24AddX82E963BA7969E0E4": "_api_audit_log_change_key_x24_add_x82_e963_ba7969_e0_e4",
     "APIAuditLogChangeKeyActions": "_api_audit_log_change_key_actions",
+    "APIGuildOnboardingPromptOption": "_api_guild_onboarding_prompt_option",
+    "APIGuildOnboardingPrompt": "_api_guild_onboarding_prompt",
     "APIGuildScheduledEventRecurrenceRule": "_api_guild_scheduled_event_recurrence_rule",
     "APICollectibles": "_api_collectibles",
     "Channels": "_channels",
@@ -1377,6 +1429,7 @@ else:
     "APIMediaGalleryItem": "_api_media_gallery_item",
     "APIReaction": "_api_reaction",
     "APIChannelSelectComponent": "_api_channel_select_component",
+    "APIMenuActionItemComponent": "_api_menu_action_item_component",
     "APIStringSelectComponent": "_api_string_select_component",
     "APIMentionableSelectComponent": "_api_mentionable_select_component",
     "APIRoleSelectComponent": "_api_role_select_component",
@@ -1421,6 +1474,8 @@ else:
     "GatewayChannelDeleteDispatch": "_gateway_channel_delete_dispatch",
     "GatewayChannelInfoDispatch": "_gateway_channel_info_dispatch",
     "GatewayChannelUpdateDispatch": "_gateway_channel_update_dispatch",
+    "APIAuditLogChangeKeyOptions": "_api_audit_log_change_key_options",
+    "APIAuditLogChangeKeyPrompts": "_api_audit_log_change_key_prompts",
     "APIAuditLogChangeKeyRecurrenceRule": "_api_audit_log_change_key_recurrence_rule",
     "APIUser": "_api_user",
     "APIEmoji": "_api_emoji",
@@ -1466,9 +1521,7 @@ else:
     "APIAnnouncementThreadChannel": "_api_announcement_thread_channel",
     "APIPrivateThreadChannel": "_api_private_thread_channel",
     "APIPublicThreadChannel": "_api_public_thread_channel",
-    "APIComponentInMessageActionRow": "_api_component_in_message_action_row",
-    "APIActionRowComponentAPIComponentInMessageActionRowO1": "_api_action_row_component_api_component_in_message_action_row_o1",
-    "APISectionAccessoryComponent": "_api_section_accessory_component",
+    "APIOverflowMenuGroup": "_api_overflow_menu_group",
     "RecordstringAPIUser": "_recordstring_api_user",
     "RecordstringAPIInteractionDataResolvedGuildMember": "_recordstring_api_interaction_data_resolved_guild_member",
     "APIInteractionDataResolvedChannel": "_api_interaction_data_resolved_channel",
@@ -1490,7 +1543,7 @@ else:
     "GatewayThreadCreateDispatchData": "_gateway_thread_create_dispatch_data",
     "APIThreadChannelThreadChannelType": "_api_thread_channel_thread_channel_type",
     "GatewayThreadMemberUpdateDispatchData": "_gateway_thread_member_update_dispatch_data",
-    "GatewayThreadMembersUpdate": "_gateway_thread_members_update",
+    "GatewayThreadMembersUpdateAddedMember": "_gateway_thread_members_update_added_member",
     "GatewayThreadUpdateDispatchData": "_gateway_thread_update_dispatch_data",
     "GatewayTypingStartDispatchData": "_gateway_typing_start_dispatch_data",
     "GatewayUserUpdateDispatch": "_gateway_user_update_dispatch",
@@ -1524,8 +1577,8 @@ else:
     "APIActionRowComponentAPIComponentEmbedButton": "_api_action_row_component_api_component_embed_button",
     "APIComponentEmbedSection": "_api_component_embed_section",
     "PartialAPIApplication": "_partial_api_application",
-    "APIActionRowComponentAPIComponentInMessageActionRow": "_api_action_row_component_api_component_in_message_action_row",
-    "APISectionComponent": "_api_section_component",
+    "APIOverflowMenuComponent": "_api_overflow_menu_component",
+    "APISectionAccessoryComponent": "_api_section_accessory_component",
     "RecordstringAPIInteractionDataResolvedChannel": "_recordstring_api_interaction_data_resolved_channel",
     "APIApplicationCommandInteractionDataSubcommandGroupOptionApplicationCommandAutocomplete": "_api_application_command_interaction_data_subcommand_group_option_application_command_autocomplete",
     "APIApplicationCommandInteractionDataOptionInteractionTypeApplicationCommand": "_api_application_command_interaction_data_option_interaction_type_application_command",
@@ -1542,7 +1595,7 @@ else:
     "GatewayThreadCreateDispatch": "_gateway_thread_create_dispatch",
     "GatewayThreadListSync": "_gateway_thread_list_sync",
     "GatewayThreadMemberUpdateDispatch": "_gateway_thread_member_update_dispatch",
-    "GatewayThreadMembersUpdateDispatch": "_gateway_thread_members_update_dispatch",
+    "GatewayThreadMembersUpdate": "_gateway_thread_members_update",
     "GatewayThreadUpdateDispatch": "_gateway_thread_update_dispatch",
     "GatewayTypingStartDispatch": "_gateway_typing_start_dispatch",
     "GatewayVoiceChannelEffectSendDispatch": "_gateway_voice_channel_effect_send_dispatch",
@@ -1555,25 +1608,34 @@ else:
     "GatewayIntegrationCreateDispatch": "_gateway_integration_create_dispatch",
     "APIApplication": "_api_application",
     "APIComponentInEmbedContainer": "_api_component_in_embed_container",
-    "APIComponentInContainer": "_api_component_in_container",
+    "APIComponentInMessageActionRow": "_api_component_in_message_action_row",
+    "APIActionRowComponentAPIComponentInMessageActionRowO1": "_api_action_row_component_api_component_in_message_action_row_o1",
+    "APISectionComponent": "_api_section_component",
+    "APIActionRowComponentAPIComponentInMessageActionRowO2": "_api_action_row_component_api_component_in_message_action_row_o2",
     "APIApplicationCommandInteractionDataOptionInteractionTypeApplicationCommandAutocomplete": "_api_application_command_interaction_data_option_interaction_type_application_command_autocomplete",
     "APIMessageChannelSelectInteractionData": "_api_message_channel_select_interaction_data",
     "GatewayInviteCreateDispatch": "_gateway_invite_create_dispatch",
     "GatewayThreadListSyncDispatch": "_gateway_thread_list_sync_dispatch",
+    "GatewayThreadMembersUpdateDispatch": "_gateway_thread_members_update_dispatch",
     "GatewaySendPayload": "_gateway_send_payload",
     "GatewayGuildAuditLogEntryCreateDispatch": "_gateway_guild_audit_log_entry_create_dispatch",
     "GatewayGuildCreateDispatch": "_gateway_guild_create_dispatch",
     "APIAttachment": "_api_attachment",
     "APIComponentEmbedContainer": "_api_component_embed_container",
-    "APIContainerComponent": "_api_container_component",
+    "APIActionRowComponentAPIComponentInMessageActionRow": "_api_action_row_component_api_component_in_message_action_row",
+    "APIComponentInCollapsibleItem": "_api_component_in_collapsible_item",
     "RecordstringAPIAttachment": "_recordstring_api_attachment",
     "APIEmbed": "_api_embed",
-    "APIMessageTopLevelComponent": "_api_message_top_level_component",
+    "APICollapsibleItem": "_api_collapsible_item",
     "APIInteractionDataResolved": "_api_interaction_data_resolved",
-    "APIMessageSnapshotFields": "_api_message_snapshot_fields",
     "APIAutocompleteApplicationCommandInteractionDataRequiredPickAPIAutocompleteApplicationCommandInteractionDataoptions": "_api_autocomplete_application_command_interaction_data_required_pick_api_autocomplete_application_command_interaction_dataoptions",
     "APIChatInputApplicationCommandInteractionData": "_api_chat_input_application_command_interaction_data",
     "APIModalSubmission": "_api_modal_submission",
+    "APICollapsibleComponent": "_api_collapsible_component",
+    "APIComponentInContainer": "_api_component_in_container",
+    "APIContainerComponent": "_api_container_component",
+    "APIMessageTopLevelComponent": "_api_message_top_level_component",
+    "APIMessageSnapshotFields": "_api_message_snapshot_fields",
     "APIMessageSnapshot": "_api_message_snapshot",
     "APIMessage": "_api_message",
     "APIApplicationCommandAutocompleteInteraction": "_api_application_command_autocomplete_interaction",
@@ -1615,6 +1677,7 @@ __all__ = (
   "APIActionRowComponentAPIComponentEmbedButton",
   "APIActionRowComponentAPIComponentInMessageActionRow",
   "APIActionRowComponentAPIComponentInMessageActionRowO1",
+  "APIActionRowComponentAPIComponentInMessageActionRowO2",
   "APIAnnouncementThreadChannel",
   "APIAnnouncementThreadChannelType",
   "APIApplication",
@@ -1664,6 +1727,7 @@ __all__ = (
   "APIAuditLogChangeKeyCommunicationDisabledUntil",
   "APIAuditLogChangeKeyDeaf",
   "APIAuditLogChangeKeyDefaultAutoArchiveDuration",
+  "APIAuditLogChangeKeyDefaultChannelIds",
   "APIAuditLogChangeKeyDefaultMessageNotifications",
   "APIAuditLogChangeKeyDefaultReactionEmoji",
   "APIAuditLogChangeKeyDefaultThreadRateLimitPerUser",
@@ -1688,6 +1752,7 @@ __all__ = (
   "APIAuditLogChangeKeyIconHash",
   "APIAuditLogChangeKeyId",
   "APIAuditLogChangeKeyImageHash",
+  "APIAuditLogChangeKeyInOnboarding",
   "APIAuditLogChangeKeyInviterId",
   "APIAuditLogChangeKeyLocation",
   "APIAuditLogChangeKeyLocked",
@@ -1695,10 +1760,12 @@ __all__ = (
   "APIAuditLogChangeKeyMaxAge",
   "APIAuditLogChangeKeyMaxUses",
   "APIAuditLogChangeKeyMentionable",
+  "APIAuditLogChangeKeyMode",
   "APIAuditLogChangeKeyMute",
   "APIAuditLogChangeKeyNSFW",
   "APIAuditLogChangeKeyName",
   "APIAuditLogChangeKeyNick",
+  "APIAuditLogChangeKeyOptions",
   "APIAuditLogChangeKeyOwnerId",
   "APIAuditLogChangeKeyPermissionOverwrites",
   "APIAuditLogChangeKeyPermissions",
@@ -1706,14 +1773,17 @@ __all__ = (
   "APIAuditLogChangeKeyPreferredLocale",
   "APIAuditLogChangeKeyPremiumProgressBarEnabled",
   "APIAuditLogChangeKeyPrivacyLevel",
+  "APIAuditLogChangeKeyPrompts",
   "APIAuditLogChangeKeyPruneDeleteDays",
   "APIAuditLogChangeKeyPublicUpdatesChannelId",
   "APIAuditLogChangeKeyRTCRegion",
   "APIAuditLogChangeKeyRateLimitPerUser",
   "APIAuditLogChangeKeyRecurrenceRule",
   "APIAuditLogChangeKeyRegion",
+  "APIAuditLogChangeKeyRequired",
   "APIAuditLogChangeKeyRulesChannelId",
   "APIAuditLogChangeKeySafetyAlertsChannelId",
+  "APIAuditLogChangeKeySingleSelect",
   "APIAuditLogChangeKeySoundId",
   "APIAuditLogChangeKeySplashHash",
   "APIAuditLogChangeKeyStatus",
@@ -1721,6 +1791,7 @@ __all__ = (
   "APIAuditLogChangeKeySystemChannelId",
   "APIAuditLogChangeKeyTags",
   "APIAuditLogChangeKeyTemporary",
+  "APIAuditLogChangeKeyTitle",
   "APIAuditLogChangeKeyTopic",
   "APIAuditLogChangeKeyTriggerMetadata",
   "APIAuditLogChangeKeyTriggerType",
@@ -1754,16 +1825,20 @@ __all__ = (
   "APIChannelSelectComponent",
   "APIChatInputApplicationCommandInteraction",
   "APIChatInputApplicationCommandInteractionData",
+  "APICollapsibleComponent",
+  "APICollapsibleItem",
   "APICollectibles",
   "APIComponentEmbedButton",
   "APIComponentEmbedContainer",
   "APIComponentEmbedSection",
+  "APIComponentInCollapsibleItem",
   "APIComponentInContainer",
   "APIComponentInEmbedContainer",
   "APIComponentInMessageActionRow",
   "APIContainerComponent",
   "APIDMChannel",
   "APIEmbed",
+  "APIEmbedAudio",
   "APIEmbedAuthor",
   "APIEmbedField",
   "APIEmbedFooter",
@@ -1791,6 +1866,8 @@ __all__ = (
   "APIGuildMediaChannelTypeO1",
   "APIGuildMember",
   "APIGuildMemberNoUser",
+  "APIGuildOnboardingPrompt",
+  "APIGuildOnboardingPromptOption",
   "APIGuildScheduledEvent",
   "APIGuildScheduledEventRecurrenceRule",
   "APIGuildScheduledEventRecurrenceRuleNWeekday",
@@ -1814,6 +1891,9 @@ __all__ = (
   "APIMediaGalleryComponent",
   "APIMediaGalleryItem",
   "APIMentionableSelectComponent",
+  "APIMenuActionItemComponent",
+  "APIMenuActionItemComponentWithCustomId",
+  "APIMenuActionItemComponentWithURL",
   "APIMessage",
   "APIMessageActivity",
   "APIMessageApplicationCommandInteraction",
@@ -1827,6 +1907,7 @@ __all__ = (
   "APIMessageComponentInteractionMetadata",
   "APIMessageInteraction",
   "APIMessageMentionableSelectInteractionData",
+  "APIMessageMenuActionItemInteractionData",
   "APIMessageReference",
   "APIMessageRoleSelectInteractionData",
   "APIMessageRoleSubscriptionData",
@@ -1841,6 +1922,7 @@ __all__ = (
   "APIModalSubmitChannelSelectComponent",
   "APIModalSubmitCheckboxComponent",
   "APIModalSubmitCheckboxGroupComponent",
+  "APIModalSubmitColorPickerComponent",
   "APIModalSubmitFileUploadComponent",
   "APIModalSubmitInteraction",
   "APIModalSubmitInteractionMetadata",
@@ -1854,6 +1936,8 @@ __all__ = (
   "APINewsChannel",
   "APINewsChannelType",
   "APINewsChannelTypeO1",
+  "APIOverflowMenuComponent",
+  "APIOverflowMenuGroup",
   "APIOverwrite",
   "APIPartialEmoji",
   "APIPartialGuild",
@@ -1954,30 +2038,33 @@ __all__ = (
   "ExplicitContentFilter",
   "Feature",
   "Flags",
-  "Flags17",
+  "Flags10",
   "Flags18",
-  "Flags20",
+  "Flags19",
   "Flags21",
   "Flags22",
-  "Flags24",
-  "Flags36",
+  "Flags23",
+  "Flags25",
   "Flags37",
   "Flags38",
   "Flags39",
   "Flags40",
   "Flags41",
   "Flags42",
-  "Flags43",
-  "Flags55",
-  "Flags56",
-  "Flags58",
+  "Flags44",
+  "Flags45",
+  "Flags46",
+  "Flags47",
   "Flags59",
   "Flags60",
-  "Flags61",
   "Flags62",
+  "Flags63",
   "Flags64",
   "Flags65",
+  "Flags66",
+  "Flags68",
   "Flags7",
+  "Flags70",
   "Flags8",
   "Flags9",
   "FormatType",
@@ -2135,6 +2222,7 @@ __all__ = (
   "GatewayThreadMemberUpdateDispatch",
   "GatewayThreadMemberUpdateDispatchData",
   "GatewayThreadMembersUpdate",
+  "GatewayThreadMembersUpdateAddedMember",
   "GatewayThreadMembersUpdateDispatch",
   "GatewayThreadUpdateDispatch",
   "GatewayThreadUpdateDispatchData",
@@ -2176,6 +2264,7 @@ __all__ = (
   "NewValue10",
   "NewValue11",
   "NewValue12",
+  "NewValue13",
   "NewValue2",
   "NewValue3",
   "NewValue4",
@@ -2190,6 +2279,7 @@ __all__ = (
   "OldValue10",
   "OldValue11",
   "OldValue12",
+  "OldValue13",
   "OldValue2",
   "OldValue3",
   "OldValue4",
@@ -2367,6 +2457,7 @@ __all__ = (
   "Role",
   "RuleTriggerType",
   "Scope",
+  "Size",
   "Spacing",
   "Status",
   "Status1",
@@ -2376,6 +2467,7 @@ __all__ = (
   "StatusDisplayType",
   "StatusDisplayTypeEnum",
   "Style",
+  "Style1",
   "SystemChannelFlags",
   "TargetType",
   "ThreadChannelType",
@@ -2389,11 +2481,12 @@ __all__ = (
   "Type13",
   "Type14",
   "Type15",
-  "Type17",
-  "Type19",
+  "Type16",
+  "Type18",
   "Type2",
   "Type20",
   "Type21",
+  "Type22",
   "Type3",
   "Type4",
   "Type5",

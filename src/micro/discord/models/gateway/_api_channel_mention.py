@@ -4,7 +4,7 @@ from enum import IntEnum, IntFlag, StrEnum
 from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
-from ._type8 import Type8
+from ._type9 import Type9
 
 
 class APIChannelMention(BaseModel):
@@ -15,5 +15,5 @@ class APIChannelMention(BaseModel):
     guild_id: Annotated[
         str, Field(description='ID of the guild containing the channel')
     ]
-    type: Annotated[Type8, Field(description='The type of channel')]
+    type: Annotated[Type9, Field(description='The type of channel')]
     name: Annotated[str, Field(description='The name of the channel')]

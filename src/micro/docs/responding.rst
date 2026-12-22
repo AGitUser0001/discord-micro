@@ -206,7 +206,7 @@ Everything the user sent is under ``interaction.submitted`` (a :class:`Submitted
 * ``values``: a select menu's chosen values.
 * ``inputs``: everything a modal submission holds, by ``custom_id``: strings for text and
   radio inputs (``None`` for nothing chosen), lists for selects, checkbox groups and uploads,
-  a bool for a checkbox. ``fields`` is just the text-like ones as strings.
+  a bool for a checkbox, a ``Colour`` for a colour picker (``None`` for nothing chosen). ``fields`` is just the text-like ones as strings.
 * ``users("who")``, ``members("who")``, ``roles(...)``, ``channels(...)`` and
   ``attachments("files")`` return typed objects (:doc:`objects`) resolved from Discord's
   lookup table. A select on a message works the same without the name (``users()``).

@@ -8,6 +8,7 @@ from typing_extensions import TypeAliasType
 
 from ._nonce import Nonce
 from ._nonce1 import Nonce1
+from ._collapsible_component_response import CollapsibleComponentResponse
 from ._message_activity_response import MessageActivityResponse
 from ._message_lobby_member_response import MessageLobbyMemberResponse
 from ._message_type import MessageType
@@ -57,6 +58,7 @@ class BasicMessageResponse(DiscordModel):
     flags: int
     components: list[
         ActionRowComponentResponse
+        | CollapsibleComponentResponse
         | ContainerComponentResponse
         | FileComponentResponse
         | MediaGalleryComponentResponse

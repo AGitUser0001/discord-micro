@@ -7,5 +7,5 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 
 class NewValue7(IntEnum):
+    integer_0 = 0
     integer_1 = 1
-    integer_2 = 2

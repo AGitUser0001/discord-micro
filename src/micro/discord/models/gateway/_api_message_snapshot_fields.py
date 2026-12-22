@@ -5,8 +5,8 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from ._api_sticker_item import APIStickerItem
-from ._type15 import Type15
-from ._flags56 import Flags56
+from ._type16 import Type16
+from ._flags60 import Flags60
 from ._api_user import APIUser
 from ._api_sticker import APISticker
 from ._api_attachment import APIAttachment
@@ -49,9 +49,9 @@ class APIMessageSnapshotFields(BaseModel):
     embeds: Annotated[
         list[APIEmbed] | None, Field(description='Any embedded content')
     ] = None
-    type: Annotated[Type15 | None, Field(description='Type of message')] = None
+    type: Annotated[Type16 | None, Field(description='Type of message')] = None
     flags: Annotated[
-        Flags56 | None, Field(description='Message flags combined as a bitfield')
+        Flags60 | None, Field(description='Message flags combined as a bitfield')
     ] = None
     components: Annotated[
         list[APIMessageTopLevelComponent] | None,

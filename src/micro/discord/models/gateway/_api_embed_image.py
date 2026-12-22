@@ -4,6 +4,7 @@ from enum import IntEnum, IntFlag, StrEnum
 from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
+from ._flags42 import Flags42
 
 
 class APIEmbedImage(BaseModel):
@@ -34,6 +35,5 @@ class APIEmbedImage(BaseModel):
         str | None, Field(description='Description (alt text) for the image')
     ] = None
     flags: Annotated[
-        Literal[32] | None,
-        Field(description='Embed media flags combined as a bitfield'),
+        Flags42 | None, Field(description='Embed media flags combined as a bitfield')
     ] = None

@@ -9,14 +9,14 @@ from typing_extensions import TypeAliasType
 from ._action_types import ActionTypes
 from ._application_event_webhooks_status import ApplicationEventWebhooksStatus
 from ._application_explicit_content_filter_types import ApplicationExplicitContentFilterTypes
+from ._application_types import ApplicationTypes
 from ._description import Description
 from ._tag import Tag
-from ._application_types import ApplicationTypes
 from ._snowflake_type import SnowflakeType
 from ._application_o_auth2_install_params import ApplicationOAuth2InstallParams
 
 
-class ApplicationFormPartial(DiscordModel):
+class ApplicationUpdateFormPartial(DiscordModel):
     model_config = ConfigDict(coerce_numbers_to_str=True, 
         extra='allow',
     )

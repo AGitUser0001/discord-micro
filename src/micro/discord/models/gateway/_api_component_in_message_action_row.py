@@ -12,6 +12,7 @@ from ._api_string_select_component import APIStringSelectComponent
 from ._api_mentionable_select_component import APIMentionableSelectComponent
 from ._api_role_select_component import APIRoleSelectComponent
 from ._api_user_select_component import APIUserSelectComponent
+from ._api_overflow_menu_component import APIOverflowMenuComponent
 
 
 class APIComponentInMessageActionRow(
@@ -20,6 +21,7 @@ class APIComponentInMessageActionRow(
         | APIButtonComponentWithSKUId
         | APIButtonComponentWithURL
         | APIChannelSelectComponent
+        | APIOverflowMenuComponent
         | APIStringSelectComponent
         | APIMentionableSelectComponent
         | APIRoleSelectComponent
@@ -31,6 +33,7 @@ class APIComponentInMessageActionRow(
         | APIButtonComponentWithSKUId
         | APIButtonComponentWithURL
         | APIChannelSelectComponent
+        | APIOverflowMenuComponent
         | APIStringSelectComponent
         | APIMentionableSelectComponent
         | APIRoleSelectComponent

@@ -29,3 +29,7 @@ class MessageComponentTypes(IntEnum):
     RADIO_GROUP = 21
     CHECKBOX_GROUP = 22
     CHECKBOX = 23
+    COLLAPSIBLE = 24
+    OVERFLOW_MENU = 25
+    MENU_ACTION_ITEM = 26
+    COLOR_PICKER = 28

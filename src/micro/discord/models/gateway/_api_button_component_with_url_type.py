@@ -23,7 +23,8 @@ class APIButtonComponentWithURLType(BaseModel):
         None
     )
     label: Annotated[
-        str | None, Field(description='The label to be displayed on the button')
+        str | None,
+        Field(description='The label to be displayed on the button; max 80 characters'),
     ] = None
     emoji: Annotated[
         APIMessageComponentEmoji,
@@ -31,5 +32,7 @@ class APIButtonComponentWithURLType(BaseModel):
     ]
     url: Annotated[
         str,
-        Field(description='The URL to direct users to when clicked for Link buttons'),
+        Field(
+            description='The URL to direct users to when clicked for Link buttons; max 512 characters'
+        ),
     ]

@@ -7,6 +7,8 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 
 class Flags41(IntFlag):
-    integer_1 = 1
-    integer_2 = 2
-    integer_4 = 4
+    integer_0 = 0
+    integer_16 = 16
+    integer_32 = 32
+    integer_64 = 64
+    integer_128 = 128

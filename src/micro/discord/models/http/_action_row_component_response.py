@@ -7,6 +7,7 @@ from pydantic import AnyUrl, AwareDatetime, ConfigDict, Field, RootModel
 from typing_extensions import TypeAliasType
 
 from ._message_component_types import MessageComponentTypes
+from ._overflow_menu_component_response import OverflowMenuComponentResponse
 from ._text_input_component_response import TextInputComponentResponse
 from ._user_select_component_response import UserSelectComponentResponse
 from ._button_component_response import ButtonComponentResponse
@@ -26,6 +27,7 @@ class ActionRowComponentResponse(DiscordModel):
         ButtonComponentResponse
         | ChannelSelectComponentResponse
         | MentionableSelectComponentResponse
+        | OverflowMenuComponentResponse
         | RoleSelectComponentResponse
         | StringSelectComponentResponse
         | TextInputComponentResponse

@@ -17,6 +17,7 @@ from ._media_gallery_component_for_message_request import MediaGalleryComponentF
 from ._poll_create_request import PollCreateRequest
 from ._section_component_for_message_request import SectionComponentForMessageRequest
 from ._action_row_component_for_message_request import ActionRowComponentForMessageRequest
+from ._collapsible_component_for_message_request import CollapsibleComponentForMessageRequest
 from ._container_component_for_message_request import ContainerComponentForMessageRequest
 
 
@@ -30,6 +31,7 @@ class IncomingWebhookRequestPartial(DiscordModel):
     components: Annotated[
         list[
             ActionRowComponentForMessageRequest
+            | CollapsibleComponentForMessageRequest
             | ContainerComponentForMessageRequest
             | FileComponentForMessageRequest
             | MediaGalleryComponentForMessageRequest

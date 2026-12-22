@@ -4,7 +4,7 @@ from enum import IntEnum, IntFlag, StrEnum
 from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
-from ._type21 import Type21
+from ._type22 import Type22
 
 
 class GatewayActivityUpdateData(BaseModel):
@@ -12,7 +12,7 @@ class GatewayActivityUpdateData(BaseModel):
         extra='allow',
     )
     name: Annotated[str, Field(description="The activity's name")]
-    type: Annotated[Type21, Field(description='Activity type')]
+    type: Annotated[Type22, Field(description='Activity type')]
     url: Annotated[
         str | None, Field(description='Stream url, is validated when type is `1`')
     ] = None

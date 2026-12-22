@@ -7,6 +7,7 @@ from pydantic import AnyUrl, AwareDatetime, ConfigDict, Field, RootModel
 from typing_extensions import TypeAliasType
 
 from ._message_component_types import MessageComponentTypes
+from ._overflow_menu_component_response import OverflowMenuComponentResponse
 from ._text_display_component_response import TextDisplayComponentResponse
 from ._thumbnail_component_response import ThumbnailComponentResponse
 from ._button_component_response import ButtonComponentResponse
@@ -19,4 +20,8 @@ class SectionComponentResponse(DiscordModel):
     type: MessageComponentTypes
     id: int
     components: list[TextDisplayComponentResponse]
-    accessory: ButtonComponentResponse | ThumbnailComponentResponse
+    accessory: (
+        ButtonComponentResponse
+        | OverflowMenuComponentResponse
+        | ThumbnailComponentResponse
+    )

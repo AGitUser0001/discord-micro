@@ -33,4 +33,4 @@ class APIStageInstance(BaseModel):
     guild_scheduled_event_id: Annotated[
         str | None,
         Field(description='The id of the scheduled event for this stage instance'),
-    ] = None
+    ]

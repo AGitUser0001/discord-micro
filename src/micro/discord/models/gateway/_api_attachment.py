@@ -4,7 +4,7 @@ from enum import IntEnum, IntFlag, StrEnum
 from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
-from ._flags38 import Flags38
+from ._flags39 import Flags39
 from ._api_user import APIUser
 from ._api_application import APIApplication
 
@@ -57,7 +57,7 @@ class APIAttachment(BaseModel):
         ),
     ] = None
     flags: Annotated[
-        Flags38 | None, Field(description='Attachment flags combined as a bitfield')
+        Flags39 | None, Field(description='Attachment flags combined as a bitfield')
     ] = None
     clip_participants: Annotated[
         list[APIUser] | None,

@@ -6,9 +6,14 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 
 
-class Type10(IntEnum):
-    integer_1 = 1
-    integer_2 = 2
-    integer_3 = 3
-    integer_5 = 5
-    integer_6 = 6
+class Type10(StrEnum):
+    article = 'article'
+    audio = 'audio'
+    auto_moderation_message = 'auto_moderation_message'
+    components = 'components'
+    gifv = 'gifv'
+    image = 'image'
+    link = 'link'
+    poll_result = 'poll_result'
+    rich = 'rich'
+    video = 'video'

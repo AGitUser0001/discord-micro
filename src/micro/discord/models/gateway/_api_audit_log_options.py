@@ -5,7 +5,7 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from ._auto_moderation_rule_trigger_type import AutoModerationRuleTriggerType
-from ._type4 import Type4
+from ._type5 import Type5
 from ._integration_type import IntegrationType
 
 
@@ -62,7 +62,7 @@ class APIAuditLogOptions(BaseModel):
         ),
     ] = None
     type: Annotated[
-        Type4 | None,
+        Type5 | None,
         Field(
             description='Type of overwritten entity - "0" for "role" or "1" for "member"\n\nPresent from:\n- CHANNEL_OVERWRITE_CREATE\n- CHANNEL_OVERWRITE_UPDATE\n- CHANNEL_OVERWRITE_DELETE\n\nAuditLogOptionsType'
         ),

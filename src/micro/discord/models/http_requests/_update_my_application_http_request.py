@@ -7,5 +7,5 @@ from micro.discord.models import http
 
 
 class UpdateMyApplicationHTTPRequest(DiscordModel):
-    body: http.ApplicationFormPartial
+    body: http.ApplicationUpdateFormPartial
     content_type: str = "application/json"

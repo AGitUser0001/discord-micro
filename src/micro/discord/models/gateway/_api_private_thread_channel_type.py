@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from ._api_overwrite import APIOverwrite
 from ._api_thread_metadata import APIThreadMetadata
-from ._flags18 import Flags18
+from ._flags19 import Flags19
 from ._api_thread_member import APIThreadMember
 
 
@@ -21,7 +21,7 @@ class APIPrivateThreadChannelType(BaseModel):
             description='A temporary sub-channel within a Guild Text channel that is only viewable by those invited and those with the Manage Threads permission'
         ),
     ]
-    flags: Flags18 | None = None
+    flags: Flags19 | None = None
     rate_limit_per_user: Annotated[
         float | None,
         Field(

@@ -19,7 +19,7 @@ class APIAutoModerationActionMetadata(BaseModel):
     duration_seconds: Annotated[
         float | None,
         Field(
-            description='Timeout duration in seconds (Maximum of 4 weeks - 2419200 seconds)\n\nOnly available if using AutoModerationRuleTriggerType.Keyword\n\nAssociated action type: AutoModerationActionType.Timeout'
+            description='Timeout duration in seconds (Maximum of 4 weeks - 2419200 seconds)\n\nOnly available if using AutoModerationRuleTriggerType.Keyword or AutoModerationRuleTriggerType.MentionSpam\n\nAssociated action type: AutoModerationActionType.Timeout'
         ),
     ] = None
     custom_message: Annotated[

@@ -9,6 +9,7 @@ from typing_extensions import TypeAliasType
 from ._message_component_types import MessageComponentTypes
 from ._checkbox_component_for_modal_request import CheckboxComponentForModalRequest
 from ._checkbox_group_component_for_modal_request import CheckboxGroupComponentForModalRequest
+from ._color_picker_component_for_modal_request import ColorPickerComponentForModalRequest
 from ._file_upload_component_for_modal_request import FileUploadComponentForModalRequest
 from ._radio_group_component_for_modal_request import RadioGroupComponentForModalRequest
 from ._text_input_component_for_modal_request import TextInputComponentForModalRequest
@@ -31,6 +32,7 @@ class LabelComponentForModalRequest(DiscordModel):
         ChannelSelectComponentForModalRequest
         | CheckboxComponentForModalRequest
         | CheckboxGroupComponentForModalRequest
+        | ColorPickerComponentForModalRequest
         | FileUploadComponentForModalRequest
         | MentionableSelectComponentForModalRequest
         | RadioGroupComponentForModalRequest

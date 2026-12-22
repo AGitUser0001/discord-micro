@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from ._api_overwrite import APIOverwrite
 from ._default_auto_archive_duration import DefaultAutoArchiveDuration
-from ._flags9 import Flags9
+from ._flags10 import Flags10
 
 
 class APITextChannelTypeO1(BaseModel):
@@ -15,7 +15,7 @@ class APITextChannelTypeO1(BaseModel):
     )
     id: Annotated[str, Field(description='The id of the channel')]
     type: Annotated[Literal[0], Field(description='A text channel within a guild')]
-    flags: Flags9 | None = None
+    flags: Flags10 | None = None
     rate_limit_per_user: Annotated[
         float | None,
         Field(

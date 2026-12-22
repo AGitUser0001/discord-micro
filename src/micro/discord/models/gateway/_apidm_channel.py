@@ -4,7 +4,7 @@ from enum import IntEnum, IntFlag, StrEnum
 from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
-from ._flags43 import Flags43
+from ._flags47 import Flags47
 from ._api_user import APIUser
 
 
@@ -14,7 +14,7 @@ class APIDMChannel(BaseModel):
     )
     id: Annotated[str, Field(description='The id of the channel')]
     type: Annotated[Literal[1], Field(description='A direct message between users')]
-    flags: Flags43 | None = None
+    flags: Flags47 | None = None
     rate_limit_per_user: Annotated[
         float | None,
         Field(

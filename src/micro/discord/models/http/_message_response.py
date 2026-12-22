@@ -6,6 +6,7 @@ from micro.discord._model import DiscordModel
 from pydantic import AnyUrl, AwareDatetime, ConfigDict, Field, RootModel
 from typing_extensions import TypeAliasType
 
+from ._collapsible_component_response import CollapsibleComponentResponse
 from ._message_activity_response import MessageActivityResponse
 from ._message_lobby_member_response import MessageLobbyMemberResponse
 from ._nonce4 import Nonce4
@@ -59,6 +60,7 @@ class MessageResponse(DiscordModel):
     flags: int
     components: list[
         ActionRowComponentResponse
+        | CollapsibleComponentResponse
         | ContainerComponentResponse
         | FileComponentResponse
         | MediaGalleryComponentResponse

@@ -75,7 +75,9 @@ class APIPingInteraction(BaseModel):
     version: Annotated[Literal[1], Field(description='Read-only property, always `1`')]
     message: Annotated[
         APIMessage | None,
-        Field(description='For components, the message they were attached to'),
+        Field(
+            description='For components or modals triggered by components, the message they were attached to'
+        ),
     ] = None
     app_permissions: Annotated[
         str,

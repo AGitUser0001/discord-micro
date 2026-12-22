@@ -4,7 +4,7 @@ from enum import IntEnum, IntFlag, StrEnum
 from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
-from ._type14 import Type14
+from ._type15 import Type15
 
 
 class APIInteractionDataResolvedChannelBaseGuildTextDMGuildVoiceGroupDMGuildCategoryGuildAnnouncementGuildStageVoiceGuildDirectoryGuildForumGuildMedia(
@@ -17,6 +17,6 @@ class APIInteractionDataResolvedChannelBaseGuildTextDMGuildVoiceGroupDMGuildCate
     name: Annotated[
         str | None, Field(description='The name of the channel (1-100 characters)')
     ]
-    type: Type14
+    type: Type15
     permissions: str
     app_permissions: str | None = None

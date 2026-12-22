@@ -7,6 +7,7 @@ from pydantic import AnyUrl, AwareDatetime, ConfigDict, Field, RootModel
 from typing_extensions import TypeAliasType
 
 from ._message_component_types import MessageComponentTypes
+from ._thumbnail_component_sizes import ThumbnailComponentSizes
 from ._unfurled_media_request import UnfurledMediaRequest
 
 
@@ -18,4 +19,5 @@ class ThumbnailComponentForMessageRequest(DiscordModel):
     id: Annotated[int | None, Field(ge=0)] = None
     description: Annotated[str | None, Field(max_length=1024, min_length=1)] = None
     spoiler: bool | None = None
+    size: ThumbnailComponentSizes | None = None
     media: UnfurledMediaRequest

@@ -26,10 +26,9 @@ class InviteApplicationResponse(DiscordModel):
     primary_sku_id: SnowflakeType | None = None
     flags: int
     flags_new: str
+    conjure_project_id: SnowflakeType | None = None
     bot: UserResponse | None = None
     slug: str | None = None
-    conjure_project_id: SnowflakeType | None = None
-    vibegrations_project_id: SnowflakeType | None = None
     guild_id: SnowflakeType | None = None
     rpc_origins: list[str] | None = None
     bot_public: bool | None = None

@@ -21,7 +21,7 @@ class APIStringSelectComponent(BaseModel):
     custom_id: Annotated[
         str,
         Field(
-            description='A developer-defined identifier for the select menu, max 100 characters'
+            description='A developer-defined identifier for the select menu, 1-100 characters'
         ),
     ]
     placeholder: Annotated[

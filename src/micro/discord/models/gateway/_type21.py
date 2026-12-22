@@ -13,3 +13,10 @@ class Type21(IntEnum):
     integer_3 = 3
     integer_4 = 4
     integer_5 = 5
+    integer_10 = 10
+    integer_11 = 11
+    integer_12 = 12
+    integer_13 = 13
+    integer_14 = 14
+    integer_15 = 15
+    integer_16 = 16

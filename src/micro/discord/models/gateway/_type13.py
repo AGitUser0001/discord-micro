@@ -6,6 +6,9 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 
 
-class Type13(StrEnum):
-    role = 'role'
-    user = 'user'
+class Type13(IntEnum):
+    integer_1 = 1
+    integer_2 = 2
+    integer_3 = 3
+    integer_4 = 4
+    integer_5 = 5

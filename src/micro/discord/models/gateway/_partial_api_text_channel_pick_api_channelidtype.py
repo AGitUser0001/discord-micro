@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from ._api_overwrite import APIOverwrite
 from ._default_auto_archive_duration import DefaultAutoArchiveDuration
-from ._flags24 import Flags24
+from ._flags25 import Flags25
 
 
 class PartialAPITextChannelPickAPIChannelidtype(BaseModel):
@@ -15,7 +15,7 @@ class PartialAPITextChannelPickAPIChannelidtype(BaseModel):
     )
     id: Annotated[str, Field(description='The id of the channel')]
     type: Annotated[Literal[0], Field(description='A text channel within a guild')]
-    flags: Flags24 | None = None
+    flags: Flags25 | None = None
     rate_limit_per_user: Annotated[
         float | None,
         Field(

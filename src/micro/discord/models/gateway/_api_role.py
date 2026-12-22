@@ -4,6 +4,7 @@ from enum import IntEnum, IntFlag, StrEnum
 from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
+from ._flags8 import Flags8
 from ._api_role_colors import APIRoleColors
 from ._api_role_tags import APIRoleTags
 
@@ -38,4 +39,4 @@ class APIRole(BaseModel):
     tags: Annotated[APIRoleTags | None, Field(description='The tags this role has')] = (
         None
     )
-    flags: Annotated[Literal[1], Field(description='Role flags')]
+    flags: Annotated[Flags8, Field(description='Role flags')]

@@ -9,7 +9,7 @@ from ._default_auto_archive_duration import DefaultAutoArchiveDuration
 from ._default_forum_layout import DefaultForumLayout
 from ._api_guild_forum_tag import APIGuildForumTag
 from ._api_guild_forum_default_reaction_emoji import APIGuildForumDefaultReactionEmoji
-from ._flags9 import Flags9
+from ._flags10 import Flags10
 from ._default_sort_order2 import DefaultSortOrder2
 
 
@@ -21,7 +21,7 @@ class APIGuildForumChannelTypeO1(BaseModel):
     type: Annotated[
         Literal[15], Field(description='A channel that can only contain threads')
     ]
-    flags: Flags9 | None = None
+    flags: Flags10 | None = None
     position: Annotated[float, Field(description='Sorting position of the channel')]
     name: Annotated[
         str, Field(description='The name of the channel (1-100 characters)')

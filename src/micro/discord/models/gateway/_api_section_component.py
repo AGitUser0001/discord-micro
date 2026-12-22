@@ -20,7 +20,8 @@ class APISectionComponent(BaseModel):
         ),
     ] = None
     components: Annotated[
-        list[APITextDisplayComponent], Field(description='One to three text components')
+        list[APITextDisplayComponent],
+        Field(description='One to three child components'),
     ]
     accessory: Annotated[
         APISectionAccessoryComponent,

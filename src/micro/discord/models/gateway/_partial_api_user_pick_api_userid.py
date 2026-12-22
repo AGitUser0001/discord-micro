@@ -8,7 +8,7 @@ from ._premium_type import PremiumType
 from ._public_flags import PublicFlags
 from ._api_avatar_decoration_data import APIAvatarDecorationData
 from ._api_user_primary_guild import APIUserPrimaryGuild
-from ._flags20 import Flags20
+from ._flags21 import Flags21
 from ._api_collectibles import APICollectibles
 
 
@@ -58,7 +58,7 @@ class PartialAPIUserPickAPIUserid(BaseModel):
     ] = None
     email: Annotated[str | None, Field(description="The user's email")] = None
     flags: Annotated[
-        Flags20 | None, Field(description="The flags on a user's account")
+        Flags21 | None, Field(description="The flags on a user's account")
     ] = None
     premium_type: Annotated[
         PremiumType | None,

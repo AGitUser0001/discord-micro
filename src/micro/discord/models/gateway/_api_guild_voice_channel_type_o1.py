@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from ._api_overwrite import APIOverwrite
 from ._video_quality_mode import VideoQualityMode
-from ._flags9 import Flags9
+from ._flags10 import Flags10
 
 
 class APIGuildVoiceChannelTypeO1(BaseModel):
@@ -15,7 +15,7 @@ class APIGuildVoiceChannelTypeO1(BaseModel):
     )
     id: Annotated[str, Field(description='The id of the channel')]
     type: Annotated[Literal[2], Field(description='A voice channel within a guild')]
-    flags: Flags9 | None = None
+    flags: Flags10 | None = None
     rate_limit_per_user: Annotated[
         float | None,
         Field(
