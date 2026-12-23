@@ -17,7 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field, JsonValue
 from pydantic_core import from_json, to_json
 
 from micro import log, subjects
-from micro._net import keepalive_options
+from micro._net import keepalive_options, timeouts
 from micro.errors import MicroError, RemoteError, RequestTimeoutError, RoutingError
 from micro.runtime import Component, Presence, Registration, Runtime, default_backoff
 
@@ -299,9 +299,9 @@ class DiscordHTTPWorker(Component):
       base_url=self._api_url,
       transport=self._transport
       or httpx2.AsyncHTTPTransport(socket_options=keepalive_options()),
-      # No timeouts: a slow answer is still an answer, and httpx's default of 5
-      # seconds per phase cut slow responses (such as opening a modal) off.
-      timeout=None,
+      # Only connecting is timed: httpx's default of 5 seconds per phase cut slow
+      # responses (such as opening a modal) off.
+      timeout=timeouts(),
       headers={
         "user-agent": "DiscordBot (Micro)",
         "authorization": f"Bot {self._token}",

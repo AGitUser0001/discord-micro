@@ -94,11 +94,12 @@ worker is running), ``RequestTimeoutError`` (no answer within the client's ``tim
 caller's task is cancelled) and ``RemoteError`` (the worker rejected the request: ``invalid_input``,
 ``handler_failed``).
 
-The worker waits as long as Discord takes to answer: its HTTP client has no timeouts. A connection
+The worker waits as long as Discord takes to answer: its HTTP client only times connecting
+(``CONNECT_TIMEOUT``, 5 seconds; a request that never connected is sent again). A connection
 whose peer or path silently went away is caught by TCP keepalive instead, which the worker turns
 on early: probing after ``KEEPALIVE_IDLE`` (5) quiet seconds, every ``KEEPALIVE_INTERVAL`` (5),
 giving up after ``KEEPALIVE_PROBES`` (3) unanswered, so such a request fails in about 20 seconds. Downloads (``files.download``) use the same settings.
-A ``transport`` you pass replaces this.
+A ``transport`` you pass replaces the keepalive settings.
 
 How requests find their worker
 ------------------------------

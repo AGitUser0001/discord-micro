@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from typing import Any
 from weakref import WeakKeyDictionary
 
-from micro._net import keepalive_options
+from micro._net import keepalive_options, timeouts
 from micro.errors import MicroError
 from micro.result import Err, Ok, Result
 
@@ -45,7 +45,7 @@ def _client() -> Any:
   if client is None or client.is_closed:
     client = httpx2.AsyncClient(
       follow_redirects=True,
-      timeout=None,
+      timeout=timeouts(),
       transport=httpx2.AsyncHTTPTransport(socket_options=keepalive_options()),
     )
     _clients[loop] = client
@@ -63,7 +63,8 @@ async def download(
   Args:
     url: Where to fetch from.
     timeout: Seconds the server may stay silent (to connect, or between pieces of the
-      file) before giving up. None waits as long as it takes.
+      file) before giving up. None waits as long as it takes, once connected (connecting
+      gives up after `micro._net.CONNECT_TIMEOUT`).
     max_size: The most bytes to accept. A file that announces or turns out to be larger
       is abandoned without reading the rest. None accepts any size.
 
@@ -74,7 +75,9 @@ async def download(
   import httpx2
 
   try:
-    async with _client().stream("GET", url, timeout=timeout) as response:
+    async with _client().stream(
+      "GET", url, timeout=httpx2.USE_CLIENT_DEFAULT if timeout is None else timeout
+    ) as response:
       if response.status_code >= 400:
         return Err(
           DownloadError(url, response.status_code, f"HTTP {response.status_code}")
