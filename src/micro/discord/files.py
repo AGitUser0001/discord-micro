@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from typing import Any
 from weakref import WeakKeyDictionary
 
+from micro._net import keepalive_options
 from micro.errors import MicroError
 from micro.result import Err, Ok, Result
 
@@ -42,7 +43,11 @@ def _client() -> Any:
   loop = asyncio.get_running_loop()
   client = _clients.get(loop)
   if client is None or client.is_closed:
-    client = httpx2.AsyncClient(follow_redirects=True, timeout=None)
+    client = httpx2.AsyncClient(
+      follow_redirects=True,
+      timeout=None,
+      transport=httpx2.AsyncHTTPTransport(socket_options=keepalive_options()),
+    )
     _clients[loop] = client
   return client
 

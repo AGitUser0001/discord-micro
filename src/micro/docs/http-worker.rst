@@ -90,8 +90,15 @@ the typed response model and validates arguments before sending.
 
 Failures other than Discord's own come as the usual Micro errors: ``RoutingError`` (no
 worker is running), ``RequestTimeoutError`` (no answer within the client's ``timeout``,
-60 s by default) and ``RemoteError`` (the worker rejected the request: ``invalid_input``,
+60 s by default; the worker is told and stops the request too, as it does when the
+caller's task is cancelled) and ``RemoteError`` (the worker rejected the request: ``invalid_input``,
 ``handler_failed``).
+
+The worker waits as long as Discord takes to answer: its HTTP client has no timeouts. A connection
+whose peer or path silently went away is caught by TCP keepalive instead, which the worker turns
+on early: probing after ``KEEPALIVE_IDLE`` (5) quiet seconds, every ``KEEPALIVE_INTERVAL`` (5),
+giving up after ``KEEPALIVE_PROBES`` (3) unanswered, so such a request fails in about 20 seconds. Downloads (``files.download``) use the same settings.
+A ``transport`` you pass replaces this.
 
 How requests find their worker
 ------------------------------
@@ -144,7 +151,7 @@ twice is the same as doing it once.**
    * - no connection (refused, connect timeout)
      - always
      - it never left
-   * - 504, or a timeout or dropped connection after sending
+   * - 504 or 524 (Cloudflare gave up waiting), or a timeout or dropped connection after sending
      - ``GET``, ``PUT``, ``DELETE`` only
      - it may have been carried out; these are idempotent
 

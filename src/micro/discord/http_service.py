@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field, JsonValue
 from pydantic_core import from_json, to_json
 
 from micro import log, subjects
+from micro._net import keepalive_options
 from micro.errors import MicroError, RemoteError, RequestTimeoutError, RoutingError
 from micro.runtime import Component, Presence, Registration, Runtime, default_backoff
 
@@ -35,8 +36,9 @@ if TYPE_CHECKING:
 WORKER_KIND = "discord.http"
 _NOT_CARRIED_OUT = frozenset((502, 503))
 """Discord's edge could not hand the request to Discord: sending it again is safe."""
-_UNKNOWN_OUTCOME = frozenset((504,))
-"""Discord's edge gave up waiting: the request may have been carried out."""
+_UNKNOWN_OUTCOME = frozenset((504, 524))
+"""Discord's edge gave up waiting (524 is Cloudflare's own timeout): the request may
+have been carried out."""
 _IDEMPOTENT = frozenset(("GET", "HEAD", "PUT", "DELETE"))
 """Methods that do the same thing however often they are sent, so an attempt whose
 outcome is unknown can be sent again. POST creates something each time, and a PATCH
@@ -60,6 +62,10 @@ def _transport_error(error: BaseException) -> bool:
 
 
 _STATUS_HEADER = "Micro-Status"
+_CANCEL_HEADER = "Micro-Cancel"
+"""The key a caller sends with a request, to stop it by if it stops waiting."""
+_CANCELLED = object()
+"""Marks a request stopped before it started (it was waiting for a slot)."""
 
 
 class DiscordHTTPFile(BaseModel):
@@ -279,6 +285,9 @@ class DiscordHTTPWorker(Component):
     self._rewriters: list[RewriteHook] = []
     self._http: httpx2.AsyncClient | None = None
     self._subscriptions: list[Subscription] = []
+    self._running: dict[str, asyncio.Task[None] | object | None] = {}
+    """Requests a caller can stop, by their cancel key: the task, None while it waits
+    for a slot, or `_CANCELLED`."""
     self._presence: Presence | None = None
     self.address = subjects.token(os.urandom(8).hex())
 
@@ -288,7 +297,11 @@ class DiscordHTTPWorker(Component):
 
     self._http = httpx2.AsyncClient(
       base_url=self._api_url,
-      transport=self._transport,
+      transport=self._transport
+      or httpx2.AsyncHTTPTransport(socket_options=keepalive_options()),
+      # No timeouts: a slow answer is still an answer, and httpx's default of 5
+      # seconds per phase cut slow responses (such as opening a modal) off.
+      timeout=None,
       headers={
         "user-agent": "DiscordBot (Micro)",
         "authorization": f"Bot {self._token}",
@@ -297,6 +310,7 @@ class DiscordHTTPWorker(Component):
     nats = self.runtime.nats
     self._subscriptions = [
       await nats.subscribe(subjects.http_worker(self.address), cb=self._on_request),
+      await nats.subscribe(subjects.http_cancel(self.address), cb=self._on_cancel),
       await nats.subscribe(subjects.HTTP_GLOBAL_LIMIT, cb=self._on_global_limit),
     ]
     self._presence = await self.runtime.register(self, id=self.address)
@@ -384,9 +398,36 @@ class DiscordHTTPWorker(Component):
       log.warning("Ignoring an invalid global rate-limit announcement")
 
   async def _on_request(self, message: Msg) -> None:
+    key = (message.headers or {}).get(_CANCEL_HEADER)
+    if key:
+      self._running[key] = None
     await self._slots.acquire()
+    if key and self._running.get(key) is _CANCELLED:
+      del self._running[key]
+      self._slots.release()
+      return
+
+    def finished(_: asyncio.Task[None]) -> None:
+      self._slots.release()
+      if key:
+        self._running.pop(key, None)
+
     task = asyncio.create_task(self._answer(message))
-    task.add_done_callback(lambda _: self._slots.release())
+    task.add_done_callback(finished)
+    if key:
+      self._running[key] = task
+
+  async def _on_cancel(self, message: Msg) -> None:
+    """The caller stopped waiting: stop its request (an answer would reach nobody)."""
+    key = message.data.decode()
+    if key not in self._running:
+      return
+    running = self._running[key]
+    if isinstance(running, asyncio.Task):
+      running.cancel()
+    else:
+      self._running[key] = _CANCELLED
+    log.info("Stopped a Discord request its caller no longer waits for")
 
   async def _answer(self, message: Msg) -> None:
     async with self.tracked():
@@ -673,17 +714,25 @@ class DiscordHTTPClient(GeneratedDiscordHTTPClient):
     if not candidates:
       raise RoutingError("No Discord HTTP worker is running.")
     for worker in candidates:
+      key = os.urandom(8).hex()
       try:
         reply = await self.runtime.request(
-          subjects.http_worker(worker.id), payload, timeout=self.timeout
+          subjects.http_worker(worker.id),
+          payload,
+          timeout=self.timeout,
+          headers={_CANCEL_HEADER: key},
         )
       except NoRespondersError:
         # The worker left between our directory update and the call.
         continue
       except NatsTimeoutError as exc:
+        await self._cancel(worker.id, key)
         raise RequestTimeoutError(
           f"Discord operation {request.operation!r} timed out."
         ) from exc
+      except asyncio.CancelledError:
+        await asyncio.shield(self._cancel(worker.id, key))
+        raise
       if (reply.headers or {}).get(_STATUS_HEADER) == "error":
         decoded = from_json(reply.data)
         raise RemoteError(
@@ -693,6 +742,13 @@ class DiscordHTTPClient(GeneratedDiscordHTTPClient):
         )
       return DiscordHTTPResponse.model_validate_json(reply.data)
     raise RoutingError("Every Discord HTTP worker left while routing the request.")
+
+  async def _cancel(self, worker: str, key: str) -> None:
+    """Tell the worker this caller stopped waiting, so it stops the request too."""
+    try:
+      await self.runtime.nats.publish(subjects.http_cancel(worker), key.encode())
+    except Exception:
+      log.warning("Could not tell an HTTP worker to stop a request", exc_info=True)
 
   async def call(
     self,

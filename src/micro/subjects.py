@@ -137,6 +137,11 @@ def http_worker(instance: str) -> str:
   return f"micro.discord.http.{token(instance)}"
 
 
+def http_cancel(instance: str) -> str:
+  """Where a caller that stopped waiting tells an HTTP worker to stop its request."""
+  return f"micro.discord.http.{token(instance)}.cancel"
+
+
 def work(queue: str) -> str:
   return f"micro.work.{dotted(queue)}"
 
