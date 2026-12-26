@@ -24,7 +24,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
-from aiohttp import WSMsgType, web
+from aiohttp import BodyPartReader, WSMsgType, web
 
 API = "/api/v10"
 _ids = itertools.count(1_000_000_000_000_000)
@@ -335,7 +335,20 @@ class FakeDiscord:
   async def _rest(self, request: web.Request) -> web.Response:
     path = "/" + request.match_info["tail"]
     body: Any = None
-    if request.can_read_body:
+    if request.can_read_body and request.content_type == "multipart/form-data":
+      # A message with files: its JSON is the payload_json part; the files are kept
+      # by name and size (`body["files"]`), as Discord would attach them.
+      body, files = {}, []
+      async for part in await request.multipart():
+        if not isinstance(part, BodyPartReader):
+          continue
+        data = await part.read()
+        if part.name == "payload_json":
+          body = json.loads(data)
+        else:
+          files.append({"filename": part.filename, "size": len(data)})
+      body["files"] = files
+    elif request.can_read_body:
       raw = await request.read()
       body = json.loads(raw) if raw else None
     if request.headers.get("Authorization") != f"Bot {self.token}" and not self._public(

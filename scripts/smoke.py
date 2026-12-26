@@ -3916,6 +3916,21 @@ async def health_scenarios() -> None:
       any("MICRO_EVENTS" in text and "consumers in total" in text for text in texts),
       texts,
     )
+    health.MAX_CONTENT = 40  # as if there were more streams than a message holds
+    calls = await s.interact(f.slash("health"), count=2)
+    bodies = [c.body for c in calls if c.body]
+    check(
+      "tables too long for a message go along as a file, and the answer still comes",
+      any(
+        "consumers in total" in str(body.get("content"))
+        and "MICRO_EVENTS" not in str(body.get("content"))
+        and [f["filename"] for f in body.get("files", []) if f["size"]]
+        == ["health.txt"]
+        for body in bodies
+        if isinstance(body, dict)
+      ),
+      bodies,
+    )
 
 
 async def ui_scenarios() -> None:

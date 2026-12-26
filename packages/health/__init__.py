@@ -8,11 +8,14 @@ from collections import Counter
 from collections.abc import Sequence
 from typing import Any
 
-from micro.discord import Commands, Context, Draft, Interaction
+from micro.discord import Commands, Context, Draft, Interaction, Upload
+from micro.discord.ui import utf16_length
 from micro.runtime import Runtime
 from micro.service import Service
 
 ADMINISTRATOR = 1 << 3
+MAX_CONTENT = 2000
+"""Discord's limit on a message's text, in UTF-16 units."""
 
 service = Service("health")
 commands = Commands(service)
@@ -67,9 +70,13 @@ async def health(ctx: Context, interaction: Interaction) -> None:
     [list(item.values()) for item in data["streams"]],
   )
   running = table(["kind", "count"], list(data["components"].items()))
+  summary = f"**{data['consumers']}** consumers in total"
+  tables = f"{streams}\n\n{running}\n"
+  inline = f"{summary}\n```\n{tables}```"
+  if utf16_length(inline) <= MAX_CONTENT:
+    await interaction.respond(Draft(inline, ephemeral=True))
+    return
+  # More streams than one message holds: the tables go along as a file instead.
   await interaction.respond(
-    Draft(
-      f"**{data['consumers']}** consumers in total\n```\n{streams}\n\n{running}\n```",
-      ephemeral=True,
-    )
+    Draft(summary, files=[Upload.text("health.txt", tables)], ephemeral=True)
   )
